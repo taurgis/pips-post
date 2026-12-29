@@ -22,6 +22,9 @@ export function createHomeUi(root, { onPlay, onChoose, onSound }) {
 
   const title = el('h1', { class: 'home-title', dir: 'ltr', text: t('home.name') });
 
+  // The street is drawn on the page canvas; this reserves the room for it.
+  const stage = el('div', { class: 'home-stage' });
+
   const play = el('button', { class: 'btn btn--primary home-play', 'data-key': 'play', onClick: onPlay }, [
     icon('play', 'home'),
     el('span', { text: t('home.play') }),
@@ -29,7 +32,7 @@ export function createHomeUi(root, { onPlay, onChoose, onSound }) {
   const choose = el('button', { class: 'btn home-choose', 'data-key': 'home-choose', onClick: onChoose, text: t('home.choose') });
   const actions = el('div', { class: 'home-actions' }, [play, choose]);
 
-  const screen = el('main', { class: 'home' }, [top, title, actions]);
+  const screen = el('main', { class: 'home home--start' }, [top, title, stage, actions]);
   root.append(screen);
 
   let muted = true;
@@ -49,16 +52,8 @@ export function createHomeUi(root, { onPlay, onChoose, onSound }) {
     hide() { screen.hidden = true; },
     setMuted(silent) { muted = silent; texts(); },
     room() {
-      const wide = window.innerWidth;
-      const actionsBox = actions.getBoundingClientRect();
-      const titleBox = title.getBoundingClientRect();
-      const topBox = top.getBoundingClientRect();
-      return {
-        left: 0,
-        top: topBox.bottom,
-        right: wide,
-        bottom: Math.min(titleBox.top, actionsBox.top),
-      };
+      const box = stage.getBoundingClientRect();
+      return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
     },
   };
 }

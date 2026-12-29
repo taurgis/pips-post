@@ -1,4 +1,5 @@
-/* The start screen: the street behind, the name, one large Play, Choose sums. */
+/* The start screen: the street on the page canvas, the name, one large Play, Choose sums.
+   Follows the series pattern: top row, title, a stage for the street, actions at the bottom. */
 
 .home {
   position: absolute;
@@ -11,14 +12,17 @@
   align-items: center;
   padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(12px + var(--safe-left));
   pointer-events: none;
+  overflow: hidden;
 }
 .home > * { pointer-events: auto; }
 
+/* The top row stays at the top; the rest stands in the middle of what is left. */
 .home-top {
   display: flex;
   justify-content: flex-end;
   width: 100%;
   flex: none;
+  margin-bottom: auto;
 }
 .home-sound { pointer-events: auto; }
 .home-icon { align-self: center; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -26,12 +30,21 @@
 
 .home-title {
   flex: none;
-  margin-top: var(--space-3);
   font-size: clamp(32px, 8vw, 56px);
   font-weight: 800;
   line-height: 1.1;
   text-align: center;
   color: var(--ink);
+  margin-bottom: var(--space-3);
+}
+
+/* The stage reserves the room for the street on the page canvas. */
+.home-stage {
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 520px;
+  min-height: 0;
+  pointer-events: none;
 }
 
 .home-actions {
@@ -39,9 +52,9 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
-  margin-top: auto;
-  margin-bottom: auto;
   flex: none;
+  margin-top: auto;
+  max-width: 440px;
 }
 
 .home-play {
@@ -65,16 +78,18 @@
   font-weight: 700;
 }
 
-/* On its side: the name and buttons on the right, the street gets the left. */
+/* On its side: the stage on the left over the full height, the name and buttons on the right. */
 @media (min-aspect-ratio: 115/100) {
   .home {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
     align-items: stretch;
-    justify-content: flex-end;
   }
-  .home-top { position: absolute; top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); width: auto; }
-  .home-title { align-self: center; margin: 0 var(--space-4); }
-  .home-actions { margin: 0 var(--space-4); justify-content: center; }
+  .home-top { position: absolute; top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); width: auto; margin: 0; z-index: 3; }
+  .home-stage { grid-column: 1; grid-row: 1 / -1; max-width: none; max-height: none; }
+  .home-title { grid-column: 2; grid-row: 3; align-self: center; margin: 0 var(--space-4); }
+  .home-actions { grid-column: 2; grid-row: 4; margin: 0 var(--space-4); justify-content: center; }
 }
 
 /* A phone on its side: less room from top to bottom. */
@@ -93,7 +108,12 @@
 /* A tablet has room for larger things. */
 @media (min-width: 700px) and (min-height: 600px) {
   .home-title { font-size: 64px; }
+  .home-stage { max-width: 640px; }
   .home-play { min-width: 300px; min-height: 88px; font-size: 34px; }
   .home-play .home-icon { width: 40px; height: 40px; }
   .home-choose { min-height: 60px; font-size: 20px; }
+}
+@media (min-aspect-ratio: 115/100) and (min-width: 700px) and (min-height: 600px) {
+  .home-stage { max-width: none; max-height: none; }
+  .home-actions { gap: var(--space-4); }
 }
