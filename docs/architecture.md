@@ -1,0 +1,109 @@
+# Architecture
+
+A Vite app without a backend: Three.js (WebGL2), plain ES modules, installable and offline through `vite-plugin-pwa` (the worker is registered from task T14 on). On GitHub Pages at `/pips-post/`, on the same origin as the other Pip games. Everything that the games share comes from pips-engine (section 5).
+
+## 1. How the parts fit
+
+```mermaid
+flowchart LR
+  Buttons["ui/play (three answers, pad)"] --> Game["app/game.js"]
+  House["a tap on a house"] --> Game
+  Game -- answer --> Round["core/round"]
+  Round -- "right, hint, told" --> Game
+  Game --> Street["render/scene (houses, Pip, letter)"]
+  Game --> Card["ui/play (sum, picture, tip, end card)"]
+  Game --> Audio["audio/"]
+  Game --> State["app/state (the save)"]
+```
+
+- **An answer goes into `core/round`, and out comes a new round and what happened.** The picture never decides a rule, and the rules never wait for a movement.
+- **The sum, the answers and the picture are HTML**, not 3D. So they are sharp, readable aloud, and reachable with Tab, a switch and VoiceOver without anything extra. The canvas is decoration with a shortcut: it has `aria-hidden`, and `ui/board-buttons` of the engine is not needed.
+- What a child hears of a screen reader after an answer: "right" or the tip, in one `aria-live` line.
+
+## 2. The contract
+[`src/contracts.js`](../src/contracts.js) holds the types that the parts agree on: `Street` (the 3D picture), `PlayUi` and `PlayCallbacks` (the screen of a round), `Outcome`, `Room`. **Read it before you change any of these parts.** Whoever needs another shape changes the contract first, in a commit of its own.
+
+What happens in a round, from tap to next sum:
+
+1. `ui/play` calls `onAnswer(value, place)`, and `main.js` hands it to `game.answer`.
+2. `app/game.js` asks `core/round.js`: `answer(round, value, dice)` gives a new round and `'right'`, `'hint'` or `'told'`.
+3. Right: `ui.right(...)` and `street.bring(place, onDone)`. When Pip is back, `onDone` asks the next sum with `ui.ask(...)` and `street.next(...)`, or shows the end card with `ui.end(...)` and `street.cheer()`.
+4. Not right: `street.shake()` and `ui.wrong(...)`, which shows the picture and the tip.
+5. In between, `waiting` is true, and every tap only calls `street.hurry()`.
+
+## 3. Folders and import rules
+
+```text
+src/contracts.js        the types
+src/main.js             under 200 lines: makes the parts and connects them
+src/core/               steps, choices, round, picture, hint. Pure
+src/app/                game (one round after another), state (the save), loop
+src/render/scene/       StreetScene, row, houses, plate, trip (Pip's walk), fit (the camera)
+src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine
+src/ui/play/            sum card, three answers, pad, picture as SVG, end card
+src/ui/base/            colours, buttons, helpers; mostly pips-engine's
+src/audio/              the sounds and the music
+src/platform/           store
+src/i18n/               the languages, the signs, the words that belong to the sums
+tests/<same folders>/   tests/e2e/ runs in a browser; tests/tooling/ guards the rules below
+tools/                  the checks of pips-engine, and pictures.mjs
+```
+
+Tasks add: `src/ui/choose/` (T03), `src/ui/home/` (T04), `src/shared/` (T08), `src/ui/settings/` (T11), `src/ui/prompts/` (T12), `src/render/places/` (T17), `tools/privacy/` (T13), `tools/brand/` (T20).
+
+Checked by `tests/tooling/`:
+- `core/` and `shared/` import only themselves: no DOM, no Three.js, no `Math.random()`. The dice come in as an argument.
+- `render/`, `audio/` and `platform/` do not import each other. Only `main.js` and `app/` import everything.
+- A folder in `ui/` uses itself, `ui/base/`, `i18n/`, `core/` (the types and pure functions), `shared/`, `contracts.js` and the engine's `ui/`.
+- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- No file in `src/` over 400 lines.
+
+**Messages:** each feature has its own `messages.js`; Dutch and English there, `messages-{west,middle,asia}.js` for the others where one file would pass 400 lines. **Styles:** each feature its own CSS file. **Browser tests** find buttons by `data-key`, never by text.
+
+## 4. The save
+Key `pip-post.v1`, with `pip-post.v1.backup`; the text of a copy names the game (`pips-post`), and the name is part of its checksum.
+
+| Field | |
+| --- | --- |
+| `step`, `way` | What was last practised, `pick` or `type`. No `step`: the first visit |
+| `kept: { [step]: string[] }` | Sums to ask again, as `keyOf` gives them (`"times 7 8"`), twelve a step at most. Read back with `sumOf`, which refuses anything else |
+| `stamps: string[]` | Steps with a stamp |
+| `rounds: { [step]: number }` | Rounds finished, only to know which steps were ever done. Never shown as a score |
+| `muted: true` | Sound starts off |
+| `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday` | Task T08 adds these, as in Penguins |
+
+- Only `app/state.js` calls the store. Never raise `VERSION` on its own: a new field needs no new version, but a line in `sanitize()`, `app/merge-saves.js` (T08) and `reset()`, with a test each.
+- Two tabs: `stamps` are put together, `rounds` takes the higher number, `kept` is taken for each step from the tab that changed it.
+- A round that is left half done is not kept. It is two minutes at most.
+
+## 5. Where code comes from
+**pips-engine**, pinned to a full commit in `package.json`: version 0.25.0, `0dbbe9c12c3a856a28b8ef6fd244d6acc79c1ef8`. Task T10 moves the pin once; otherwise leave it. Its `docs/how-to.md` has a section for each part:
+
+| What | Section in the engine's how-to |
+| --- | --- |
+| Pip, his poses and steps | A game takes the engine |
+| Renderer, light, quality, warm-up | A game takes its board from the engine; A game holds a steady pace |
+| Extra clear | A game lets its board stand out; A game offers Extra clear |
+| Trees, houses far off, painted land | A game takes what its places are made with |
+| Music, effects, reading aloud | A game takes the sound |
+| Settings, grown-ups corner, dialogs, the update bar | A game takes the shared screens; A game takes the update bar |
+| Ring and tick | A game answers |
+
+**Pip's Penguins** (MIT, same author), commit `05f6a7b062d929ef2c05592ddfd53f766ac1648a`. The tasks say which files to copy from it. Do not take anything of floes, penguins, water, guests, levels, the map or the board buttons.
+
+## 6. Budgets
+The floor is Safari/iOS 15 on an iPad Air 2. This picture is small, so it stays far under what the other games allow:
+
+| Quality | Draw calls | Triangles per frame | Pixels | Shadows, lines |
+| --- | --- | --- | --- | --- |
+| High | 60 | 110,000 | ratio up to 2 | both |
+| Balanced | 55 | 70,000 | ratio up to 2, at most 1.2 million pixels | shadows; lines on Pip, houses and letter |
+| Battery saver | 35 | 36,000 | ratio 1, at most 0.8 million pixels | no shadows |
+
+- At the start of this plan the Village took, at 1024x768: 39 calls and 34,700 triangles at rest and 53 and 40,900 during the slide on Balanced; 27 and 25,000, and 32 and 27,200, on Battery saver.
+- Counted with shadow and line passes, during the slide, when two streets are seen. Pip alone takes up to about 50,000 triangles on High.
+- The six houses share their shapes. A number plate is a small canvas that is drawn again only when its number changes; no plate and no shape is made while a child plays.
+- No step over 50 ms on the page; prepare behind the start screen. No shader program is made between the first answer and the end card.
+- Nothing moves: nothing is drawn, apart from Pip's breath at 30 a second.
+- First download at most 1.5 MB compressed.
+- The space of the street: at 375x667 with three answers at least 40% of the height; the houses together as wide as the screen allows.

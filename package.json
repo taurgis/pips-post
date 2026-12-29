@@ -1,0 +1,39 @@
+{
+  "name": "pips-post",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "node tools/typecheck.mjs",
+    "deadcode": "fallow dead-code",
+    "test": "node --import ./tests/helpers/register.mjs --test \"tests/**/*.test.js\"",
+    "lint:compat": "node tools/compat-lint.mjs",
+    "lint:licenses": "node tools/check-licenses.mjs",
+    "pictures": "node --import ./tests/helpers/register.mjs tools/pictures.mjs",
+    "e2e": "npm run build && node --import ./tests/helpers/register.mjs --test tests/e2e/*.e2e.mjs",
+    "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "pips-engine": "github:taurgis/pips-engine#0dbbe9c12c3a856a28b8ef6fd244d6acc79c1ef8",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "fallow": "3.59.0",
+    "oxlint": "1.98.0",
+    "playwright": "1.63.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vite-plugin-pwa": "2.0.0"
+  }
+}

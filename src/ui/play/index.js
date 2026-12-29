@@ -1,0 +1,181 @@
+/** @file What a child reads and taps in a round: the sum, three answers or the pad, the picture with its tip, the end card. */
+
+import './play.css';
+import { hint } from '../../core/hint.js';
+import { picture } from '../../core/picture.js';
+import { onLocale, registerMessages, t } from '../../i18n/index.js';
+import { stepName, sumText } from '../../i18n/sums.js';
+import { el } from '../base/dom.js';
+import { icon } from '../base/icons.js';
+import messages from './messages.js';
+import { createPad } from './pad.js';
+import { drawPicture } from './picture.js';
+
+registerMessages('play', messages);
+
+/** A sum with this many signs or more gets smaller letters, so that it stays on one line. */
+const LONG = 10;
+/** Room between the street and what lies round it, in px. */
+const GAP = 8;
+/** The street gets at least this part of the height, also when a high card then covers some of it. */
+const LEAST = 0.36;
+
+/**
+ * @param {HTMLElement} root
+ * @param {import('../../contracts.js').PlayCallbacks} callbacks
+ * @returns {import('../../contracts.js').PlayUi}
+ */
+export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound }) {
+  const name = el('p', { class: 'card play-step' });
+  const sound = el('button', { class: 'btn btn--small play-sound', 'data-key': 'sound', onClick: onSound });
+  const bar = el('div', { class: 'play-bar' }, [name, sound]);
+  let muted = true;
+
+  const question = el('span', { class: 'play-question' });
+  const answer = el('span', { class: 'play-answer' });
+  // In every language a sum runs from left to right.
+  const line = el('p', { class: 'play-line', dir: 'ltr' }, [question, answer]);
+  const helpButton = el('button', { class: 'btn btn--small play-help', 'data-key': 'help', text: '?', onClick: onHelp });
+  const dots = el('div', { class: 'play-dots', role: 'img' });
+  const sumCard = el('div', { class: 'card play-sum' }, [line, helpButton, dots]);
+
+  const drawing = el('div', { class: 'play-drawing', dir: 'ltr' });
+  const tip = el('p', { class: 'play-tip' });
+  const picCard = el('div', { class: 'card play-picture', hidden: '' }, [drawing, tip]);
+
+  const three = el('div', { class: 'play-three', dir: 'ltr' });
+  const options = [0, 1, 2].map((place) => {
+    const button = el('button', { class: 'btn play-option', 'data-key': `answer-${place}`, onClick: () => onAnswer(Number(button.textContent), place) });
+    three.append(button);
+    return button;
+  });
+  const pad = createPad(onKey);
+  const dock = el('div', { class: 'play-dock' }, [picCard, sumCard, three, pad.node]);
+
+  const doneTitle = el('h2');
+  const doneText = el('p');
+  const stamp = el('p', { class: 'play-stamp' });
+  const again = el('button', { class: 'btn', 'data-key': 'again', onClick: onAgain });
+  const next = el('button', { class: 'btn', 'data-key': 'next-step', onClick: onNext });
+  const other = el('button', { class: 'btn', 'data-key': 'other-way', onClick: onOtherWay });
+  const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, next, again, other]);
+
+  /** What a screen reader says of an answer. */
+  const said = el('p', { class: 'only-read', 'aria-live': 'polite' });
+  const screen = el('div', { class: 'play' }, [bar, dock, end, said]);
+  root.append(screen);
+
+  let step = '';
+  /** @type {(() => void) | null} the end card, written again in another language */
+  let endTexts = null;
+
+  function texts() {
+    pad.texts();
+    helpButton.setAttribute('aria-label', t('play.help'));
+    if (step) name.textContent = stepName(step);
+    sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'play'));
+    sound.setAttribute('aria-label', t(muted ? 'play.soundOn' : 'play.soundOff'));
+    endTexts?.();
+  }
+  onLocale(texts);
+  texts();
+
+  function drawDots({ at, of }) {
+    dots.replaceChildren(...Array.from({ length: of }, (_, i) => el('i', { class: i < at ? 'is-done' : i === at ? 'is-now' : '' })));
+    dots.setAttribute('aria-label', t('play.letter', { n: Math.min(at + 1, of), of }));
+  }
+
+  function showPicture(sum, words) {
+    drawing.innerHTML = drawPicture(picture(sum));
+    tip.textContent = words;
+    picCard.hidden = false;
+    helpButton.hidden = true;
+  }
+
+  const tipOf = (sum) => {
+    const { key, vars } = hint(sum);
+    return t(`sums.${key}`, vars);
+  };
+
+  return {
+    ask({ sum, options: numbers }, howFar) {
+      question.textContent = sumText(sum);
+      answer.textContent = '?';
+      sumCard.className = `card play-sum${question.textContent.length >= LONG ? ' is-long' : ''}`;
+      picCard.hidden = end.hidden = true;
+      dock.hidden = helpButton.hidden = false;
+      three.hidden = !numbers;
+      pad.node.hidden = Boolean(numbers);
+      pad.ready(false);
+      options.forEach((button, i) => {
+        button.className = 'btn play-option';
+        button.removeAttribute('disabled');
+        button.textContent = numbers ? String(numbers[i]) : '';
+      });
+      drawDots(howFar);
+      said.textContent = `${question.textContent} ?`;
+    },
+    type(text) {
+      answer.textContent = text || '?';
+      pad.ready(Boolean(text));
+      said.textContent = text ? t('play.typed', { typed: text }) : t('play.empty');
+    },
+    right(place, sum) {
+      answer.textContent = String(sum.answer);
+      sumCard.classList.add('is-right');
+      picCard.hidden = true;
+      options.forEach((button, i) => button.classList.add(i === place ? 'is-yes' : 'is-off'));
+      said.textContent = t('play.right', { sum: sumText(sum), answer: sum.answer });
+    },
+    wrong(place, sum, told, howFar) {
+      if (!three.hidden) {
+        options[place].classList.add('is-off');
+        options[place].setAttribute('disabled', '');
+      }
+      drawDots(howFar);
+      const words = told ? t('play.told', { sum: sumText(sum), answer: sum.answer }) : tipOf(sum);
+      showPicture(sum, words);
+      said.textContent = words;
+    },
+    help(sum) {
+      showPicture(sum, tipOf(sum));
+      said.textContent = tip.textContent;
+    },
+    end({ first, of, stamp: earned, ready }, way, following) {
+      endTexts = () => {
+        doneTitle.textContent = t('play.done');
+        doneText.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
+        stamp.textContent = t('play.stamp');
+        again.textContent = t('play.again');
+        next.textContent = following ? t('play.next', { step: stepName(following) }) : '';
+        other.textContent = t(way === 'type' ? 'play.toPick' : 'play.toType');
+        end.setAttribute('aria-label', t('play.done'));
+      };
+      endTexts();
+      stamp.hidden = !earned;
+      next.hidden = !following;
+      // One button is yellow: what fits best after this round.
+      const best = ready && way === 'pick' ? other : following ? next : again;
+      for (const button of [again, next, other]) button.classList.toggle('btn--primary', button === best);
+      dock.hidden = true;
+      end.hidden = false;
+      best.focus({ preventScroll: true });
+    },
+    setMuted(silent) {
+      muted = silent;
+      texts();
+    },
+    setStep(id) {
+      step = id;
+      name.textContent = stepName(id);
+    },
+    room() {
+      const [wide, high] = [window.innerWidth, window.innerHeight];
+      const card = (end.hidden ? sumCard : end).getBoundingClientRect();
+      const under = bar.getBoundingClientRect().bottom + GAP;
+      // On its side the buttons stand beside the street (play.css), and it gets the whole height.
+      if (card.left > wide * 0.35) return { left: GAP, top: under, right: card.left - GAP, bottom: high - GAP };
+      return { left: GAP, top: under, right: wide - GAP, bottom: Math.max(card.top, high * LEAST) - GAP };
+    },
+  };
+}

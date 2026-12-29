@@ -1,0 +1,114 @@
+# What Pip's Post is
+
+**Chosen by the owner:** this concept out of three; the content of the first three years of primary school; three answers to choose from, or typing; the look of the Pip series; names that work in every country instead of school years; and simple, not too hard and not too much of a game.
+**Proposed here, not yet seen by the owner:** section 10. Build it as written.
+
+## 1. One round
+1. The street slides in. On the card stands a sum with an empty place: `8 + 6 = ?`.
+2. **Choose:** three houses, three numbers, and three large buttons with the same numbers. A tap on a house does the same as its button. **Type:** one house without a number and a number pad.
+3. **Right:** the button and the card turn green, Pip walks to the house, puts the letter in the box, the flag goes up. The number stays in the sum, so that the whole sum can be read once more. Then the next street. Two to three and a half seconds, depending on the house; a tap makes it go faster, it never cuts it off.
+4. **Wrong, the first time:** Pip shakes his head, that button greys out, and a picture to count comes up with a short tip. The child tries again. The same sum comes back at the end of the round.
+5. **Wrong, the second time:** Pip says the answer. The child still taps or types it, so the right one is always the last thing done.
+6. **Eight letters** make a round. At most three sums come back, so a round has 8 to 11. Dots under the sum show how far it is.
+7. **The card at the end:** "All letters are delivered", how many were right at once, Again, the next step, and the other way of answering. After a good round with three answers it proposes typing.
+
+The `?` on the card shows the picture and tip without a mistake. That costs nothing and is not counted.
+
+The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is no clock anywhere.**
+
+## 2. The eighteen steps
+
+| Area | On screen | Steps, in order |
+| --- | --- | --- |
+| Village | up to 20 | plus to 10, minus to 10, plus to 20 (always over ten), minus to 20 (always back over ten) |
+| Town | up to 100 | plus to 100, minus to 100, tables of 2, 10, 5, 4, 3, dividing by 2, 5 and 10 |
+| City | up to 1000 | all times tables, all division tables, dividing with a remainder, times 10 and 100, plus and minus to 1000 in whole tens |
+
+- Every step is open from the start. A child or parent picks what school is doing now. Nothing is locked.
+- Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). In "all times tables" 6, 7, 8 and 9 come more often.
+- `3 × 5` means three rows of five, and the table of 5 is 1 × 5, 2 × 5, 3 × 5.
+- With a remainder only the remainder is asked: `17 : 5 = 3 rest ?`.
+- Not in it: written methods in columns, fractions, money, the clock, word problems. Do not add them without asking.
+
+Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.md).
+
+## 3. The three answers
+- The two wrong ones are mistakes that children really make: one off, ten off, a row too few, plus for times, 63 − 27 = 44. See [`choices.js`](../src/core/choices.js).
+- They stand from low to high, and the right one is about as often left, middle or right. In the first sketch it was in the middle six times out of ten, which a child finds out. A test guards this.
+- Never a joke answer, and never one that cannot be read at a glance.
+
+## 4. The pictures and tips
+
+![A picture for every step](pictures/counting.jpg)
+
+| Sum | Picture | Tip |
+| --- | --- | --- |
+| plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | "Make 10 first: 8 and 2 more." |
+| plus and minus above that | jumps on a number line, first the tens, with a stop at the ten in between. The answer is a `?` | "The tens first, then the rest." |
+| times | rows, with a little room after five | "4 rows of 6. Count in jumps of 6." |
+| times 10 and 100 | blocks of ten and hundred | "That is 6 tens." |
+| dividing | the same rows, now asking how many in one | "20 shared over 5 rows." |
+| remainder | the rows, and what is left beside them as diamonds | "17 in 5 equal rows. How many are left over?" |
+
+Two looks tell the groups apart in shape too: a full dot, and a dot with a dark heart. The picture is SVG on a card, not 3D. On a phone it covers the houses for a moment, which is fine: the sum and the buttons stay free.
+
+## 5. Sums that went wrong come back
+The save keeps, for each step, up to twelve sums that were not right at once. The next round of that step starts with up to three of them, mixed among the others. Right at once: it goes. The child is not told, there is no list of mistakes, and parents do not get a score.
+
+## 6. The screens
+| Screen | What is on it |
+| --- | --- |
+| **Start** | Pip beside a letter box with an envelope, the name, one large Play that goes on with the last step, and a button to choose. Above: language, sound, the gear, at the places of the other games |
+| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked. A step with a stamp shows it |
+| **The round** | The street above, the sum below it, then the buttons. Above: home, the step (opens Choose), sound. On its side the buttons stand beside the street, so that it gets the height |
+| **The end card** | See section 1 |
+| **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |
+
+- The sum is the largest text of the screen. On a phone of 320 px it still fits on one line, `25 : 3 = 8 rest ?` included.
+- First visit: Play opens the Choose screen, so that nobody starts with sums that are far too easy or too hard. After that Play goes on with the last step.
+- No tutorial. If nothing happens for eight seconds in the first round, Pip points at the buttons once.
+- Buttons are at least 52 px, the three answers 74 px high.
+
+## 7. Look
+- The soft toy world of the series: rounded shapes, a dark line round things, cream cards with a hard shadow, ink `#173f45`, the letters Bricolage Grotesque for headings and numbers.
+- **Village:** the street that is there now, green, small houses. **Town:** taller row houses along a square or canal. **City:** higher houses, more roofs, a tram or lamps far off. The same street with other houses and colours, not three new worlds.
+- House numbers are large, on a cream plate, and turned to the child.
+- Pip walks with his own steps from the engine, carries the letter in his mouth, stops to the left of the box and gives it.
+- **Icon:** Pip with an envelope. The ground colour must differ from the others of the series: `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d` are taken. Proposal: a soft rose, `#f5b5c4`. The owner sees it first.
+- Calm motion: no sliding street, Pip steps to the house without bouncing, no confetti.
+
+## 8. Languages
+The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish, Russian, Arabic, Hindi, Chinese, Japanese, Korean.
+
+**Signs differ per country, and children are confused by the wrong one.** Keep them in one table per language, as `SIGNS` in [`sums.js`](../src/i18n/sums.js). Starting point, **from general knowledge and to be checked for each language in tasks T22 to T24**:
+
+| Sign | Languages |
+| --- | --- |
+| `:` for dividing | nl, de, fr, it, pl, ru, id |
+| `÷` for dividing | en, es, pt, tr, ar, hi, zh, ja, ko |
+| `·` for times | de, pl, ru |
+| `×` for times | the others |
+
+- A sum runs from left to right, in Arabic too: give it `dir="ltr"` of its own.
+- Digits 0 to 9 everywhere in the first version. Whether Arabic and Hindi children want their own digits is for those tasks to find out.
+- "Table of 5": some languages turn the order round (5 × 3). Those tasks check what school there does, and say what they did not find.
+- The remainder is a short word or letter (`rest`, `r`). Where it gets long, it goes on a line of its own.
+- Names of areas are common words, not brands: Village, Town, City.
+
+**Reading aloud,** for who cannot read yet: the sum as a sentence ("8 plus 6") and the tip, with a message key for each operation. The answer is never read before it is given.
+
+## 9. Sound and rewards
+- Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer.
+- **A stamp for a step:** eight sums right at once, typed. One stamp a step, eighteen in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
+
+## 10. Open for the owner
+Build it as written, and show it with pictures when it is there.
+
+| Proposed here | What else |
+| --- | --- |
+| Village, Town, City as names | Other words for "up to 20, 100, 1000" |
+| The number line instead of blocks above 20 | The blocks of the first sketch |
+| Mistakes come back in a later round | Only within the round |
+| A stamp for eight right at once, typed | No reward at all |
+| Rose as the colour of the icon | Any colour that is not taken |
+| Three looks of the street | One street everywhere |

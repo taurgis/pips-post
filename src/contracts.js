@@ -1,0 +1,62 @@
+/**
+ * @file The types that the parts of the game agree on. This file leads: whoever needs another shape
+ * changes it here first, in a commit of its own, and then the code that uses it.
+ */
+
+/** @typedef {import('./core/steps.js').Sum} Sum */
+/** @typedef {import('./core/steps.js').Step} Step */
+/** @typedef {import('./core/round.js').Way} Way */
+/** @typedef {import('./core/round.js').Letter} Letter */
+/** @typedef {import('./core/round.js').Round} Round */
+/** @typedef {import('./core/picture.js').Things | import('./core/picture.js').Line} Picture */
+
+/** @typedef {{ first: number, of: number, stamp: boolean, ready: boolean }} Outcome */
+
+/** The part of the screen that no button covers, in CSS pixels. @typedef {{ left: number, top: number, right: number, bottom: number }} Room */
+
+/**
+ * The street in 3D: `createStreet(engine)` in render/scene/StreetScene.js. It knows no rules.
+ * @typedef {Object} Street
+ * @property {(numbers: number[] | null) => void} next the next houses slide in; null: one house with a `?`
+ * @property {(text: string) => void} type what is typed, on the one house; '' gives the `?` back
+ * @property {(place: number, onDone: () => void) => void} bring Pip brings the letter to that house
+ * @property {() => void} shake a mistake: Pip shakes his head
+ * @property {() => void} cheer the end of a round
+ * @property {() => void} hurry what moves goes by quicker, until it is done
+ * @property {(x: number, y: number) => number} houseAt which house is at a point of the screen: 0, 1, 2, or -1
+ * @property {(room: Room) => void} fit keeps the houses inside this part of the screen
+ * @property {(calm: boolean) => void} setCalm less motion: nothing slides
+ * @property {(dt: number) => void} update dt in seconds
+ * @property {boolean} moving houses slide or Pip is on his way
+ * @property {boolean} busy something needs every frame
+ * @property {() => void} dispose gives everything back to the graphics chip
+ */
+
+/**
+ * The buttons and the card of a round: `createPlayUi(root, callbacks)` in ui/play/index.js.
+ * @typedef {Object} PlayUi
+ * @property {(letter: Letter, dots: Dots) => void} ask shows the next sum
+ * @property {(text: string) => void} type what is typed so far
+ * @property {(place: number, sum: Sum) => void} right that answer was right
+ * @property {(place: number, sum: Sum, told: boolean, dots: Dots) => void} wrong it was not: the picture and the tip
+ * @property {(sum: Sum) => void} help the picture and the tip, asked for
+ * @property {(outcome: Outcome, way: Way, next: string | null) => void} end the card at the end of a round; `next`: the step to offer
+ * @property {(muted: boolean) => void} setMuted what the sound button shows
+ * @property {(step: string) => void} setStep the name of the step, above
+ * @property {() => Room} room what the buttons leave for the street
+ */
+
+/** How far the round is. @typedef {{ at: number, of: number }} Dots */
+
+/**
+ * @typedef {Object} PlayCallbacks
+ * @property {(value: number, place: number) => void} onAnswer one of the three
+ * @property {(key: string) => void} onKey of the pad: '0' to '9', 'wipe', 'ok'
+ * @property {() => void} onHelp the `?` on the card
+ * @property {() => void} onSound the sound button: on becomes off, and off on
+ * @property {() => void} onAgain the same step once more
+ * @property {() => void} onNext the next step
+ * @property {() => void} onOtherWay the same step, typed instead of picked, or the other way round
+ */
+
+export {};

@@ -1,0 +1,109 @@
+/** @file Makes the parts and connects them. Under 200 lines: what happens in a round is in app/game.js. */
+
+import './polyfills.js';
+import './ui/base/index.css';
+import 'pips-engine/ui/base/register.js';
+import { applyCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
+import { createGame } from './app/game.js';
+import { createAudio } from './audio/index.js';
+import { createLoop } from './app/loop.js';
+import { createState } from './app/state.js';
+import { STEPS, stepOf } from './core/steps.js';
+import { detectLocale, setLocale } from './i18n/index.js';
+import { createEngine } from './render/engine/Engine.js';
+import { createStreet } from './render/scene/StreetScene.js';
+import { createPlayUi } from './ui/play/index.js';
+
+/** The number plates are drawn with the letters of the game, so those come first. Not for longer than this. */
+const FONT_MS = 2000;
+
+/**
+ * What to practise. Until there is a screen to choose (task T03), the address says it, as in
+ * `#times-7`, or `#times-7/type` to type the answer.
+ * @param {import('./platform/store.js').Save} save
+ */
+function wanted(save) {
+  const [step, way] = window.location.hash.slice(1).split('/');
+  if (stepOf(step)) return { step, way: /** @type {import('./contracts.js').Way} */ (way === 'type' ? 'type' : 'pick') };
+  return { step: save.step || STEPS[0].id, way: save.way };
+}
+
+async function start() {
+  setLocale(detectLocale());
+  const font = document.fonts.load('800 98px "Bricolage Grotesque Variable"').catch(() => []);
+  await Promise.race([font, new Promise((go) => { window.setTimeout(go, FONT_MS); })]);
+
+  const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
+  const root = document.getElementById('ui-root');
+  const engine = createEngine(canvas);
+  const street = createStreet(engine);
+  const state = createState();
+  const audio = createAudio();
+  const setMuted = (muted) => {
+    audio.setMuted(muted);
+    ui.setMuted(muted);
+  };
+  const ui = createPlayUi(root, {
+    onAnswer: (value, place) => game.answer(value, place),
+    onKey: (key) => game.key(key),
+    onHelp: () => game.help(),
+    onAgain: () => game.again(),
+    onNext: () => game.next(),
+    onOtherWay: () => game.otherWay(),
+    onSound() {
+      state.mute(!state.get().muted);
+      setMuted(state.get().muted);
+      audio.sfx('button', { keep: true });
+    },
+  });
+  // A test may hand in dice of its own.
+  const hook = /** @type {any} */ (window).__PIP_TEST__;
+  const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, onRoom: () => fit(), sfx: audio.sfx });
+
+  let calm = applyCalm(false);
+  street.setCalm(calm);
+  onSystemCalm(() => {
+    calm = applyCalm(false);
+    street.setCalm(calm);
+  });
+
+  const loop = createLoop({
+    beat: () => engine.beat,
+    motion: () => ({ lively: street.busy, calm }),
+    draw(dt, lively) {
+      street.update(dt);
+      engine.render(lively);
+    },
+  });
+  const fit = () => {
+    street.fit(ui.room());
+    loop.redraw();
+  };
+
+  canvas.addEventListener('pointerdown', (event) => game.house(street.houseAt(event.clientX, event.clientY)));
+  window.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (/^\d$/.test(event.key)) game.key(event.key);
+    else if (event.key === 'Backspace') game.key('wipe');
+    // Enter on a button presses that button.
+    else if (event.key === 'Enter' && !(event.target instanceof window.HTMLButtonElement)) game.key('ok');
+  });
+  window.addEventListener('hashchange', () => {
+    const next = wanted(state.get());
+    game.start(next.step, next.way);
+  });
+
+  const first = wanted(state.get());
+  game.start(first.step, first.way);
+  new window.ResizeObserver(fit).observe(root);
+  setMuted(state.get().muted);
+  audio.scene('street');
+  for (const touch of ['pointerdown', 'keydown']) window.addEventListener(touch, () => audio.unlock(), { once: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? audio.suspend() : audio.resume()));
+  loop.start();
+  document.getElementById('loading')?.classList.add('is-done');
+  hook?.attach?.({ game, street, engine });
+}
+
+// public/unsupported.js has already said that this browser is too old.
+if (!(/** @type {any} */ (window).__PIP_UNSUPPORTED__)) void start();
