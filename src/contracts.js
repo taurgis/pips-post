@@ -57,6 +57,7 @@
  * @property {() => void} onAgain the same step once more
  * @property {() => void} onNext the next step
  * @property {() => void} onOtherWay the same step, typed instead of picked, or the other way round
+ * @property {() => void} onChoose opens the screen to choose a step
  */
 
 export {};
