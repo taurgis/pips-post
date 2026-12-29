@@ -125,7 +125,14 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
         button.textContent = numbers ? String(numbers[i]) : '';
       });
       drawDots(howFar);
-      said.textContent = `${question.textContent} ?`;
+      said.textContent = `${t('play.letter', { n: howFar.at + 1, of: howFar.of })}. ${question.textContent} ?`;
+      // After each sum, the focus goes to the first answer only when it was on an answer or on nothing.
+      // It never takes the focus away from the home, sound or choose button.
+      if (numbers) {
+        const active = document.activeElement;
+        const wasOnAnswer = options.some((btn) => btn === active);
+        if (wasOnAnswer || active === document.body) options[0].focus({ preventScroll: true });
+      }
     },
     type(text) {
       answer.textContent = text || '?';
@@ -164,6 +171,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
         end.setAttribute('aria-label', t('play.done'));
       };
       endTexts();
+      said.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
       stamp.hidden = !earned;
       next.hidden = !following;
       // One button is yellow: what fits best after this round.

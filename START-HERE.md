@@ -25,6 +25,7 @@ npm run verify        # must end with LICENSE CHECK OK
 | The street with Pip's real steps, on every size of screen | |
 | Sounds and music, made by code, off at first | |
 | English and Dutch, a safe save, tests | |
+| Keyboard and screen reader | |
 
 ## Read, in this order
 1. [`AGENTS.md`](AGENTS.md): the rules. Ten minutes, and they hold always.

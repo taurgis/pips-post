@@ -150,3 +150,38 @@ test('a finger on a house is an answer, and beside the houses it is nothing', ()
   play.game.house(play.letter().options.indexOf(play.letter().sum.answer));
   assert.equal(play.game.now().waiting, true);
 });
+
+test('keys 1 to 3 pick the first, second and third answer', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'pick');
+  // Key 1 picks the first option.
+  play.game.key('1');
+  const lastSaid = play.said.at(-1);
+  assert.ok(lastSaid[0] === 'ui.right' || lastSaid[0] === 'ui.wrong');
+  assert.equal(lastSaid[1], 0, 'place 0 was given');
+  if (lastSaid[0] === 'ui.wrong') {
+    // The first was wrong; key 2 picks the second option.
+    play.game.key('2');
+    assert.equal(play.said.at(-1)[1], 1, 'place 1 was given');
+  }
+});
+
+test('a tried answer is not taken twice by a number key', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'pick');
+  const { sum, options } = play.letter();
+  // Find a wrong answer and its place.
+  const wrongPlace = options.findIndex((n) => n !== sum.answer);
+  const wrongValue = options[wrongPlace];
+  // Answer wrong via the button first.
+  play.game.answer(wrongValue, wrongPlace);
+  assert.equal(play.said.at(-1)[0], 'ui.wrong');
+  // Now the number key for that same place does nothing.
+  const before = play.said.length;
+  play.game.key(String(wrongPlace + 1));
+  assert.equal(play.said.length, before, 'no new ui call: the tried place is ignored');
+  // But a different place still works.
+  const otherPlace = [0, 1, 2].find((p) => p !== wrongPlace);
+  play.game.key(String(otherPlace + 1));
+  assert.equal(play.said.at(-1)[1], otherPlace, 'the other place was given');
+});

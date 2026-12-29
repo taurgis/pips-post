@@ -24,6 +24,8 @@ export function createGame({ ui, street, state, dice, onRoom = () => {}, sfx = (
   let typed = '';
   /** Pip is on his way, or the round is over: an answer means nothing now. */
   let waiting = true;
+  /** The places (0, 1, 2) already tried at this letter, so a key does not take the same answer twice. */
+  let tried = new Set();
 
   const letter = () => round.letters[round.at];
   const dots = () => ({ at: round.at, of: round.letters.length });
@@ -32,6 +34,7 @@ export function createGame({ ui, street, state, dice, onRoom = () => {}, sfx = (
     const now = letter();
     waiting = false;
     typed = '';
+    tried = new Set();
     ui.ask(now, dots());
     onRoom();
     street.next(now.options);
@@ -53,6 +56,7 @@ export function createGame({ ui, street, state, dice, onRoom = () => {}, sfx = (
   /** @param {number} value @param {number} place which house, 0 when it was typed */
   function give(value, place) {
     const { sum } = letter();
+    if (round.way === 'pick') tried.add(place);
     const out = answer(round, value, dice);
     round = out.round;
     state.keep(round.step, round.kept);
@@ -95,7 +99,14 @@ export function createGame({ ui, street, state, dice, onRoom = () => {}, sfx = (
         street.hurry();
         return;
       }
-      if (round.way !== 'type') return;
+      if (round.way === 'pick') {
+        // Keys 1 to 3 pick the first, second and third answer, but not one already tried.
+        if (key >= '1' && key <= '3') {
+          const place = Number(key) - 1;
+          if (!tried.has(place)) give(letter().options[place], place);
+        }
+        return;
+      }
       if (key === 'ok') {
         if (typed) give(Number(typed), 0);
         return;
