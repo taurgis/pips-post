@@ -11,6 +11,9 @@
 .play-step { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding: 9px 14px; pointer-events: auto; cursor: pointer; touch-action: manipulation; color: var(--ink); font-family: var(--display); font-size: 18px; font-weight: 800; line-height: 1.15; }
 .play-step .play-icon { width: 20px; height: 20px; transform: rotate(90deg); }
 
+/* The home button goes back to the start screen. */
+.play-home { pointer-events: auto; flex: none; }
+
 /* The bar lies over the street; only its buttons take a finger. */
 .play-sound { margin-left: auto; pointer-events: auto; }
 .play-icon { align-self: center; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }

@@ -26,12 +26,13 @@ const LEAST = 0.36;
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @returns {import('../../contracts.js').PlayUi}
  */
-export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose }) {
+export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose, onHome }) {
   const settle = createSettle(document);
   const stepLabel = el('span');
+  const homeButton = el('button', { class: 'btn btn--small play-home', 'data-key': 'home', onClick: onHome }, [icon('home', 'play')]);
   const name = el('button', { class: 'card play-step', 'data-key': 'choose', onClick: onChoose }, [stepLabel, icon('chevronNext', 'play')]);
   const sound = el('button', { class: 'btn btn--small play-sound', 'data-key': 'sound', onClick: onSound });
-  const bar = el('div', { class: 'play-bar' }, [name, sound]);
+  const bar = el('div', { class: 'play-bar' }, [homeButton, name, sound]);
   let muted = true;
 
   const question = el('span', { class: 'play-question' });
@@ -82,6 +83,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   function texts() {
     pad.texts();
     helpButton.setAttribute('aria-label', t('play.help'));
+    homeButton.setAttribute('aria-label', t('home.name'));
     if (step) nameTexts();
     sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'play'));
     sound.setAttribute('aria-label', t(muted ? 'play.soundOn' : 'play.soundOff'));
@@ -180,6 +182,8 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       step = id;
       nameTexts();
     },
+    show() { screen.hidden = false; },
+    hide() { screen.hidden = true; },
     room() {
       const [wide, high] = [window.innerWidth, window.innerHeight];
       const card = (end.hidden ? sumCard : end).getBoundingClientRect();

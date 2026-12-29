@@ -11,26 +11,27 @@ import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createGame } from './app/game.js';
 import { createAudio } from './audio/index.js';
 import { createLoop } from './app/loop.js';
+import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
-import { STEPS, stepOf } from './core/steps.js';
+import { stepOf } from './core/steps.js';
 import { detectLocale, setLocale } from './i18n/index.js';
 import { createEngine } from './render/engine/Engine.js';
 import { createStreet } from './render/scene/StreetScene.js';
 import { openChoose } from './ui/choose/index.js';
+import { createHomeUi } from './ui/home/index.js';
 import { createPlayUi } from './ui/play/index.js';
 
 /** The number plates are drawn with the letters of the game, so those come first. Not for longer than this. */
 const FONT_MS = 2000;
 
 /**
- * What to practise. The address says it too, as in `#times-7`, or `#times-7/type` to type the
- * answer; the screen to choose writes the save.
- * @param {import('./platform/store.js').Save} save
+ * What the address asks for, as in `#times-7`, or `#times-7/type` to type the answer.
+ * @returns {{ step: string, way: import('./contracts.js').Way } | null} null: no valid step, the start screen opens
  */
-function wanted(save) {
+function wanted() {
   const [step, way] = window.location.hash.slice(1).split('/');
   if (stepOf(step)) return { step, way: /** @type {import('./contracts.js').Way} */ (way === 'type' ? 'type' : 'pick') };
-  return { step: save.step || STEPS[0].id, way: save.way };
+  return null;
 }
 
 async function start() {
@@ -48,10 +49,24 @@ async function start() {
   const audio = createAudio();
   let calm = applyCalm(false);
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: () => calm });
-  const setMuted = (muted) => {
+
+  const onSound = () => {
+    state.mute(!state.get().muted);
+    const muted = state.get().muted;
     audio.setMuted(muted);
     ui.setMuted(muted);
+    homeUi.setMuted(muted);
+    audio.sfx('button', { keep: true });
   };
+
+  const openChooseScreen = () => openChoose({
+    step: state.get().step,
+    way: state.get().way,
+    stamps: state.get().stamps,
+    onPick: (step, way) => screens.picked(step, way),
+  });
+
+  const homeUi = createHomeUi(root, { onPlay: () => screens.play(), onChoose: openChooseScreen, onSound });
   const ui = createPlayUi(root, {
     onAnswer: (value, place) => game.answer(value, place),
     onKey: (key) => game.key(key),
@@ -59,21 +74,28 @@ async function start() {
     onAgain: () => game.again(),
     onNext: () => game.next(),
     onOtherWay: () => game.otherWay(),
-    onChoose: () => openChoose({
-      step: state.get().step,
-      way: state.get().way,
-      stamps: state.get().stamps,
-      onPick: (step, way) => game.start(step, way),
-    }),
-    onSound() {
-      state.mute(!state.get().muted);
-      setMuted(state.get().muted);
-      audio.sfx('button', { keep: true });
+    onChoose: openChooseScreen,
+    onSound,
+    onHome: () => {
+      window.location.hash = '';
+      screens.showHome();
     },
   });
+
   // A test may hand in dice of its own.
   const hook = /** @type {any} */ (window).__PIP_TEST__;
-  const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, onRoom: () => fit(), sfx: audio.sfx });
+  const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, onRoom: () => screens.fit(), sfx: audio.sfx });
+
+  const screens = createScreens({
+    home: homeUi,
+    play: ui,
+    choose: openChooseScreen,
+    game,
+    street,
+    state,
+    audio,
+    onRoom: () => loop.redraw(),
+  });
 
   street.setCalm(calm);
   onSystemCalm(() => {
@@ -89,10 +111,6 @@ async function start() {
       engine.render(lively);
     },
   });
-  const fit = () => {
-    street.fit(ui.room());
-    loop.redraw();
-  };
 
   canvas.addEventListener('pointerdown', (event) => {
     const place = street.moving ? -1 : street.houseAt(event.clientX, event.clientY);
@@ -112,20 +130,24 @@ async function start() {
     else if (event.key === 'Enter' && !(event.target instanceof window.HTMLButtonElement)) game.key('ok');
   });
   window.addEventListener('hashchange', () => {
-    const next = wanted(state.get());
-    game.start(next.step, next.way);
+    const next = wanted();
+    if (next) screens.start(next.step, next.way);
+    else screens.showHome();
   });
 
-  const first = wanted(state.get());
-  game.start(first.step, first.way);
-  new window.ResizeObserver(fit).observe(root);
-  setMuted(state.get().muted);
-  audio.scene('street');
+  const first = wanted();
+  if (first) screens.start(first.step, first.way);
+  else screens.showHome();
+  new window.ResizeObserver(() => screens.fit()).observe(root);
+  const muted = state.get().muted;
+  audio.setMuted(muted);
+  ui.setMuted(muted);
+  homeUi.setMuted(muted);
   for (const touch of ['pointerdown', 'keydown']) window.addEventListener(touch, () => audio.unlock(), { once: true });
   document.addEventListener('visibilitychange', () => (document.hidden ? audio.suspend() : audio.resume()));
   loop.start();
   document.getElementById('loading')?.classList.add('is-done');
-  hook?.attach?.({ game, street, engine });
+  hook?.attach?.({ game, street, engine, screens });
 }
 
 // public/unsupported.js has already said that this browser is too old.

@@ -18,6 +18,7 @@
  * The street in 3D: `createStreet(engine)` in render/scene/StreetScene.js. It knows no rules.
  * @typedef {Object} Street
  * @property {(numbers: number[] | null) => void} next the next houses slide in; null: one house with a `?`
+ * @property {() => void} home the start screen: one house with a `?`, Pip before it with his letter
  * @property {(text: string) => void} type what is typed, on the one house; '' gives the `?` back
  * @property {(place: number, onDone: () => void) => void} bring Pip brings the letter to that house
  * @property {() => void} shake a mistake: Pip shakes his head
@@ -43,6 +44,8 @@
  * @property {(outcome: Outcome, way: Way, next: string | null) => void} end the card at the end of a round; `next`: the step to offer
  * @property {(muted: boolean) => void} setMuted what the sound button shows
  * @property {(step: string) => void} setStep the name of the step, above
+ * @property {() => void} show makes the round screen visible
+ * @property {() => void} hide hides the round screen
  * @property {() => Room} room what the buttons leave for the street
  */
 
@@ -58,6 +61,7 @@
  * @property {() => void} onNext the next step
  * @property {() => void} onOtherWay the same step, typed instead of picked, or the other way round
  * @property {() => void} onChoose opens the screen to choose a step
+ * @property {() => void} onHome goes back to the start screen
  */
 
 export {};

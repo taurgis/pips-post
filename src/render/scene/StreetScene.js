@@ -101,19 +101,25 @@ export function createStreet(engine) {
     letter.scale.setScalar(1 - 0.5 * give * give);
   }
 
+  /** The next street slides in; null gives one house with a `?`. @param {number[] | null} numbers */
+  function showNext(numbers) {
+    count += 1;
+    empty = false;
+    rows.reverse();
+    rows[0].fill(numbers ? numbers.map(String) : ['?'], count * 3);
+    rows[0].group.visible = true;
+    // The first street is there at once.
+    slide = calm || count === 1 ? 1 : 0;
+    pace = 1;
+    letter.scale.setScalar(1);
+    placeRows();
+    fit();
+  }
+
   return {
-    next(numbers) {
-      count += 1;
-      empty = false;
-      rows.reverse();
-      rows[0].fill(numbers ? numbers.map(String) : ['?'], count * 3);
-      rows[0].group.visible = true;
-      // The first street is there at once.
-      slide = calm || count === 1 ? 1 : 0;
-      pace = 1;
-      letter.scale.setScalar(1);
-      placeRows();
-      fit();
+    next: showNext,
+    home() {
+      showNext(null);
     },
     type: (text) => rows[0].write(text || '?'),
     bring(place, onDone) {

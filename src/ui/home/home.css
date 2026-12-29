@@ -1,0 +1,99 @@
+/* The start screen: the street behind, the name, one large Play, Choose sums. */
+
+.home {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(10px + var(--safe-top)) calc(12px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  pointer-events: none;
+}
+.home > * { pointer-events: auto; }
+
+.home-top {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  flex: none;
+}
+.home-sound { pointer-events: auto; }
+.home-icon { align-self: center; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.home-icon--play { fill: currentColor; stroke: none; }
+
+.home-title {
+  flex: none;
+  margin-top: var(--space-3);
+  font-size: clamp(32px, 8vw, 56px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--ink);
+}
+
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  margin-bottom: auto;
+  flex: none;
+}
+
+.home-play {
+  min-width: 240px;
+  min-height: 72px;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.home-play .home-icon { width: 32px; height: 32px; }
+
+.home-choose {
+  min-height: 52px;
+  padding: 0 var(--space-3);
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* On its side: the name and buttons on the right, the street gets the left. */
+@media (min-aspect-ratio: 115/100) {
+  .home {
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  .home-top { position: absolute; top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); width: auto; }
+  .home-title { align-self: center; margin: 0 var(--space-4); }
+  .home-actions { margin: 0 var(--space-4); justify-content: center; }
+}
+
+/* A phone on its side: less room from top to bottom. */
+@media (max-height: 480px) and (min-aspect-ratio: 115/100) {
+  .home-title { font-size: 28px; }
+  .home-play { min-height: 60px; font-size: 22px; }
+  .home-choose { min-height: 44px; font-size: 16px; }
+}
+
+/* A small phone. */
+@media (max-width: 350px) {
+  .home-title { font-size: 28px; }
+  .home-play { min-width: 200px; min-height: 64px; font-size: 24px; }
+}
+
+/* A tablet has room for larger things. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .home-title { font-size: 64px; }
+  .home-play { min-width: 300px; min-height: 88px; font-size: 34px; }
+  .home-play .home-icon { width: 40px; height: 40px; }
+  .home-choose { min-height: 60px; font-size: 20px; }
+}
