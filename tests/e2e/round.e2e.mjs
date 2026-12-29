@@ -73,3 +73,25 @@ test('the sound is off at first, and the button remembers what was chosen', asyn
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('a tap beside the houses makes a ring and is no answer', async () => {
+  const { page, problems } = await open(PHONE, 'plus-20');
+  await still(page);
+  // A point on the canvas itself where no house stands.
+  const spot = await page.evaluate(() => {
+    const { street } = /** @type {any} */ (window).__pip;
+    for (let y = 80; y < window.innerHeight; y += 16) {
+      for (let x = 0; x < window.innerWidth; x += 16) {
+        if (street.houseAt(x, y) < 0 && document.elementFromPoint(x, y)?.id === 'scene') return { x, y };
+      }
+    }
+    return null;
+  });
+  assert.ok(spot);
+  await page.touchscreen.tap(spot.x, spot.y);
+  await page.waitForSelector('.pip-ring.is-a, .pip-ring.is-b', { state: 'attached' });
+  const { round } = await page.evaluate(() => /** @type {any} */ (window).__pip.game.now());
+  assert.equal(round.at, 0);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

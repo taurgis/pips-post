@@ -4,6 +4,9 @@ import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
 import { applyCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
+import { guardGhostTaps } from 'pips-engine/ui/base/ghost-taps.js';
+import { countSlidTaps } from 'pips-engine/ui/base/slid-taps.js';
+import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createGame } from './app/game.js';
 import { createAudio } from './audio/index.js';
 import { createLoop } from './app/loop.js';
@@ -29,6 +32,8 @@ function wanted(save) {
 }
 
 async function start() {
+  guardGhostTaps();
+  countSlidTaps();
   setLocale(detectLocale());
   const font = document.fonts.load('800 98px "Bricolage Grotesque Variable"').catch(() => []);
   await Promise.race([font, new Promise((go) => { window.setTimeout(go, FONT_MS); })]);
@@ -39,6 +44,8 @@ async function start() {
   const street = createStreet(engine);
   const state = createState();
   const audio = createAudio();
+  let calm = applyCalm(false);
+  const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: () => calm });
   const setMuted = (muted) => {
     audio.setMuted(muted);
     ui.setMuted(muted);
@@ -60,7 +67,6 @@ async function start() {
   const hook = /** @type {any} */ (window).__PIP_TEST__;
   const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, onRoom: () => fit(), sfx: audio.sfx });
 
-  let calm = applyCalm(false);
   street.setCalm(calm);
   onSystemCalm(() => {
     calm = applyCalm(false);
@@ -80,7 +86,14 @@ async function start() {
     loop.redraw();
   };
 
-  canvas.addEventListener('pointerdown', (event) => game.house(street.houseAt(event.clientX, event.clientY)));
+  canvas.addEventListener('pointerdown', (event) => {
+    const place = street.moving ? -1 : street.houseAt(event.clientX, event.clientY);
+    if (place < 0) {
+      marks.ring(event.clientX, event.clientY);
+      marks.tick();
+    }
+    game.house(place);
+  });
   window.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (/^\d$/.test(event.key)) game.key(event.key);

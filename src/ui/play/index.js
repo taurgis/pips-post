@@ -10,6 +10,7 @@ import { icon } from '../base/icons.js';
 import messages from './messages.js';
 import { createPad } from './pad.js';
 import { drawPicture } from './picture.js';
+import { createSettle } from './settle.js';
 
 registerMessages('play', messages);
 
@@ -26,6 +27,7 @@ const LEAST = 0.36;
  * @returns {import('../../contracts.js').PlayUi}
  */
 export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound }) {
+  const settle = createSettle(document);
   const name = el('p', { class: 'card play-step' });
   const sound = el('button', { class: 'btn btn--small play-sound', 'data-key': 'sound', onClick: onSound });
   const bar = el('div', { class: 'play-bar' }, [name, sound]);
@@ -59,6 +61,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   const next = el('button', { class: 'btn', 'data-key': 'next-step', onClick: onNext });
   const other = el('button', { class: 'btn', 'data-key': 'other-way', onClick: onOtherWay });
   const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, next, again, other]);
+  settle.guard(end);
 
   /** What a screen reader says of an answer. */
   const said = el('p', { class: 'only-read', 'aria-live': 'polite' });
@@ -160,6 +163,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       dock.hidden = true;
       end.hidden = false;
       best.focus({ preventScroll: true });
+      settle.wait([next, again, other], { card: true });
     },
     setMuted(silent) {
       muted = silent;
