@@ -19,6 +19,7 @@ export default {
     stamp: 'All right at once, and typed. You get a stamp!',
     toType: 'Now type the answer',
     toPick: 'Now pick one of three',
+    choose: '{step}. Choose another step',
   },
   nl: {
     letter: 'Brief {n} van {of}',
@@ -39,5 +40,6 @@ export default {
     stamp: 'Alles in één keer juist, en zelf ingevuld. Je krijgt een stempel!',
     toType: 'Nu zelf invullen',
     toPick: 'Nu kiezen uit drie',
+    choose: '{step}. Kies een andere stap',
   },
 };

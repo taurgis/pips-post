@@ -26,9 +26,10 @@ const LEAST = 0.36;
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @returns {import('../../contracts.js').PlayUi}
  */
-export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound }) {
+export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose }) {
   const settle = createSettle(document);
-  const name = el('p', { class: 'card play-step' });
+  const stepLabel = el('span');
+  const name = el('button', { class: 'card play-step', 'data-key': 'choose', onClick: onChoose }, [stepLabel, icon('chevronNext', 'play')]);
   const sound = el('button', { class: 'btn btn--small play-sound', 'data-key': 'sound', onClick: onSound });
   const bar = el('div', { class: 'play-bar' }, [name, sound]);
   let muted = true;
@@ -72,10 +73,16 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   /** @type {(() => void) | null} the end card, written again in another language */
   let endTexts = null;
 
+  /** The name of the step on the button, and what a screen reader says of it. */
+  function nameTexts() {
+    stepLabel.textContent = stepName(step);
+    name.setAttribute('aria-label', t('play.choose', { step: stepName(step) }));
+  }
+
   function texts() {
     pad.texts();
     helpButton.setAttribute('aria-label', t('play.help'));
-    if (step) name.textContent = stepName(step);
+    if (step) nameTexts();
     sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'play'));
     sound.setAttribute('aria-label', t(muted ? 'play.soundOn' : 'play.soundOff'));
     endTexts?.();
@@ -171,7 +178,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     },
     setStep(id) {
       step = id;
-      name.textContent = stepName(id);
+      nameTexts();
     },
     room() {
       const [wide, high] = [window.innerWidth, window.innerHeight];

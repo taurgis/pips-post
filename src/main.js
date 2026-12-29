@@ -4,6 +4,7 @@ import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
 import { applyCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
+import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
 import { guardGhostTaps } from 'pips-engine/ui/base/ghost-taps.js';
 import { countSlidTaps } from 'pips-engine/ui/base/slid-taps.js';
 import { createTouchMarks } from 'pips-engine/feel/touch.js';
@@ -15,14 +16,15 @@ import { STEPS, stepOf } from './core/steps.js';
 import { detectLocale, setLocale } from './i18n/index.js';
 import { createEngine } from './render/engine/Engine.js';
 import { createStreet } from './render/scene/StreetScene.js';
+import { openChoose } from './ui/choose/index.js';
 import { createPlayUi } from './ui/play/index.js';
 
 /** The number plates are drawn with the letters of the game, so those come first. Not for longer than this. */
 const FONT_MS = 2000;
 
 /**
- * What to practise. Until there is a screen to choose (task T03), the address says it, as in
- * `#times-7`, or `#times-7/type` to type the answer.
+ * What to practise. The address says it too, as in `#times-7`, or `#times-7/type` to type the
+ * answer; the screen to choose writes the save.
  * @param {import('./platform/store.js').Save} save
  */
 function wanted(save) {
@@ -57,6 +59,12 @@ async function start() {
     onAgain: () => game.again(),
     onNext: () => game.next(),
     onOtherWay: () => game.otherWay(),
+    onChoose: () => openChoose({
+      step: state.get().step,
+      way: state.get().way,
+      stamps: state.get().stamps,
+      onPick: (step, way) => game.start(step, way),
+    }),
     onSound() {
       state.mute(!state.get().muted);
       setMuted(state.get().muted);
@@ -95,6 +103,8 @@ async function start() {
     game.house(place);
   });
   window.addEventListener('keydown', (event) => {
+    // While the dialog to choose is open, the number keys must not type into the round behind it.
+    if (isDialogOpen()) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (/^\d$/.test(event.key)) game.key(event.key);
     else if (event.key === 'Backspace') game.key('wipe');

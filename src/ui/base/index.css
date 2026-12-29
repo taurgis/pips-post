@@ -2,5 +2,6 @@
 @import 'pips-engine/ui/base/fonts.css';
 @import './base.css';
 @import 'pips-engine/ui/base/buttons.css';
+@import 'pips-engine/ui/base/dialog.css';
 @import 'pips-engine/ui/base/focus.css';
 @import 'pips-engine/feel/touch.css';

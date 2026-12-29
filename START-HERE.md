@@ -17,12 +17,13 @@ npm run verify        # must end with LICENSE CHECK OK
 
 | Is there | Is not there yet |
 | --- | --- |
-| All eighteen steps, with sums, three answers or typing | A screen to choose a step (now the address does it) |
-| Pictures and tips after a mistake, the answer after two | A start screen |
-| Mistakes that come back, the end card, stamps, the next step | Settings, grown-ups corner, privacy page |
-| The street with Pip's real steps, on every size of screen | Working offline, a bar for updates |
-| Sounds and music, made by code, off at first | The looks of the Town and the City |
-| English and Dutch, a safe save, tests | Fourteen more languages, the name and the real icon |
+| All eighteen steps, with sums, three answers or typing | A start screen |
+| A screen to choose a step, with an example sum per step | Settings, grown-ups corner, privacy page |
+| Pictures and tips after a mistake, the answer after two | Working offline, a bar for updates |
+| Mistakes that come back, the end card, stamps, the next step | The looks of the Town and the City |
+| The street with Pip's real steps, on every size of screen | Fourteen more languages, the name and the real icon |
+| Sounds and music, made by code, off at first | |
+| English and Dutch, a safe save, tests | |
 
 ## Read, in this order
 1. [`AGENTS.md`](AGENTS.md): the rules. Ten minutes, and they hold always.
