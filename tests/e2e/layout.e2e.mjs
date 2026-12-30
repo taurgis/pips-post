@@ -1,7 +1,8 @@
-/** Nothing falls off the screen: the widest sums, with their picture, at four sizes. */
+/** Nothing falls off the screen or lies over something else: the widest sums, the pictures, the start screen. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { key, PHONE, serveGame, shot, SIDEWAYS, SMALL, TABLET } from './game.mjs';
+import { STEPS } from '../../src/core/steps.js';
+import { key, PHONE, serveGame, shot, SIDEWAYS, SMALL, still, TABLET } from './game.mjs';
 
 const open = serveGame();
 
@@ -37,12 +38,154 @@ test('the end card with all it can say is on the screen, at four sizes', async (
     // A picture of the cheer.
     await page.waitForTimeout(400);
     await shot(page, `${name}-end`);
-    const { top, bottom, wide } = await page.evaluate(() => {
+    const { top, bottom, wide, under } = await page.evaluate(() => {
       const card = document.querySelector('.play-end');
       const box = card.getBoundingClientRect();
-      return { top: box.top, bottom: window.innerHeight - box.bottom, wide: card.scrollWidth - card.clientWidth };
+      const sound = document.querySelector('.play-sound').getBoundingClientRect();
+      // Under the sound button, or beside it.
+      const under = box.left >= sound.right || box.right <= sound.left || box.top >= sound.bottom;
+      return { top: box.top, bottom: window.innerHeight - box.bottom, wide: card.scrollWidth - card.clientWidth, under };
     });
     assert.ok(top >= 0 && bottom >= 0 && wide <= 0, `${name}: ${top} ${bottom} ${wide}`);
+    assert.ok(under, `${name}: the card lies over the sound button`);
+    await page.close();
+  }
+});
+
+/** The sum of a step that takes the most room, out of many. @param {typeof STEPS[number]} step */
+function widest(step) {
+  let seed = 11;
+  const dice = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const room = ({ a, b, answer, whole }) => `${a}${b}${answer}${whole ?? ''}`.length;
+  return Array.from({ length: 1500 }, () => step.sum(dice)).reduce((most, sum) => (room(sum) > room(most) ? sum : most));
+}
+
+test('the widest sum of every step keeps 12 px at both sides and 6 px before the question button, 320 to 430 wide', async () => {
+  const sums = STEPS.map((step) => ({ id: step.id, sum: widest(step) }));
+  for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932]]) {
+    const { page, problems } = await open({ width, height }, 'plus-10');
+    await still(page);
+    await page.evaluate(() => document.fonts.ready);
+    const wrong = await page.evaluate((list) => {
+      const { play } = /** @type {any} */ (window).__pip;
+      const box = (name) => document.querySelector(name).getBoundingClientRect();
+      const out = [];
+      for (const { id, sum } of list) {
+        play.ask({ sum, options: [sum.answer, sum.answer + 1, sum.answer + 2] }, { at: 0, of: 8 });
+        // With three answers, and with the whole answer typed in the box.
+        for (const typed of ['', String(sum.answer)]) {
+          if (typed) play.type(typed);
+          const [card, line, answer, help] = ['.play-sum', '.play-line', '.play-answer', '.play-help'].map(box);
+          if (card.left < 11.5 || window.innerWidth - card.right < 11.5) out.push(`${id} ${typed}: card ${card.left} ${window.innerWidth - card.right}`);
+          if (help.left - answer.right < 5.5) out.push(`${id} ${typed}: ${help.left - answer.right}px before the question button`);
+          if (line.height > parseFloat(getComputedStyle(document.querySelector('.play-line')).fontSize) * 1.6) out.push(`${id}: two lines`);
+        }
+        // With the picture open the question button is gone: the sum stands in the middle.
+        play.ask({ sum, options: [sum.answer, sum.answer + 1, sum.answer + 2] }, { at: 0, of: 8 });
+        play.help(sum);
+        const [card, question, answer] = ['.play-sum', '.play-question', '.play-answer'].map(box);
+        const off = (question.left + answer.right - card.left - card.right) / 2;
+        if (Math.abs(off) > 2) out.push(`${id}: ${off}px off the middle with the picture open`);
+        if (question.left - card.left < 7.5) out.push(`${id}: ${question.left - card.left}px at the side with the picture open`);
+      }
+      return out;
+    }, sums);
+    assert.deepEqual(wrong, [], `${width} wide`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
+test('no dot of a picture is smaller than 9 px, and no label of a number line touches another', async () => {
+  const counted = [{ op: 'times', a: 9, b: 2, answer: 18 }, { op: 'divide', a: 80, b: 10, answer: 8 }];
+  const lines = [{ op: 'minus', a: 84, b: 62, answer: 22 }, { op: 'plus', a: 47, b: 28, answer: 75 }, { op: 'minus', a: 100, b: 98, answer: 2 }];
+  for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways: SIDEWAYS })) {
+    const { page } = await open(size, 'plus-10');
+    await still(page);
+    for (const sum of [...counted, ...lines]) {
+      const { dots, gaps } = await page.evaluate((asked) => {
+        const { play } = /** @type {any} */ (window).__pip;
+        play.ask({ sum: asked, options: [asked.answer, asked.answer + 1, asked.answer + 2] }, { at: 0, of: 8 });
+        play.help(asked);
+        const all = (what) => [...document.querySelectorAll(`.play-drawing ${what}`)].map((node) => node.getBoundingClientRect());
+        const words = all('text');
+        const apart = (a, b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
+        // A dot with a middle has two circles; the outer one has the ring.
+        return { dots: all('circle[stroke]').map((dot) => dot.width), gaps: words.flatMap((a, i) => words.slice(i + 1).map((b) => apart(a, b))) };
+      }, sum);
+      const label = `${name} ${sum.a} ${sum.op} ${sum.b}`;
+      if (counted.includes(sum)) assert.ok(Math.min(...dots) >= 9, `${label}: a dot of ${Math.min(...dots)}px`);
+      else assert.ok(Math.min(...gaps) >= 6, `${label}: labels ${Math.min(...gaps)}px apart`);
+    }
+    await page.close();
+  }
+});
+
+const SIX = { ...{ small: SMALL, phone: PHONE, sideways: SIDEWAYS, tablet: TABLET }, upright: { width: 768, height: 1024 }, tall: { width: 390, height: 844 } };
+
+test('the start screen: top row, name, Play and the bar of a new version never lie over each other', async () => {
+  for (const [name, size] of Object.entries(SIX)) {
+    const { page } = await open(size);
+    await still(page);
+    await page.evaluate(() => document.fonts.ready);
+    for (const bar of [false, true]) {
+      if (bar) {
+        await page.evaluate(() => {
+          const { home, screens } = /** @type {any} */ (window).__pip;
+          home.updateReady(() => {});
+          screens.fit();
+        });
+      }
+      await shot(page, `${name}-start${bar ? '-update' : ''}`);
+      const wrong = await page.evaluate(() => {
+        const parts = [...document.querySelectorAll('.home-top button, .home-title, .home-play, .home-choose, .home .update-banner')]
+          .map((node) => ({ name: node.getAttribute('data-key') ?? node.classList[0], box: node.getBoundingClientRect() }))
+          // A name that is only read takes no room.
+          .filter(({ box }) => box.width > 1);
+        const apart = (a, b) => Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
+        /** The least room two parts need. */
+        const least = (a, b) => {
+          const pair = [a, b].join(' ');
+          if (pair.includes('home-title') && pair.includes('play')) return 12;
+          return pair.includes('home-title') || [a, b].every((n) => ['language', 'sound', 'settings'].includes(n)) ? 8 : 0;
+        };
+        return parts.flatMap((a, i) => parts.slice(i + 1)
+          .filter((b) => apart(a.box, b.box) < least(a.name, b.name) - 0.5)
+          .map((b) => `${a.name} and ${b.name}: ${apart(a.box, b.box)}`));
+      });
+      assert.deepEqual(wrong, [], `${name}${bar ? ' with a new version' : ''}`);
+      // The name is on the screen, except on the narrowest phone with the bar: there it would lie over the house.
+      const seen = await page.evaluate(() => document.querySelector('.home-title').getBoundingClientRect().width > 1);
+      assert.equal(seen, !(bar && size.width <= 350), `${name}: the name`);
+    }
+    await page.close();
+  }
+});
+
+test('Choose keeps its title, close button and ways in sight, and says that there is more', async () => {
+  for (const [name, size] of Object.entries({ phone: PHONE, sideways: SIDEWAYS })) {
+    const { page } = await open(size);
+    await still(page);
+    await page.tap(key('home-choose'));
+    await page.waitForSelector('.choose[data-more]');
+    const out = await page.evaluate(async () => {
+      const card = document.querySelector('.choose');
+      card.scrollTop = card.scrollHeight;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const frame = card.getBoundingClientRect();
+      return {
+        more: card.hasAttribute('data-more'),
+        gone: ['h2', '.modal-close', '.choose-ways'].filter((what) => {
+          const box = card.querySelector(what).getBoundingClientRect();
+          return box.top < frame.top - 1 || box.bottom > frame.bottom + 1;
+        }),
+      };
+    });
+    await shot(page, `${name}-choose-end`);
+    assert.deepEqual(out, { more: false, gone: [] }, name);
     await page.close();
   }
 });

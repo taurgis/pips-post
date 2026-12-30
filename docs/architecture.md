@@ -92,10 +92,12 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 | Extra clear | A game lets its board stand out; A game offers Extra clear |
 | Trees, houses far off, painted land | A game takes what its places are made with |
 | Music, effects, reading aloud | A game takes the sound |
+| Start screen: top row, name, Play | A game takes the start screen |
 | Settings, grown-ups corner, dialogs, the update bar | A game takes the shared screens; A game takes the update bar |
 | The save, its copy, two tabs | A game takes the save; A game takes the platform and app parts |
 | State, preferences, loop, play time, what lies over the game (`app/around.js`), the back button | A game takes the state and the menus |
 | Ring and tick | A game answers |
+| A browser that is too old, the manifest, what is kept offline (`vite.config.js`) | A game takes the page and the pictures |
 
 **Pip's Penguins** (MIT, same author), commit `05f6a7b062d929ef2c05592ddfd53f766ac1648a`. The tasks say which files to copy from it. Do not take anything of floes, penguins, water, guests, levels, the map or the board buttons.
 

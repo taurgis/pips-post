@@ -101,7 +101,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 **Reading aloud,** for who cannot read yet: the sum as a sentence ("8 plus 6") and the tip, with a message key for each operation. The answer is never read before it is given.
 
 ## 9. Sound and rewards
-- Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer.
+- Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.
 - **Music:** a calm tune for the start screen and one for each area: Village, Town and City (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks).
 - **A stamp for a step:** eight sums right at once, typed. One stamp a step, eighteen in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
 
