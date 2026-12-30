@@ -15,7 +15,9 @@ const MOST_SHOWN = 6;
 
 /** The sums to ask again, those that went wrong last first, one of each step in turn. */
 function comeBack({ kept, step }) {
-  const lists = Object.entries(kept).sort(([a], [b]) => Number(step.includes(b)) - Number(step.includes(a))).map(([, keys]) => [...keys].reverse());
+  // The steps of now by their whole names: 'times-10' is not 'times-10-100'.
+  const now = step.split('+');
+  const lists = Object.entries(kept).sort(([a], [b]) => Number(now.includes(b)) - Number(now.includes(a))).map(([, keys]) => [...keys].reverse());
   const out = [];
   for (let i = 0; out.length < MOST_SHOWN && lists.some((keys) => i < keys.length); i += 1) {
     for (const keys of lists) if (i < keys.length && out.length < MOST_SHOWN) out.push(sumOf(keys[i]));
@@ -28,7 +30,8 @@ const asked = (sum) => (sum.op === 'fill' ? wholeSum(sum, '?') : sumText({ ...su
 
 /** @param {import('../platform/store.js').Save} save @returns {import('pips-engine/ui/settings/corner-progress.js').Progress} */
 export function progressOf(save) {
-  const touched = STEPS.filter(({ id }) => save.rounds[id] || save.recent[id]);
+  // A save from before the last tries were kept may hold only sums that come back.
+  const touched = STEPS.filter(({ id }) => save.rounds[id] || save.recent[id] || save.kept[id]?.length);
   const well = touched.filter(({ id }) => goesWell(save.recent[id]));
   const busy = touched.filter((step) => !well.includes(step));
   const byArea = (steps, tick) => [...AREAS].reverse().map(({ id, most }) => ({
@@ -39,18 +42,17 @@ export function progressOf(save) {
   })).filter(({ rows }) => rows.length);
   const sums = comeBack(save);
   const [first] = sums;
+  const back = first ? [{ title: t('progress.back'), chips: sums.map((sum) => wholeSum(sum, sum.answer)), help: t('progress.backHelp') }] : [];
   return {
     tiles: [
       ...(well.length ? [{
         id: 'well', drawing: /** @type {const} */ ('check'), figure: String(well.length), text: t('progress.well'),
-        details: [...byArea(well, true), { help: t('progress.wellHelp') }],
+        // The sums that come back stand behind "practising", and here when every step goes well.
+        details: [...byArea(well, true), { help: t('progress.wellHelp') }, ...(busy.length ? [] : back)],
       }] : []),
       ...(busy.length ? [{
         id: 'busy', drawing: /** @type {const} */ ('pencil'), figure: String(busy.length), text: t('progress.busy'),
-        details: [
-          ...byArea(busy, false),
-          ...(first ? [{ title: t('progress.back'), chips: sums.map((sum) => wholeSum(sum, sum.answer)), help: t('progress.backHelp') }] : []),
-        ],
+        details: [...byArea(busy, false), ...back],
       }] : []),
     ],
     ask: first

@@ -43,6 +43,20 @@ test('at most six sums that come back, with their answers, and a question about 
   assert.match(ask.more, /The game says/);
 });
 
+test('the sums that come back are seen also when every step goes well', () => {
+  const save = sanitize({ kept: { 'plus-10': wrong('plus-10', 2) }, recent: { 'plus-10': '11111111' }, rounds: { 'plus-10': 2 } });
+  const { tiles } = progressOf(save);
+  assert.deepEqual(tiles.map(({ id }) => id), ['well']);
+  assert.equal(tiles[0].details.find((part) => part.chips).chips.length, 2);
+});
+
+test('the question is about the step of now, by its whole name', () => {
+  const save = sanitize({ step: 'times-10-100', kept: { 'times-10': ['times 3 10'], 'times-10-100': ['times 40 10'] } });
+  assert.match(progressOf(save).ask.text, /40 × 10/);
+  const mixed = sanitize({ step: 'plus-10+times-10', kept: { 'times-10-100': ['times 40 10'], 'times-10': ['times 3 10'] } });
+  assert.match(progressOf(mixed).ask.text, /3 × 10/);
+});
+
 /** Every text in what the page is given. */
 const texts = (value) => (typeof value === 'string' ? [value] : Object.values(value ?? {}).flatMap(texts));
 const unsaid = (value) => texts(value).filter((text) => /progress\.|sums\.|undefined|\{/.test(text));
