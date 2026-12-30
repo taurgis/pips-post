@@ -57,11 +57,29 @@
 .choose-play { width: 100%; min-height: var(--button); gap: var(--space-2); font-size: 20px; }
 .choose-play svg { width: 24px; height: 24px; fill: currentColor; }
 .choose-play[aria-disabled='true'] { opacity: 0.45; }
-/* On its side a phone has little height: the title and the ways scroll away, and Play is lower. */
+/* On its side a phone has little height. Everything above the steps and Play takes as little as it can,
+   so that a whole row of steps is in sight. Nothing to tap gets smaller than a finger. */
 @media (max-height: 480px) {
+  .choose-mix { min-height: var(--button-small); margin-top: var(--space-1); }
+  .choose-area { margin-top: var(--space-2); }
+  .choose-steps { margin-top: var(--space-1); }
+  /* The boxes say it themselves; the sentence is still read aloud. */
+  .choose-help { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   .is-mixing .choose-head { position: static; }
   .choose-foot { padding-block: var(--space-1) var(--space-2); }
   .choose-play { min-height: var(--button-small); }
+}
+/* With the width for it, the ways stand beside the title. */
+@media (max-height: 480px) and (min-width: 520px) {
+  .choose-head { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); }
+  .choose-head h2 { padding-inline-end: 0; }
+  /* The close button keeps the corner. */
+  .choose-ways { flex: 1 1 260px; margin-block: 0; margin-inline-end: 56px; }
+}
+/* The smallest phones on their side: a step is as high as its two lines. */
+@media (max-height: 340px) {
+  .choose-head { padding-block: var(--space-1) 2px; }
+  .choose-step { min-height: var(--button-small); gap: 0; padding-block: 2px; }
 }
 /* A ready-made mix: a row of its own under the steps of its area. */
 .choose-ready { grid-column: 1 / -1; }

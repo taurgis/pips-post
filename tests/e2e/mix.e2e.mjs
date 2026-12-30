@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { PHONE, SIDEWAYS, SMALL, TABLET, key, serveGame, shot, still } from './game.mjs';
 
 const open = serveGame();
+/** The smallest phone that still runs the game, on its side. */
+const LOW = { width: 568, height: 320 };
 const pressed = (page, name) => page.getAttribute(key(name), 'aria-pressed');
 /** At a child's pace: the series drops a second tap that comes too soon (`ghost-taps.js`). */
 const tap = async (page, name) => {
@@ -13,12 +15,21 @@ const tap = async (page, name) => {
 };
 
 describe('mixing', { concurrency: 4 }, () => {
-  for (const size of [SMALL, PHONE, SIDEWAYS, TABLET]) {
+  for (const size of [SMALL, PHONE, SIDEWAYS, LOW, TABLET]) {
     test(`at ${size.width}x${size.height}`, async () => {
       const { page, problems } = await open(size, 'times-5');
       await still(page);
       await tap(page, 'choose');
       await tap(page, 'mix');
+      // Also on its side: a whole row of steps is in sight above Play, without a child scrolling.
+      const inSight = await page.evaluate(() => {
+        const card = document.querySelector('.modal-card.choose');
+        const foot = card.querySelector('.choose-foot').getBoundingClientRect();
+        return [...card.querySelectorAll('.choose-step[data-key^="step-"]')]
+          .filter((step) => step.getBoundingClientRect().top >= card.getBoundingClientRect().top
+            && step.getBoundingClientRect().bottom <= foot.top).length;
+      });
+      assert.ok(inSight >= 2, `${inSight} steps in sight at ${size.width}x${size.height}`);
       // Nothing comes along unasked, and without a tick Play does nothing.
       assert.equal(await pressed(page, 'step-times-5'), 'false');
       assert.equal(await page.getAttribute(key('play-mix'), 'aria-disabled'), 'true');

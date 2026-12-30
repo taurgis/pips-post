@@ -34,6 +34,18 @@ function reveal(card) {
 }
 
 /**
+ * While mixing, a whole row of steps is in sight above Play: a phone on its side scrolls just so far.
+ * @param {HTMLElement} card
+ */
+function showRow(card) {
+  const step = card.querySelector('.choose-step');
+  const foot = /** @type {HTMLElement | null} */ (card.querySelector('.choose-foot'));
+  if (!step || !foot || foot.hidden) return;
+  const over = step.getBoundingClientRect().bottom - foot.getBoundingClientRect().top;
+  if (over > 0) card.scrollTop += over + 6;
+}
+
+/**
  * The dialog in which a child or a parent picks a step and a way of answering.
  * @param {{ step: string, way: import('../../contracts.js').Way, stamps: string[],
  *   onPick: (step: string, way: import('../../contracts.js').Way) => void, onClose?: () => void }} options
@@ -144,6 +156,7 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
     onClick: () => {
       mixing = !mixing;
       draw();
+      showRow(card);
     },
   }, [el('span', { class: 'choose-tick' }, [icon('tick', 'choose')]), el('span', { text: t('choose.mix') })]);
   const help = el('p', { class: 'choose-help', text: t('choose.mixHelp') });
@@ -193,6 +206,7 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
   );
   draw();
   reveal(card);
+  showRow(card);
   unwatch = watchMore(card);
   return { close };
 }
