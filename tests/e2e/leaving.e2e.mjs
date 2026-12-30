@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
-import { key, letter, PHONE, serveGame, shot, SIDEWAYS, still, TABLET } from './game.mjs';
+import { close, key, letter, PHONE, serveGame, shot, SIDEWAYS, still, TABLET } from './game.mjs';
 
 const open = serveGame();
 
@@ -235,11 +235,10 @@ test('7: closing the settings moves nothing', async () => {
   await still(page);
   await page.tap(key('settings'));
   await page.waitForSelector('.modal .settings');
-  await page.click('.modal-close');
-  await page.waitForSelector('.modal', { state: 'detached' });
+  await close(page);
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.street.moving), false);
   await page.tap(key('home-choose'));
-  await page.click('.modal-close');
+  await close(page);
   assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.street.moving), false);
   assert.deepEqual(problems, []);
   await page.close();

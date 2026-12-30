@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
-import { key, letter, PHONE, serveGame, shot, still } from './game.mjs';
+import { close, key, letter, PHONE, serveGame, shot, still } from './game.mjs';
 
 const open = serveGame();
 
@@ -22,13 +22,6 @@ async function typedRound(page) {
     }, i, { timeout: 60_000 });
   }
   await page.waitForSelector('.play-end:not([hidden])', { timeout: 60_000 });
-}
-
-/** Close a dialog. The series drops a second tap at the same spot right after it, so the test waits too. */
-async function close(page) {
-  await page.click('.modal-close');
-  await page.waitForSelector('.modal', { state: 'detached' });
-  await page.waitForTimeout(600);
 }
 
 async function chooseLanguage(page, id) {

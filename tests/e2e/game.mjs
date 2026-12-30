@@ -70,4 +70,15 @@ export const letter = (page) => page.evaluate(() => {
   return round.over ? null : round.letters[round.at];
 });
 
+/**
+ * Close a dialog at a child's pace. The series drops a second tap at the same spot right after the one
+ * before (`ghost-taps.js`), so a test waits on both sides of the close button.
+ */
+export async function close(page) {
+  await page.waitForTimeout(600);
+  await page.click('.modal-close');
+  await page.waitForSelector('.modal', { state: 'detached' });
+  await page.waitForTimeout(600);
+}
+
 export const shot = (page, name) => (process.env.PIP_SHOTS ? page.screenshot({ path: `${process.env.PIP_SHOTS}/${name}.png` }) : null);
