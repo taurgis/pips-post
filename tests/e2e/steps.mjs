@@ -10,13 +10,15 @@ import { PHONE, serveGame, shot } from './game.mjs';
 /**
  * Real taps on the buttons, at their own spots. The dock hangs from the bottom of the screen, so the
  * buttons do not move while a round is played and their centres are read once. Waiting for frames is
- * slow without a graphics chip, so a tap goes straight to its spot.
+ * slow without a graphics chip, so a tap goes straight to its spot. New answers take no tap for a
+ * moment, so a tap on one waits until they are free.
  * @param {import('playwright').Page} page
  */
 function tapper(page) {
   /** @type {Map<string, { x: number, y: number }>} */
   const spots = new Map();
   return async (name) => {
+    if (name.startsWith('answer-')) await page.waitForFunction(() => !document.querySelector('.play-three [data-settling]'));
     let at = spots.get(name);
     if (!at) {
       at = await page.evaluate((k) => {
