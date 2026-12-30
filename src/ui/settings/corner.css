@@ -1,0 +1,18 @@
+/* The grown-ups corner: the parts above the open one, or at the left of it on a
+ * wide screen. The card stays the only thing that scrolls. */
+
+@import 'pips-engine/ui/settings/corner.css';
+.settings-corner { flex-direction: column; gap: var(--space-3); }
+
+.settings-tabs { flex-wrap: wrap; gap: var(--space-1); }
+/* As wide as its word, so that no word is broken; a row is filled up. */
+.settings-tab { flex: 1 0 auto; flex-direction: column; gap: 2px; }
+
+.settings-part { flex-direction: column; }
+
+@media (min-width: 900px) and (min-height: 501px) {
+  .settings-corner { flex-direction: row; align-items: flex-start; gap: var(--space-4); }
+  .settings-tabs { flex: 0 0 240px; flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); }
+  .settings-tab { flex: none; flex-direction: row; justify-content: flex-start; gap: var(--space-2); text-align: start; }
+  .settings-part { flex: 1; text-align: start; }
+}

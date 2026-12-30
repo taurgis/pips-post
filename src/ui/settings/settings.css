@@ -1,0 +1,35 @@
+/* The dialog of settings, the language picker and the grown-ups corner. The card
+ * is the only thing that scrolls. */
+
+@import 'pips-engine/ui/settings/settings.css';
+
+.settings-languages { grid-template-columns: 1fr 1fr; }
+.settings-tile { padding: var(--space-1) var(--space-2); }
+.settings-lang-name { overflow-wrap: break-word; }
+.settings-tile .settings-lang-name { font-size: 18px; line-height: 1.3; }
+/* Each name keeps the letters of its own script, whatever language is on screen. */
+.settings-lang-name:lang(ar) { font-family: "Geeza Pro", "SF Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif; }
+.settings-lang-name:lang(hi) { font-family: "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Devanagari", "Nirmala UI", sans-serif; }
+.settings-lang-name:lang(zh-Hans) { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+.settings-lang-name:lang(ja) { font-family: "Hiragino Sans", "Yu Gothic", Meiryo, "Noto Sans CJK JP", sans-serif; }
+.settings-lang-name:lang(ko) { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif; }
+
+.settings-help { word-break: break-word; }
+.settings-warning { word-break: break-word; }
+.settings-choice { overflow-wrap: break-word; }
+.settings-licenses { word-break: break-word; }
+
+@media (max-width: 359px) {
+  .settings-grid .settings-toggle { font-size: 14px; }
+  .settings-tile { padding: var(--space-1); }
+  .settings-tile .settings-lang-name { font-size: 16px; }
+}
+
+/* A phone on its side: wider, so that less has to scroll. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .settings-languages { grid-template-columns: repeat(4, 1fr); }
+  .settings--main { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .settings--main .settings-head { grid-column: 1 / -1; }
+  .settings--main .settings-toggle { font-size: 14px; }
+  .settings--main .settings-row { font-size: 17px; }
+}

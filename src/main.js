@@ -12,10 +12,12 @@ import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createGame } from './app/game.js';
 import { createAudio } from './audio/index.js';
 import { createLoop } from './app/loop.js';
+import { createMenus } from './app/menus.js';
 import { applyPreferences } from './app/preferences.js';
 import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
 import { stepOf } from './core/steps.js';
+import { createStore } from './platform/store.js';
 import { createEngine } from './render/engine/Engine.js';
 import { createStreet } from './render/scene/StreetScene.js';
 import { openChoose } from './ui/choose/index.js';
@@ -45,13 +47,14 @@ async function start() {
   const root = document.getElementById('ui-root');
   const engine = createEngine(canvas);
   const street = createStreet(engine);
-  const state = createState();
+  const store = createStore();
+  const state = createState(store);
   const audio = createAudio();
   let calm = false;
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: () => calm });
 
   const onSound = () => {
-    state.mute(!state.get().muted);
+    state.change({ muted: !state.get().muted, soundChosen: true });
     audio.sfx('button', { keep: true });
   };
 
@@ -62,7 +65,21 @@ async function start() {
     onPick: (step, way) => screens.picked(step, way),
   });
 
-  const homeUi = createHomeUi(root, { onPlay: () => screens.play(), onChoose: openChooseScreen, onSound });
+  const menus = createMenus({
+    root,
+    state,
+    audio,
+    store,
+    onClose: () => screens.showHome(),
+  });
+
+  const homeUi = createHomeUi(root, {
+    onPlay: () => screens.play(),
+    onChoose: openChooseScreen,
+    onSound,
+    onLanguage: () => menus.openSettings('language'),
+    onSettings: () => menus.openSettings('settings'),
+  });
   const ui = createPlayUi(root, {
     onAnswer: (value, place) => game.answer(value, place),
     onKey: (key) => game.key(key),
@@ -111,7 +128,7 @@ async function start() {
     game.house(place);
   });
   window.addEventListener('keydown', (event) => {
-    // While the dialog to choose is open, the number keys must not type into the round behind it.
+    // While a dialog is open, the number keys must not type into the round behind it.
     if (isDialogOpen()) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (/^\d$/.test(event.key)) game.key(event.key);

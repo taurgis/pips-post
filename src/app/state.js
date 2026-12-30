@@ -76,6 +76,10 @@ export function createState(store = createStore(), win = globalThis.window) {
     keep: (step, keys) => change({ kept: { ...save.kept, [step]: keys } }),
     /** @param {boolean} muted */
     mute: (muted) => change({ muted }),
+    /** Starting again: the progress goes, the settings stay. */
+    reset() {
+      change(store.reset(save));
+    },
     /** A round is done. @param {string} step @param {boolean} stamp */
     finished(step, stamp) {
       change({

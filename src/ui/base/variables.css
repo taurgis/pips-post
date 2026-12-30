@@ -17,6 +17,7 @@
   /* Buttons a child uses are 64 px where there is room; nothing is smaller than 44 px. */
   --button: 64px;
   --button-small: 44px;
+  --gate-pad-low: 52px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);

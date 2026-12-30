@@ -1,6 +1,8 @@
 /* The start screen: the street on the page canvas, the name, one large Play, Choose sums.
    Follows the series pattern: top row, title, a stage for the street, actions at the bottom. */
 
+@import 'pips-engine/ui/home/top.css';
+
 .home {
   position: absolute;
   top: 0;
@@ -16,11 +18,10 @@
 }
 .home > * { pointer-events: auto; }
 
-/* The top row stays at the top; the rest stands in the middle of what is left. */
+/* The top row stays at the top; the rest stands in the middle of what is left.
+   The engine's top.css puts the language at the start and the tools at the end. */
 .home-top {
   display: flex;
-  justify-content: flex-end;
-  width: 100%;
   flex: none;
   margin-bottom: auto;
 }

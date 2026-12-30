@@ -58,7 +58,7 @@
 - Do not write a settings page of your own. Do not change files in `node_modules`.
 
 ## Done when
-- [ ] `npm run verify` and `npm run e2e` are green.
-- [ ] You looked at every page of the settings at 375x667 and 1024x768, in Dutch and English.
+- [x] `npm run verify` and `npm run e2e` are green.
+- [x] You looked at every page of the settings at 375x667 and 1024x768, in Dutch and English.
 
 **Commit message:** `T11: settings and the grown-ups corner`

@@ -1,7 +1,8 @@
 /** @file The start screen: Pip before a house with a `?`, the name, one large Play, and Choose sums. */
 
 import './home.css';
-import { onLocale, registerMessages, t } from '../../i18n/index.js';
+import { languageButton, settingsButton } from 'pips-engine/ui/home/parts.js';
+import { getLocale, LOCALES, onLocale, registerMessages, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
@@ -14,11 +15,15 @@ registerMessages('home', messages);
  * @param {() => void} callbacks.onPlay
  * @param {() => void} callbacks.onChoose
  * @param {() => void} callbacks.onSound
+ * @param {() => void} callbacks.onLanguage
+ * @param {() => void} callbacks.onSettings
  * @returns {{ show(): void, hide(): void, room(): import('../../contracts.js').Room, setMuted(muted: boolean): void }}
  */
-export function createHomeUi(root, { onPlay, onChoose, onSound }) {
+export function createHomeUi(root, { onPlay, onChoose, onSound, onLanguage, onSettings }) {
   const sound = el('button', { class: 'btn btn--small home-sound', 'data-key': 'home-sound', onClick: onSound });
-  const top = el('div', { class: 'home-top' }, [sound]);
+  const language = languageButton(onLanguage);
+  const settings = settingsButton(onSettings);
+  const top = el('div', { class: 'home-top' }, [language, el('div', { class: 'home-tools' }, [sound, settings])]);
 
   const title = el('h1', { class: 'home-title', dir: 'ltr', text: t('home.name') });
 
@@ -43,6 +48,10 @@ export function createHomeUi(root, { onPlay, onChoose, onSound }) {
     choose.textContent = t('home.choose');
     sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'home'));
     sound.setAttribute('aria-label', t(muted ? 'play.soundOn' : 'play.soundOff'));
+    const languageName = LOCALES.find((locale) => locale.id === getLocale())?.name ?? '';
+    language.replaceChildren(icon('globe', 'home'), el('span', { class: 'home-lang-name', text: languageName }));
+    language.setAttribute('aria-label', `${t('home.language')}: ${languageName}`);
+    settings.setAttribute('aria-label', t('home.settings'));
   }
   onLocale(texts);
   texts();
