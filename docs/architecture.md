@@ -83,7 +83,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 | `kept: { [step]: string[] }` | Sums to ask again, as `keyOf` gives them (`"times 7 8"`), twelve a step at most. Read back with `sumOf`, which refuses anything else |
 | `stamps: string[]` | Steps with a stamp |
 | `rounds: { [step]: number }` | Rounds finished, only to know which steps were ever done. Never shown as a score |
-| `recent: { [step]: string }` | The last sixteen first tries of a step, `1` right at once and `0` not (`core/recent.js`). For "How it is going" only |
+| `recent: { [step]: string }` | The last sixteen first tries of a step, `1` right at once, `h` right at once with the `?`, `0` not (`core/recent.js`). For "How it is going" only |
 | `playLog: { [day]: [seconds, rounds] }` | The days before today, four weeks (the engine's `platform/play-log.js`) |
 | `muted: true` | Sound starts off |
 | `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday` | The settings and today's counters, as in Penguins |

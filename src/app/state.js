@@ -36,7 +36,10 @@ export function createState(parts, { onApplied, onTakenOver }) {
   return Object.assign(state, {
     /** @param {string} step @param {import('../contracts.js').Way} way @param {import('../contracts.js').InARow} inARow */
     chose: (step, way, inARow) => onFresh(() => ({ step, way, inARow })),
-    /** The sums of this step to ask again. @param {string} step @param {string[]} keys */
+    /** @param {import('../contracts.js').Way} way @param {import('../contracts.js').InARow} inARow */
+    chooses: (way, inARow) => onFresh(() => ({ way, inARow })),
+    /** The sums of this step to ask again, and how the first try went. @param {string} step @param {string[]} keys
+     *   @param {boolean | 'help' | null} atOnce null: not a first try */
     keepSums: (step, keys, atOnce) => onFresh(() => ({
       kept: { ...state.save.kept, [step]: keys },
       ...(atOnce !== null && { recent: { ...state.save.recent, [step]: addRecent(state.save.recent[step], atOnce) } }),

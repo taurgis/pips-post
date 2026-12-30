@@ -84,3 +84,23 @@ test('while the dialog is open, the number keys do not type into the round behin
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('what was set and closed without choosing a step is still set the next time', async () => {
+  const { page, problems } = await open(PHONE, 'plus-10');
+  await still(page);
+  await page.tap(key('choose'));
+  await page.tap(key('way-type'));
+  await page.tap(key('rounds-3'));
+  await page.keyboard.press('Escape');
+  await page.waitForSelector(key('way-pick'), { state: 'detached' });
+  // The round under way keeps its own way.
+  assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.game.now().round.way), 'pick');
+  // The address no longer names a step, so the game comes back at the start screen.
+  await page.reload();
+  await page.tap(key('home-choose'));
+  await page.waitForSelector(key('way-pick'));
+  assert.equal(await page.getAttribute(key('way-type'), 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute(key('rounds-3'), 'aria-pressed'), 'true');
+  assert.deepEqual(problems, []);
+  await page.close();
+});

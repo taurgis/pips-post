@@ -3,7 +3,7 @@
  * screen and the street. No DOM and no Three.js, so a test plays it with a street and a screen of its own.
  */
 
-import { answer, outcome, startRound } from '../core/round.js';
+import { answer, helped, outcome, startRound } from '../core/round.js';
 import { areaOf, stepAfter } from '../core/steps.js';
 
 /** The highest answer has four digits. */
@@ -78,9 +78,12 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     const { sum, step } = letter();
     if (round.way === 'pick') tried.add(place);
     const firstTry = round.misses === 0 && !letter().back;
+    const asked = round.help;
     const out = answer(round, value, dice);
     round = out.round;
-    state.keepSums(step, round.kept[step], firstTry ? out.what === 'right' : null);
+    /** @type {boolean | 'help'} */
+    const atOnce = out.what !== 'right' ? false : asked ? 'help' : true;
+    state.keepSums(step, round.kept[step], firstTry ? atOnce : null);
     street.poke(place, out.what === 'right');
     if (out.what === 'right') {
       waiting = true;
@@ -111,7 +114,6 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
   /** One round of the row. @param {string} step @param {import('../contracts.js').Way} way */
   function begin(step, way) {
     visit += 1;
-    state.chose(step, way, row.turns);
     round = startRound(step, { way, dice, kept: state.save.kept });
     ui.setStep(step);
     street.setArea(areaOf(step));
@@ -127,6 +129,8 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
      */
     start(step, way, turns = state.save.inARow) {
       row = { turn: 1, turns, first: 0, of: 0 };
+      // Not at each round of the row: what was set in Choose meanwhile stays.
+      state.chose(step, way, turns);
       begin(step, way);
     },
     /** The next round of the row, from the card at the end of the one before. */
@@ -180,6 +184,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     },
     help() {
       if (waiting) return;
+      round = helped(round);
       ui.help(letter().sum);
       onRoom();
     },

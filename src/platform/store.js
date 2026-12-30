@@ -89,7 +89,7 @@ export function sanitize(input) {
     // This game has always taken `muted: false` for sound on, with or without `soundChosen`.
     ...fields.settings({ ...raw, muted: raw.muted !== false, soundChosen: raw.soundChosen === true || raw.muted === false }),
     // New fields go last: an old save has none of them, and keeps its checksum.
-    recent: perStep(raw.recent, (value) => (typeof value === 'string' && /^[01]{1,16}$/.test(value) ? value : undefined)),
+    recent: perStep(raw.recent, (value) => (typeof value === 'string' && /^[01h]{1,16}$/.test(value) ? value : undefined)),
     playLog: cleanLog(raw.playLog),
   };
 }

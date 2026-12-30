@@ -50,7 +50,8 @@ function showRow(card) {
  * The dialog in which a child or a parent picks a step, a way of answering and how many rounds in a row.
  * @param {{ step: string, way: import('../../contracts.js').Way, inARow: import('../../contracts.js').InARow, stamps: string[],
  *   onPick: (step: string, way: import('../../contracts.js').Way, inARow: import('../../contracts.js').InARow) => void,
- *   onClose?: () => void }} options
+ *   onClose?: (way: import('../../contracts.js').Way, inARow: import('../../contracts.js').InARow) => void }} options
+ *   `onClose` is told what stood chosen, also when no step was picked
  * @returns {{ close(): void }}
  */
 export function openChoose({ step, way, inARow, stamps, onPick, onClose }) {
@@ -63,7 +64,7 @@ export function openChoose({ step, way, inARow, stamps, onPick, onClose }) {
     cardClass: 'choose',
     onClose: () => {
       unwatch();
-      onClose?.();
+      onClose?.(current, many);
     },
   });
 

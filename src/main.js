@@ -89,7 +89,11 @@ async function start() {
     inARow: state.save.inARow,
     stamps: state.save.stamps,
     onPick: (step, way, inARow) => screens.picked(step, way, inARow),
-    onClose: leave,
+    // Also what a child set and then closed the window on stays set.
+    onClose: (way, inARow) => {
+      state.chooses(way, inARow);
+      leave();
+    },
   }));
 
   const menus = createMenus({

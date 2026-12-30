@@ -5,7 +5,7 @@
 
 import { hint } from '../core/hint.js';
 import { AREAS, STEPS, sumOf } from '../core/steps.js';
-import { goesWell } from '../core/recent.js';
+import { goesWell, withHelp } from '../core/recent.js';
 import { t } from '../i18n/index.js';
 import { stepName, sumText, tipText, wholeSum } from '../i18n/sums.js';
 import './progress-messages.js';
@@ -38,6 +38,7 @@ export function progressOf(save) {
     title: `${t(`sums.area.${id}`)}, ${t('sums.area.upTo', { most })}`,
     rows: steps.filter((step) => step.area === id).map((step) => ({
       text: stepName(step.id), tick, ...(save.stamps.includes(step.id) && { mark: t('progress.stamp') }),
+      ...(withHelp(save.recent[step.id]) && { end: t('progress.helped') }),
     })),
   })).filter(({ rows }) => rows.length);
   const sums = comeBack(save);

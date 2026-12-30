@@ -57,6 +57,14 @@ test('the question is about the step of now, by its whole name', () => {
   assert.match(progressOf(mixed).ask.text, /3 × 10/);
 });
 
+test('a step where the question button was needed says so, and such a sum is not one done alone', () => {
+  const save = sanitize({ recent: { 'plus-10': '1111111h', 'times-5': 'hh111111', 'minus-10': '11111111' } });
+  assert.equal(save.recent['plus-10'], '1111111h');
+  const rows = progressOf(save).tiles.flatMap((tile) => tile.details).flatMap((part) => part.rows ?? []);
+  assert.deepEqual(rows.filter((row) => row.end).map((row) => [row.text, row.end]), [['Plus up to 10', 'with help'], ['Table of 5', 'with help']]);
+  assert.deepEqual(progressOf(save).tiles.map(({ id, figure }) => [id, figure]), [['well', '2'], ['busy', '1']]);
+});
+
 /** Every text in what the page is given. */
 const texts = (value) => (typeof value === 'string' ? [value] : Object.values(value ?? {}).flatMap(texts));
 const unsaid = (value) => texts(value).filter((text) => /progress\.|sums\.|undefined|\{/.test(text));
@@ -77,7 +85,7 @@ test('every step can be named on the page, in both languages of the game', () =>
 });
 
 test('the words of the page itself are in all sixteen languages, none left in English', () => {
-  const words = () => ['well', 'wellHelp', 'busy', 'stamp', 'back', 'backHelp', 'askSum', 'askTip', 'askAny', 'askMore']
+  const words = () => ['well', 'wellHelp', 'busy', 'stamp', 'helped', 'back', 'backHelp', 'askSum', 'askTip', 'askAny', 'askMore']
     .map((key) => t(`progress.${key}`, { sum: '', tip: '' }));
   setLocale('en');
   const english = words();

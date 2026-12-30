@@ -27,6 +27,8 @@ export const MOST_KEPT = 12;
  * @property {Letter[]} letters eight, and at the end those that come back
  * @property {number} at        which letter is next
  * @property {number} misses    at this letter
+ * @property {boolean} help     the `?` was asked at this letter
+ * @property {boolean} aided    the `?` was asked at some letter of the round: then there is no stamp
  * @property {number} first     how many of the eight were right at once
  * @property {Record<string, string[]>} kept for each step of it, the sums to ask again another time (`keyOf`), the oldest first
  * @property {boolean} over all letters are brought
@@ -105,6 +107,8 @@ export function startRound(practice, { way, dice, kept = {} }) {
     letters: order.map(({ sum, step }, i) => letter(sum, step, way, dice, false, places[i])),
     at: 0,
     misses: 0,
+    help: false,
+    aided: false,
     first: 0,
     kept: Object.fromEntries(steps.map(({ id }) => [id, [...(kept[id] ?? [])]])),
     over: false,
@@ -136,6 +140,7 @@ export function answer(round, value, dice) {
         ...round,
         at,
         misses: 0,
+        help: false,
         first: round.first + (atOnce ? 1 : 0),
         kept: atOnce ? keep(mine.filter((k) => k !== key)) : round.kept,
         over: at === round.letters.length,
@@ -156,8 +161,11 @@ export function answer(round, value, dice) {
   };
 }
 
-/** What the card at the end may say. `stamp`: eight at once of one step, and typed, a real achievement. `ready`: the next step may be offered. */
+/** The `?` of the card. It is free and nothing is said of it, but this sum is not done alone. @param {Round} round @returns {Round} */
+export const helped = (round) => ({ ...round, help: true, aided: true });
+
+/** What the card at the end may say. `stamp`: eight at once of one step, typed and without the `?`, a real achievement. `ready`: the next step may be offered. */
 export function outcome(round) {
   const all = round.first === LETTERS;
-  return { first: round.first, of: LETTERS, stamp: all && round.way === 'type' && stepsOf(round.step).length === 1, ready: round.first >= LETTERS - 1 };
+  return { first: round.first, of: LETTERS, stamp: all && !round.aided && round.way === 'type' && stepsOf(round.step).length === 1, ready: round.first >= LETTERS - 1 };
 }

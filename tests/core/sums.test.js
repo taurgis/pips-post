@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { choices } from '../../src/core/choices.js';
 import { hint } from '../../src/core/hint.js';
 import { picture } from '../../src/core/picture.js';
-import { answer, LETTERS, MOST_BACK, MOST_KEPT, outcome, startRound } from '../../src/core/round.js';
+import { answer, helped, LETTERS, MOST_BACK, MOST_KEPT, outcome, startRound } from '../../src/core/round.js';
 import { AREAS, keyOf, STEPS, sumOf } from '../../src/core/steps.js';
 import { setLocale, t } from '../../src/i18n/index.js';
 import { SIGNS, stepName, sumText, tipText, wholeSum } from '../../src/i18n/sums.js';
@@ -306,6 +306,12 @@ test('eight different sums, and a round without mistakes', () => {
       assert.deepEqual(outcome(round), { first: 8, of: 8, stamp: way === 'type', ready: true });
       assert.deepEqual(round.kept, { [step.id]: [] });
     }
+});
+
+test('the question button is free, and only the stamp knows of it', () => {
+  const roll = dice(5);
+  const { round } = play(helped(startRound('plus-20', { way: 'type', dice: roll })), roll);
+  assert.deepEqual(outcome(round), { first: 8, of: 8, stamp: false, ready: true });
 });
 
 test('a sum that went wrong comes back once at the end, three at most', () => {

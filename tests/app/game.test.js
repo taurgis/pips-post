@@ -370,3 +370,17 @@ test('the line about a break is offered again when the child left before it was 
   round(false);
   assert.deepEqual(ends(), [null, 'break', null]);
 });
+
+test('a sum solved with the question button is kept as such, and costs the stamp alone', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'type');
+  for (let i = 0; i < 8; i += 1) {
+    if (i === 3) play.game.help();
+    right(play);
+    play.arrive();
+  }
+  assert.equal(play.state.save.recent['plus-10'], '111h1111');
+  assert.deepEqual(play.state.save.stamps, []);
+  const [, card] = play.said.find(([name]) => name === 'ui.end');
+  assert.equal(card.first, 8);
+});

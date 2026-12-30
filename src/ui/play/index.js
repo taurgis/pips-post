@@ -209,8 +209,8 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
 
   /** The sum once more and then the tip: who cannot read yet needs both. */
   function sumAndTip(sum) {
-    const said = sumSpoken(sum);
-    return `${said}${/[.?]$/.test(said) ? '' : '.'} ${tipSpoken(hint(sum))}`;
+    const first = sumSpoken(sum);
+    return `${first}${/[.?]$/.test(first) ? '' : '.'} ${tipSpoken(hint(sum))}`;
   }
 
   /** Whether the button that reads aloud belongs on the card: the switch, the sound and a voice of the device. */
