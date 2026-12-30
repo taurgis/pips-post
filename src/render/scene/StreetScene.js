@@ -204,6 +204,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
       const [place, wanted] = [LOOKS[area][village] ?? PLACE_OF[area], STREETS[area][form]];
       show({ look: place, shape: wanted, loaded: streetJob(place, wanted, boxes).finish() });
     },
+    prepare: (areas) => areas.forEach(ahead.prepare),
     next: showNext,
     home() {
       showNext(null);

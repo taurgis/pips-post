@@ -1,7 +1,7 @@
 /**
  * @file The street of the next round, made ahead: a piece at a time while nothing is played, so that its
- * first sum does not hitch. It picks the letter boxes, the look of the area and the shape of the street, and
- * knows what came last in each area.
+ * first sum does not hitch. While it is not known which area comes next, more than one is made. It picks the
+ * letter boxes, the look of the area and the shape of the street, and knows what came last in each area.
  */
 
 import { createWarmUp } from 'pips-engine/look/warm.js';
@@ -52,22 +52,22 @@ export function createAhead() {
   /** What each area had last; its look is called `village`, as in the first one. */
   const had = { village: { village: '', shape: 'row' }, town: { village: '', shape: 'row' }, city: { village: '', shape: 'row' } };
   const box = createBag(Object.keys(BOXES), Math.random);
-  /** @type {(ReturnType<typeof streetJob> & { area: string, name: typeof last, warm: ReturnType<typeof createWarmUp> }) | null} */
-  let next = null;
+  /** By area. @type {Map<string, ReturnType<typeof streetJob> & { name: typeof had.village, warm: ReturnType<typeof createWarmUp> }>} */
+  const made = new Map();
 
-  /** What was made and never shown goes. */
+  /** What was made and never shown goes: an old iPad has no memory to keep every place. */
   function drop() {
-    if (!next) return;
-    next.warm.stop();
-    next.jobs.length = 0;
-    for (const one of shapesIn(next.finish())) one?.dispose();
-    next = null;
+    for (const job of made.values()) {
+      job.warm.stop();
+      job.jobs.length = 0;
+      for (const one of shapesIn(job.finish())) one?.dispose();
+    }
+    made.clear();
   }
 
-  /** Starts on the next round's street, if that has not begun. @param {string} area */
+  /** Starts on a street of this area, if that has not begun. @param {string} area */
   function prepare(area) {
-    if (next?.area === area) return;
-    drop();
+    if (made.has(area)) return;
     const name = pickLook(had[area], Math.random, LOOKS[area]);
     const [look, shape] = [LOOKS[area][name.village], STREETS[area][name.shape]];
     const job = streetJob(look, shape, Array.from({ length: 6 }, box));
@@ -75,7 +75,7 @@ export function createAhead() {
       // Taken only when it runs: what `take` finds still waiting, it makes itself.
       while (job.jobs.length) yield () => job.jobs.shift()?.();
     });
-    next = { ...job, area, name, warm };
+    made.set(area, { ...job, name, warm });
     warm.start();
   }
 
@@ -93,8 +93,9 @@ export function createAhead() {
     /** The street of the round that starts now. @param {string} area */
     take(area) {
       prepare(area);
-      const job = next;
-      next = null;
+      const job = made.get(area);
+      made.delete(area);
+      drop();
       job.warm.stop();
       had[area] = job.name;
       return { look: job.look, shape: job.shape, loaded: job.finish() };

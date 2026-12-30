@@ -23,7 +23,7 @@ import { createGame } from './app/game.js';
 import { listen } from './app/input.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
-import { areaOf } from './core/steps.js';
+import { AREAS, areaOf } from './core/steps.js';
 import { getLocale } from './i18n/index.js';
 import { sumsWritten } from './i18n/sums.js';
 import { createAudio } from './audio/index.js';
@@ -84,18 +84,22 @@ async function start() {
     audio.sfx('button', { keep: true });
   };
 
-  const openChooseScreen = () => openLayer(back.push, 'choose', (leave) => openChoose({
-    step: state.save.step,
-    way: state.save.way,
-    inARow: state.save.inARow,
-    stamps: state.save.stamps,
-    onPick: (step, way, inARow) => screens.picked(step, way, inARow),
-    // Also what a child set and then closed the window on stays set.
-    onClose: (way, inARow) => {
-      state.chooses(way, inARow);
-      leave();
-    },
-  }));
+  const openChooseScreen = () => {
+    // While a child looks for a step, the street of every place is made: whichever it is, there is no hitch.
+    street.prepare(AREAS.map(({ id }) => id));
+    return openLayer(back.push, 'choose', (leave) => openChoose({
+      step: state.save.step,
+      way: state.save.way,
+      inARow: state.save.inARow,
+      stamps: state.save.stamps,
+      onPick: (step, way, inARow) => screens.picked(step, way, inARow),
+      // Also what a child set and then closed the window on stays set.
+      onClose: (way, inARow) => {
+        state.chooses(way, inARow);
+        leave();
+      },
+    }));
+  };
 
   const menus = createMenus({
     root,

@@ -68,7 +68,10 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
       // When today's time is used up, Pip is tired and does not cheer.
       street.cheer(rest === 'limit');
       sfx(result.stamp ? 'stamp' : 'done');
-      ui.end(card, way, last && card.ready ? stepAfter(step) : null, rest);
+      const further = last && card.ready ? stepAfter(step) : null;
+      // The next step may be in another place.
+      if (further) street.prepare([areaOf(further)]);
+      ui.end(card, way, further, rest);
       onRoom();
     };
   }
