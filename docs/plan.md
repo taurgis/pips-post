@@ -44,7 +44,7 @@ While you wait, go on with a task that does not need the answer.
 | [R04](tasks/R04-checks.md) | The checks that the other games have | R03 | |
 | [T15](tasks/T15-read-aloud.md) | Reading aloud | R03 | |
 | [T16](tasks/T16-solid.md) | Back, zoom, a lost picture, an error at the start | R02 | |
-| [M01](tasks/M01-mix.md) | Several kinds of sums in one round | R04 | sees it first |
+| [M01](tasks/M01-mix.md) | Several kinds of sums in one round | R04, not beside L01 | said yes |
 | [L01](tasks/L01-steps.md) | The steps that school has and the game had not | R04, not beside M01 | said yes |
 | [L02](tasks/L02-open-place.md) | The empty place somewhere else: `7 + ? = 10` | L01 | said yes |
 | [T17](tasks/T17-town.md) | The street of the Town | T03 | sees it first |

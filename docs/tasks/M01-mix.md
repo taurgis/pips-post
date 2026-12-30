@@ -1,18 +1,28 @@
 # M01 Several kinds of sums in one round
 
 **Goal.** A child or a parent picks several steps, such as plus up to 100, the table of 5 and dividing, and gets them mixed in one round. The owner asked for it.
-**Needs.** R04, and the owner's yes to the picture below.
+**Needs.** R04. Not beside L01: both change `core/steps.js` and the Choose screen. The owner said yes on 2026-12-30, with a ready-made mix in every area.
 **Read first.** `docs/design.md` sections 1, 2, 5 and 6. `src/core/steps.js`, `src/core/round.js`, `src/ui/choose/index.js`.
 
-![Choose with the new button, three steps ticked, and the round](../pictures/mix.jpg)
+![Choose with a ready-made mix and the button to make one, three steps ticked, and the round](../pictures/mix.jpg)
 
 ## How it works
-**Choosing.** Above the areas of Choose stands one button with a box to tick, "Mix sums". While it is on:
+**Ready-made.** Under the steps of every area stands one wide button, "Mixed", with its signs above the word for who cannot read. One tap starts it, as with a step. After it Choose marks it like the step of now.
+
+| Area | Signs | Steps in it |
+| --- | --- | --- |
+| Village | + − | all four |
+| Town | × : | the tables of 2, 10 and 5, dividing by 2, 5 and 10 |
+| City | + − × : | all times tables, all division tables, plus and minus to 1000 |
+
+They stand as `mix` in `AREAS`. When L01 gives an area more steps, look at them again: a mix holds what belongs together, not everything.
+
+**Making one.** Above the areas stands one button with a box to tick, "Make your own mix". While it is on the ready-made ones are away, and:
 - every step has a box to tick (shape, not only colour), and a tap ticks it in place of starting it;
 - each area has a button "All" beside its name: it ticks the whole area, and once more takes it all off;
 - Play stays in sight at the bottom. Without a tick it is dimmed and does nothing. With one tick it is a normal round of that step.
 
-It starts with nothing ticked: a tick that is out of sight would come along unasked. After a mix Choose opens with its ticks. While it is off, everything is as it was: one tap starts a step.
+It starts with nothing ticked: a tick that is out of sight would come along unasked. After a mix of one's own Choose opens with its ticks. While it is off, everything is as it was: one tap starts a step.
 
 **The round.**
 
@@ -34,7 +44,7 @@ Traps: `stepAfter` of a mix must be null, not the first step. A step that was ta
 
 ## Why so
 - First one kind, then kinds that belong together, then mixed with what is known: [Leerpunt](https://leerpunt.be/vraagpunt/alle-vragen/duurzame-rekenontwikkeling-lagere-school). So nothing starts mixed by itself, and the game never proposes it.
-- Good mixes: plus with minus in the Village; times with dividing by 2, 5 and 10 in the Town; all tables, or all four signs, in the City. The free choice covers them all, so there are no ready-made mixes to maintain.
+- The ready-made ones follow what belongs together ([`research/belgium.md`](../research/belgium.md)): plus with minus, then times with dividing, and all four signs only in the City.
 - The evidence that mixing helps at this age is thin. Do not promise it to parents.
 
 ## Steps
@@ -52,6 +62,7 @@ Traps: `stepAfter` of a mix must be null, not the first step. A step that was ta
 - [ ] Every pair of steps, and all together, give eight different sums, shared evenly, never three of a step in a row.
 - [ ] A mistake in a mix comes back in a round of that step alone, and the other way round.
 - [ ] A mix ends without a stamp and without a next step, and Again gives the same mix.
+- [ ] Every area has a ready-made mix of its own steps, which starts at one tap and is marked afterwards.
 - [ ] A save with a mix is read back, and one with a step that does not exist loses only that step.
 - [ ] A browser test ticks, plays and opens Choose again at 320x568, 375x667, 667x375 and 1024x768.
 - [ ] A keyboard and a screen reader can do all of it: each box says whether it is ticked.
