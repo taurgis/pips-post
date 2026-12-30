@@ -4,7 +4,7 @@
 **Proposed here, not yet seen by the owner:** section 10. Build it as written.
 
 ## 1. One round
-1. The street slides in. On the card stands a sum with an empty place: `8 + 6 = ?`.
+1. The street slides in. On the card stands a sum with an empty place: `8 + 6 = ?`, or `7 + ? = 10`.
 2. **Choose:** three houses, three numbers, and three large buttons with the same numbers. A tap on a house does the same as its button. **Type:** one house without a number and a number pad.
 3. **Right:** the button and the card turn green, Pip walks to the house, puts the letter in the box, the flag goes up. The number stays in the sum, so that the whole sum can be read once more. Then the next street. Two to three and a half seconds, depending on the house; a tap makes it go faster, it never cuts it off.
 4. **Wrong, the first time:** Pip shakes his head, that button greys out, and a picture to count comes up with a short tip. The child tries again. The same sum comes back at the end of the round.
@@ -16,11 +16,11 @@ The `?` on the card shows the picture and tip without a mistake. That costs noth
 
 The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is no clock anywhere.**
 
-## 2. The twenty-nine steps
+## 2. The thirty-one steps
 
 | Area | On screen | Steps, in order |
 | --- | --- | --- |
-| Village | up to 20 | plus to 10, minus to 10; plus and minus to 20 that stay within one ten (13 + 4, 17 − 4); plus and minus to 20 over ten (8 + 6, 13 − 7) |
+| Village | up to 20 | plus to 10, minus to 10, filling up to 10 (7 + ? = 10); plus and minus to 20 that stay within one ten (13 + 4, 17 − 4); plus and minus to 20 over ten (8 + 6, 13 − 7), filling up past ten (8 + ? = 14) |
 | Town | up to 100 | plus and minus to 100 without a bridge (43 + 20, 68 − 25), the same with one (47 + 28, 63 − 27), tables of 2, 10, 5, 4, 3, dividing by 2, 5 and 10 |
 | City | up to 1000 | tables of 8, 6, 9, 7, all times tables, all division tables, dividing with a remainder, times 10 and 100, dividing by 10 and 100, plus and minus to 1000 without a bridge, the same with one (in whole tens) |
 
@@ -29,7 +29,7 @@ The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is
 - Every step is open from the start. A child or parent picks what school is doing now. Nothing is locked.
 - Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). "All times tables" and "all division tables" have every table from 2 to 10; in "all times tables" 6, 7, 8 and 9 come twice as often.
 - `3 × 5` means three rows of five, and the table of 5 is 1 × 5, 2 × 5, 3 × 5.
-- With a remainder only the remainder is asked: `17 : 5 = 3 rest ?`.
+- The open place is mostly at the end. When filling up it is in the middle: `7 + ? = 10`. With a remainder one half asks what is left over, `17 : 5 = 3 rest ?`, the other how often it fits, `17 : 5 = ? rest 2`. There is always one open place, so one house number.
 - Not in it: written methods in columns, fractions, money, the clock, word problems. Do not add them without asking.
 
 Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.md). How they lie beside what Belgian schools teach, and what is missing: [`research/belgium.md`](research/belgium.md).
@@ -46,12 +46,13 @@ Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.m
 | Sum | Picture | Tip |
 | --- | --- | --- |
 | plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | over ten: "Make 10 first: 8 and 2 more." Within one ten: "Start at 13 and count on 4." |
+| filling up (7 + ? = 10) | the frames of ten: what is there full, what is still to come dashed | "Start at 7 and count on to 10." · past ten: "First to 10: that is 2. Then on to 14." |
 | plus and minus above that | jumps on a number line, first the tens, with a stop at the ten in between. The answer is a `?` | "The tens first, then the rest." |
 | times | rows, with a little room after five | "4 rows of 6. Count in jumps of 6." |
 | times 10 and 100 | blocks of ten and hundred | "That is 6 tens." |
 | dividing | rows of the number you divide by: 20 : 5 is four rows of five, the picture of 4 × 5 | "? × 5 = 20. How many rows of 5 make 20?" |
 | dividing by 10 and 100 | the blocks of ten and hundred | "Every hundred is 10 tens." · "How many hundreds are in 600?" |
-| remainder | whole rows, and under them what is left as diamonds | "How many rows of 5 fit in 17? What is left over?" |
+| remainder, both ways | whole rows, and under them what is left as diamonds | "How many rows of 5 fit in 17? What is left over?" |
 
 Dividing is explained at school both as sharing out and as "how many times does it fit"; a picture can say only one of the two, and this one says what the game asks: how many rows.
 
@@ -108,7 +109,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.
 - **Music:** a calm tune for the start screen and one for each area: Village, Town and City (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks).
-- **A stamp for a step:** eight sums right at once, typed. One stamp a step, twenty-nine in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
+- **A stamp for a step:** eight sums right at once, typed. One stamp a step, thirty-one in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
 
 ## 10. Open for the owner
 Build it as written, and show it with pictures when it is there.

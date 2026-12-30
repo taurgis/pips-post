@@ -6,14 +6,15 @@ import { setLocale } from '../../src/i18n/index.js';
 import { SIGNS } from '../../src/i18n/sums.js';
 import { exampleOf } from '../../src/ui/choose/examples.js';
 
-test('every step has an example sum with a sign of its language, and no equals sign', () => {
+test('every step has an example sum with a sign of its language, and an equals sign only where the open place is elsewhere', () => {
   for (const lang of ['en', 'nl']) {
     setLocale(lang);
     const signs = Object.values(SIGNS[lang]);
     for (const step of STEPS) {
       const text = exampleOf(step.id);
       assert.ok(signs.some((sign) => text.includes(sign)), `${lang} ${step.id}: ${text}`);
-      assert.ok(!text.includes('='), `${lang} ${step.id}: ${text}`);
+      // Only where the open place is not at the end, the whole sum stands there.
+      assert.equal(text.includes('='), step.id.startsWith('fill-'), `${lang} ${step.id}: ${text}`);
     }
   }
 });

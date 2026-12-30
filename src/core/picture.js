@@ -74,7 +74,9 @@ function jumps({ op, a, b }) {
 
 /** @param {import('./steps.js').Sum} sum @returns {Things | Line} */
 export function picture(sum) {
-  const { op, a, b, answer, whole } = sum;
+  const { op, a, b, answer, whole, left } = sum;
+  // The frame of ten: what is there, and dashed what is still to come.
+  if (op === 'fill') return frames(b, (i) => (i < a ? 'first' : 'gone'));
   if (op === 'plus' && answer <= 20) return frames(answer, (i) => (i < a ? 'first' : 'second'));
   if (op === 'minus' && a <= 20) return frames(a, (i) => (i < answer ? 'first' : 'gone'));
   if (op === 'plus' || op === 'minus') return { kind: 'line', from: a, to: answer, jumps: jumps(sum) };
@@ -90,6 +92,7 @@ export function picture(sum) {
   // Dividing is asked as "how many rows of b": the same picture as that times table.
   if (op === 'divide') return rows(answer, b);
   // Whole rows of b, and under them what is left over.
-  const left = Array.from({ length: answer }, (_, i) => ({ size: 'one', x: i + gap(i), y: whole + gap(whole) + 0.4, look: 'left' }));
-  return rows(whole, b, left);
+  const [full, over] = op === 'whole' ? [answer, left] : [whole, answer];
+  const spare = Array.from({ length: over }, (_, i) => ({ size: 'one', x: i + gap(i), y: full + gap(full) + 0.4, look: 'left' }));
+  return rows(full, b, spare);
 }

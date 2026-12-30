@@ -7,7 +7,7 @@ import { hint } from '../src/core/hint.js';
 import { picture } from '../src/core/picture.js';
 import { STEPS } from '../src/core/steps.js';
 import { setLocale } from '../src/i18n/index.js';
-import { stepName, sumText, tipText } from '../src/i18n/sums.js';
+import { stepName, tipText, wholeSum } from '../src/i18n/sums.js';
 import { drawPicture } from '../src/ui/play/picture.js';
 
 const FILE = 'pictures.html';
@@ -17,7 +17,7 @@ const dice = () => {
   return seed / 2147483647;
 };
 const cell = (sum) => {
-  return `<figure>${drawPicture(picture(sum))}<figcaption><b>${sumText(sum)} ?</b><br>${tipText(hint(sum))}</figcaption></figure>`;
+  return `<figure>${drawPicture(picture(sum))}<figcaption><b>${wholeSum(sum, '?')}</b><br>${tipText(hint(sum))}</figcaption></figure>`;
 };
 
 setLocale(process.argv[2] ?? 'en');

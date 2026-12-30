@@ -59,7 +59,7 @@ function widest(step) {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  const room = ({ a, b, answer, whole }) => `${a}${b}${answer}${whole ?? ''}`.length;
+  const room = ({ a, b, answer, whole, left }) => `${a}${b}${answer}${whole ?? ''}${left ?? ''}`.length;
   return Array.from({ length: 1500 }, () => step.sum(dice)).reduce((most, sum) => (room(sum) > room(most) ? sum : most));
 }
 
@@ -79,15 +79,18 @@ test('the widest sum of every step keeps 12 px at both sides and 6 px before the
         for (const typed of ['', String(sum.answer)]) {
           if (typed) play.type(typed);
           const [card, line, answer, help] = ['.play-sum', '.play-line', '.play-answer', '.play-help'].map(box);
+          // What stands behind the open place ends the line.
+          const end = document.querySelector('.play-after:not([hidden])')?.getBoundingClientRect() ?? answer;
           if (card.left < 11.5 || window.innerWidth - card.right < 11.5) out.push(`${id} ${typed}: card ${card.left} ${window.innerWidth - card.right}`);
-          if (help.left - answer.right < 5.5) out.push(`${id} ${typed}: ${help.left - answer.right}px before the question button`);
+          if (help.left - end.right < 5.5) out.push(`${id} ${typed}: ${help.left - end.right}px before the question button`);
           if (line.height > parseFloat(getComputedStyle(document.querySelector('.play-line')).fontSize) * 1.6) out.push(`${id}: two lines`);
         }
         // With the picture open the question button is gone: the sum stands in the middle.
         play.ask({ sum, options: [sum.answer, sum.answer + 1, sum.answer + 2] }, { at: 0, of: 8 });
         play.help(sum);
         const [card, question, answer] = ['.play-sum', '.play-question', '.play-answer'].map(box);
-        const off = (question.left + answer.right - card.left - card.right) / 2;
+        const end = document.querySelector('.play-after:not([hidden])')?.getBoundingClientRect() ?? answer;
+        const off = (question.left + end.right - card.left - card.right) / 2;
         if (Math.abs(off) > 2) out.push(`${id}: ${off}px off the middle with the picture open`);
         if (question.left - card.left < 7.5) out.push(`${id}: ${question.left - card.left}px at the side with the picture open`);
       }

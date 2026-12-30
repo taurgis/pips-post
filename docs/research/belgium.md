@@ -2,7 +2,7 @@
 
 Collected on 2026-12-30, for the first three years of primary school. It goes further than the first two sections of [`arithmetic.md`](arithmetic.md). Pages and PDFs were read with a tool that summarises, not word for word: read a goal yourself before you build a claim on it. The game itself makes no such claim (`AGENTS.md`, rule 11).
 
-The owner chose all eight proposals at the end on 2026-12-30. [L01](../tasks/L01-steps.md) built 1, 3, 4, 5, 6 and 7; [L02](../tasks/L02-open-place.md) builds 2 and 8. The verdicts in the table below are about the game before them; what changed is under the table.
+The owner chose all eight proposals at the end on 2026-12-30. [L01](../tasks/L01-steps.md) built 1, 3, 4, 5, 6 and 7; [L02](../tasks/L02-open-place.md) built 2 and 8. The verdicts in the table below are about the game before them; what changed is under the table.
 
 ## Who decides what
 - **Flanders sets no official goals for the first, second or third year.** The new minimum goals are fixed for the end of the kindergarten, the fourth and the sixth year. For mathematics they are compulsory since 1 September 2026: [questions and answers of the government](https://data-onderwijs.vlaanderen.be/documenten/bestanden/nieuwe-minimumdoelen-vraag-antwoord.pdf).
@@ -55,6 +55,8 @@ From the [learning line of UCLL](https://research-expertise.ucll.be/sites/defaul
 Nothing in the game comes a whole year too early or too late.
 
 **Since L01** (29 steps): plus and minus to 20, to 100 and to 1000 each come first without a bridge and then only with one. The tables of 8, 6, 9 and 7 are steps of their own, and "all" times and division tables have 2 to 10. There is a step for dividing by 10 and 100, and the tip and picture for dividing start from the times table ("? × 5 = 20", rows of 5).
+
+**Since L02** (31 steps): two steps fill up, `7 + ? = 10` and `8 + ? = 14`, and the step with a remainder asks the quotient as often as the remainder. The open place at the front (`? + 3 = 10`) and in times or dividing is not there.
 
 ## The way of teaching
 | In the game | Beside the sources |

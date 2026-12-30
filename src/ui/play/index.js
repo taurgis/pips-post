@@ -5,7 +5,7 @@ import { hint } from '../../core/hint.js';
 import { picture } from '../../core/picture.js';
 import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { onLocale, registerMessages, t } from '../../i18n/index.js';
-import { stepName, sumText, tipText } from '../../i18n/sums.js';
+import { stepName, sumText, tipText, wholeSum } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
@@ -35,8 +35,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
 
   const question = el('span', { class: 'play-question' });
   const answer = el('span', { class: 'play-answer' });
+  // What stands behind the open place: "= 10", "rest 2".
+  const after = el('span', { class: 'play-after', hidden: '' });
   // In every language a sum runs from left to right.
-  const line = el('p', { class: 'play-line', dir: 'ltr' }, [question, answer]);
+  const line = el('p', { class: 'play-line', dir: 'ltr' }, [question, answer, after]);
   const helpButton = el('button', { class: 'btn btn--small play-help', 'data-key': 'help', text: '?', onClick: onHelp });
   const dots = el('div', { class: 'play-dots', role: 'img' });
   const sumCard = el('div', { class: 'card play-sum' }, [line, helpButton, dots]);
@@ -177,7 +179,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
 
   return {
     ask({ sum, options: numbers }, howFar) {
-      question.textContent = sumText(sum);
+      const sides = sumText(sum);
+      question.textContent = sides.before;
+      after.textContent = sides.after;
+      after.hidden = !sides.after;
       answer.textContent = '?';
       sumCard.className = 'card play-sum';
       picCard.hidden = end.hidden = true;
@@ -193,7 +198,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       if (numbers) settle.wait(options);
       fitLine();
       drawDots(howFar);
-      said.textContent = `${t('play.letter', { n: howFar.at + 1, of: howFar.of })}. ${question.textContent} ?`;
+      said.textContent = `${t('play.letter', { n: howFar.at + 1, of: howFar.of })}. ${wholeSum(sum, '?')}`;
       // After each sum, the focus goes to the first answer only when it was on an answer or on nothing.
       // It never takes the focus away from the home, sound or choose button.
       if (numbers) {
@@ -214,7 +219,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       sumCard.classList.add('is-right');
       picCard.hidden = true;
       options.forEach((button, i) => button.classList.add(i === place ? 'is-yes' : 'is-off'));
-      said.textContent = t('play.right', { sum: sumText(sum), answer: sum.answer });
+      said.textContent = t('play.right', { sum: wholeSum(sum, sum.answer) });
     },
     wrong(place, sum, told, howFar) {
       if (!three.hidden) {
@@ -227,7 +232,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
         }
       }
       drawDots(howFar);
-      const words = told ? t('play.told', { sum: sumText(sum), answer: sum.answer }) : tipOf(sum);
+      const words = told ? t('play.told', { sum: wholeSum(sum, sum.answer) }) : tipOf(sum);
       showPicture(sum, words);
       said.textContent = words;
     },

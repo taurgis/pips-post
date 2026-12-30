@@ -29,9 +29,21 @@ const signsNow = () => SIGNS[getLocale()] ?? SIGNS.en;
 /** The tip of core/hint.js in words. A tip may name a sign, which differs per country. */
 export const tipText = ({ key, vars }) => t(`sums.${key}`, { times: signsNow().times, ...vars });
 
-/** "17 : 5 = 3 rest", and the answer comes after it. @param {import('../contracts.js').Sum} sum */
-export function sumText({ op, a, b, whole }) {
+/**
+ * A sum on both sides of its open place: "8 + 6 =" and "", "7 +" and "= 10", "17 : 5 =" and "rest 2".
+ * @param {import('../contracts.js').Sum} sum
+ * @returns {{ before: string, after: string }}
+ */
+export function sumText({ op, a, b, whole, left }) {
   const signs = signsNow();
+  if (op === 'fill') return { before: `${a} ${signs.plus}`, after: `= ${b}` };
+  if (op === 'whole') return { before: `${a} ${signs.divide} ${b} =`, after: `${t('sums.sum.rest')} ${left}` };
   const start = `${a} ${signs[op === 'rest' ? 'divide' : op]} ${b} =`;
-  return op === 'rest' ? `${start} ${whole} ${t('sums.sum.rest')}` : start;
+  return { before: op === 'rest' ? `${start} ${whole} ${t('sums.sum.rest')}` : start, after: '' };
+}
+
+/** The whole sum with something in its open place: the answer, or a "?". @param {import('../contracts.js').Sum} sum @param {number|string} filled */
+export function wholeSum(sum, filled) {
+  const { before, after } = sumText(sum);
+  return [before, filled, after].filter((part) => part !== '').join(' ');
 }

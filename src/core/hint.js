@@ -22,7 +22,8 @@ export function hint({ op, a, b, answer }) {
   }
   if (op === 'divide' && byTensOrHundreds({ b, answer })) return b === 100 ? say('hundredsIn', { a }) : say('tensInHundred');
   if (op === 'divide') return say('rowsIn', { a, b });
-  if (op === 'rest') return say('left', { a, b });
+  if (op === 'rest' || op === 'whole') return say('left', { a, b });
+  if (op === 'fill') return b > 10 && a < 10 ? say('firstToTen', { more: 10 - a, b }) : say('countTo', { a, b });
   if (op === 'plus') {
     // Within one ten there is nothing to fill up first.
     if (answer <= 10 || (answer <= 20 && a >= 10)) return say('countOn', { a, b });

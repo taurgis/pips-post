@@ -95,3 +95,32 @@ test('a tap beside the houses makes a ring and is no answer', async () => {
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('a screen reader hears the whole sum after a right answer, in the right order', async () => {
+  /** What the game should say, for a sum in Dutch. */
+  const whole = ({ op, a, b, answer, whole: times, left }) => ({
+    fill: `${a} + ${answer} = ${b}`,
+    rest: `${a} : ${b} = ${times} rest ${answer}`,
+    whole: `${a} : ${b} = ${answer} rest ${left}`,
+  })[op];
+  const heard = new Set();
+  for (const step of ['fill-10', 'fill-20', 'rest']) {
+    const { page, problems } = await open(PHONE, `${step}/type`);
+    for (let i = 0; i < 8; i += 1) {
+      await still(page);
+      const { sum } = await letter(page);
+      await page.keyboard.type(String(sum.answer));
+      await page.keyboard.press('Enter');
+      assert.equal(await page.textContent('.play [aria-live]'), `${whole(sum)}. Juist!`);
+      assert.equal((await page.textContent('.play-line')).replace(/\s/g, ''), whole(sum).replace(/\s/g, ''));
+      heard.add(sum.op);
+      await page.waitForFunction((at) => /** @type {any} */ (window).__pip.game.now().round.at > at, i);
+      // A key makes Pip hurry.
+      await page.keyboard.press('5');
+    }
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+  // Both ways round a remainder were asked.
+  assert.deepEqual([...heard].sort(), ['fill', 'rest', 'whole']);
+});

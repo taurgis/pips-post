@@ -7,7 +7,7 @@ import { picture } from '../../src/core/picture.js';
 import { answer, LETTERS, MOST_BACK, MOST_KEPT, outcome, startRound } from '../../src/core/round.js';
 import { AREAS, keyOf, STEPS, sumOf } from '../../src/core/steps.js';
 import { setLocale, t } from '../../src/i18n/index.js';
-import { SIGNS, stepName, sumText, tipText } from '../../src/i18n/sums.js';
+import { SIGNS, stepName, sumText, tipText, wholeSum } from '../../src/i18n/sums.js';
 import messages from '../../src/i18n/sums-messages.js';
 import { dice } from '../helpers/fakes.mjs';
 
@@ -17,7 +17,10 @@ const each = (run) => {
     for (let i = 0; i < 3000; i++) run(step.sum(roll), step, roll);
   }
 };
-const RIGHT = { plus: (a, b) => a + b, minus: (a, b) => a - b, times: (a, b) => a * b, divide: (a, b) => a / b, rest: (a, b) => a % b };
+const RIGHT = {
+  plus: (a, b) => a + b, minus: (a, b) => a - b, times: (a, b) => a * b, divide: (a, b) => a / b,
+  rest: (a, b) => a % b, whole: (a, b) => Math.floor(a / b), fill: (a, b) => b - a,
+};
 
 test('every sum is right and stays within its step', () =>
   each((sum, step) => {
@@ -26,11 +29,15 @@ test('every sum is right and stays within its step', () =>
     assert.ok(Math.max(sum.a, sum.b, sum.answer) <= step.most, `${step.id} ${keyOf(sum)}`);
     assert.ok(step.most <= AREAS.find((area) => area.id === step.area).most);
     if (sum.op === 'rest') assert.equal(sum.whole * sum.b + sum.answer, sum.a);
+    if (sum.op === 'whole') {
+      assert.equal(sum.answer * sum.b + sum.left, sum.a);
+      assert.ok(sum.left > 0 && sum.left < sum.b, keyOf(sum));
+    }
     assert.deepEqual(sumOf(keyOf(sum)), sum);
   }));
 
 test('a save with something else in it gives no sum', () => {
-  for (const key of ['', 'plus', 'minus 3 5', 'divide 7 2', 'divide 7 0', 'rest 7 0', 'times 2 2; x', 'power 2 2']) assert.equal(sumOf(key), null);
+  for (const key of ['', 'plus', 'minus 3 5', 'divide 7 2', 'divide 7 0', 'rest 7 0', 'whole 20 5', 'whole 7 0', 'fill 10 7', 'fill 7 7', 'times 2 2; x', 'power 2 2']) assert.equal(sumOf(key), null);
 });
 
 test('three different answers, one of them right', () =>
@@ -123,6 +130,37 @@ test('dividing by 10 and 100 has blocks, and mistakes of ten times too much or t
   assert.ok(seen.has(4) && seen.has(400), [...seen].join(' '));
 });
 
+test('the whole sum reads in the right order, whatever is open', () => {
+  setLocale('nl');
+  const said = (key) => wholeSum(sumOf(key), sumOf(key).answer);
+  assert.equal(said('plus 8 6'), '8 + 6 = 14');
+  assert.equal(said('fill 7 10'), '7 + 3 = 10');
+  assert.equal(said('rest 17 5'), '17 : 5 = 3 rest 2');
+  assert.equal(said('whole 17 5'), '17 : 5 = 3 rest 2');
+  assert.equal(wholeSum(sumOf('fill 8 14'), '?'), '8 + ? = 14');
+  assert.equal(wholeSum(sumOf('whole 17 5'), '?'), '17 : 5 = ? rest 2');
+});
+
+test('the open place elsewhere: the new sums, their tips and their likely mistakes', () => {
+  const roll = dice(23);
+  const bs = new Set();
+  for (let i = 0; i < 4000; i++) {
+    const ten = STEPS.find((step) => step.id === 'fill-10').sum(roll);
+    bs.add(ten.b);
+    const twenty = STEPS.find((step) => step.id === 'fill-20').sum(roll);
+    assert.ok(twenty.a <= 9 && twenty.b > 10 && twenty.answer <= 9, keyOf(twenty));
+  }
+  assert.deepEqual([...bs].sort((x, y) => x - y), [5, 6, 7, 8, 9, 10]);
+  const rest = Array.from({ length: 200 }, () => STEPS.find((step) => step.id === 'rest').sum(roll).op);
+  assert.ok(rest.includes('rest') && rest.includes('whole'));
+  setLocale('nl');
+  assert.equal(tipText(hint(sumOf('fill 7 10'))), 'Begin bij 7 en tel door tot 10.');
+  assert.equal(tipText(hint(sumOf('fill 8 14'))), 'Eerst tot 10: dat is 2. Dan verder tot 14.');
+  const seen = new Set();
+  for (let i = 0; i < 500; i++) choices(sumOf('fill 8 14'), roll).forEach((n) => seen.add(n));
+  assert.ok([5, 7, 14, 22].every((n) => seen.has(n)), [...seen].join(' '));
+});
+
 test('a sum without a bridge gets no tip about filling up to ten', () => {
   for (const key of ['plus 13 4', 'plus 10 6', 'plus 13 7', 'plus 12 8', 'minus 17 4', 'minus 20 6', 'minus 20 10']) {
     const { key: tip, vars } = hint(sumOf(key));
@@ -148,8 +186,12 @@ test('the picture holds as many as the sum says', () =>
     if (sum.op === 'minus') {
       assert.equal(count('first'), sum.answer);
       assert.equal(count('gone'), sum.b);
-    } else assert.equal(count(), { plus: sum.answer, times: sum.answer, divide: sum.a, rest: sum.a }[sum.op]);
+    } else if (sum.op === 'fill') {
+      assert.equal(count('first'), sum.a);
+      assert.equal(count('gone'), sum.answer);
+    } else assert.equal(count(), { plus: sum.answer, times: sum.answer, divide: sum.a, rest: sum.a, whole: sum.a }[sum.op]);
     if (sum.op === 'rest') assert.equal(count('left'), sum.answer);
+    if (sum.op === 'whole') assert.equal(count('left'), sum.left);
     // Nothing lies on anything else.
     assert.equal(new Set(p.things.map((thing) => `${thing.x} ${thing.y}`)).size, p.things.length);
   }));
@@ -163,7 +205,10 @@ test('every sum has a tip, in every language that has texts', () => {
       const text = tipText({ key, vars });
       assert.ok(Object.values(vars).every((n) => n > 0), `${key} ${JSON.stringify(vars)}`);
       assert.ok(text !== `sums.${key}` && !/undefined|\{/.test(text), `${lang} ${key} ${text}`);
-      assert.ok(sumText(sum).endsWith(sum.op === 'rest' ? t('sums.sum.rest') : '='));
+      const { before, after } = sumText(sum);
+      if (sum.op === 'fill') assert.ok(before.endsWith('+') && after === `= ${sum.b}`);
+      else if (sum.op === 'whole') assert.ok(before.endsWith('=') && after === `${t('sums.sum.rest')} ${sum.left}`);
+      else assert.ok(before.endsWith(sum.op === 'rest' ? t('sums.sum.rest') : '=') && after === '');
     }
   });
 });

@@ -19,6 +19,9 @@ function mistakes({ op, a, b, answer }) {
   const unit = answer >= 100 && a % 10 === 0 && b % 10 === 0 ? 10 : 1;
   const near = [answer - unit, answer + unit];
   const ten = answer > 10 * unit ? [answer - 10 * unit, answer + 10 * unit] : [];
+  // Filling up: one off, what it must become, or the two numbers added.
+  if (op === 'fill') return [answer - 1, answer + 1, b, a + b];
+  if (op === 'whole') return [answer - 1, answer + 1, answer - 2, answer + 2, a % b, b];
   if (op === 'plus') return [...near, ...ten, Math.abs(a - b)];
   if (op === 'minus') return [...near, ...(a > 20 ? [smallFromLarge(a, b)] : []), ...ten, ...(a <= 20 ? [a + b] : [])];
   if (op === 'times' && b >= 10) return [answer / 10, answer * 10, (a - 1) * b, (a + 1) * b];

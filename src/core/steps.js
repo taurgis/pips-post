@@ -2,11 +2,13 @@
  * The practice steps and the sums in them. Pure: no screen, no Math.random().
  * Whoever calls hands in the dice, a function that gives a number from 0 up to 1.
  *
- * A sum is { op, a, b, answer }. With 'rest' the child is asked what is left over,
- * and `whole` is what is shown already: 17 : 5 = 3 rest ?
+ * A sum is { op, a, b, answer }. The open place is not always at the end:
+ * - 'fill': 7 + ? = 10. `b` is what it must become.
+ * - 'rest': 17 : 5 = 3 rest ?. The child is asked what is left over, and `whole` is shown already.
+ * - 'whole': 17 : 5 = ? rest 2. The other way round: `left` is shown, the quotient is asked.
  *
- * @typedef {'plus'|'minus'|'times'|'divide'|'rest'} Op
- * @typedef {{ op: Op, a: number, b: number, answer: number, whole?: number }} Sum
+ * @typedef {'plus'|'minus'|'times'|'divide'|'rest'|'whole'|'fill'} Op
+ * @typedef {{ op: Op, a: number, b: number, answer: number, whole?: number, left?: number }} Sum
  * @typedef {{ id: string, area: 'village'|'town'|'city', most: number, count?: number, sum: (dice: () => number) => Sum }} Step
  */
 
@@ -20,6 +22,8 @@ const times = (a, b) => ({ op: 'times', a, b, answer: a * b });
 /** Made from its answer, so that it always comes out even. */
 const divide = (answer, b) => ({ op: 'divide', a: answer * b, b, answer });
 const rest = (a, b) => ({ op: 'rest', a, b, answer: a % b, whole: Math.floor(a / b) });
+const whole = (a, b) => ({ op: 'whole', a, b, answer: Math.floor(a / b), left: a % b });
+const fill = (a, b) => ({ op: 'fill', a, b, answer: b - a });
 
 const table = (n) => (dice) => times(int(dice, 1, 10), n);
 
@@ -59,6 +63,16 @@ export const STEPS = [
       return minus(a, int(dice, 1, a));
     },
   },
+  // 7 + ? = 10: half of them make ten, the others five to nine.
+  {
+    id: 'fill-10',
+    area: 'village',
+    most: 10,
+    sum(dice) {
+      const b = dice() < 0.5 ? 10 : int(dice, 5, 9);
+      return fill(int(dice, 1, b - 1), b);
+    },
+  },
   // Within one ten: 13 + 4, 17 - 4, 10 + 6.
   {
     id: 'plus-20-easy',
@@ -95,6 +109,16 @@ export const STEPS = [
     sum(dice) {
       const a = int(dice, 11, 18);
       return minus(a, int(dice, a - 9, 9));
+    },
+  },
+  // 8 + ? = 14: always past ten.
+  {
+    id: 'fill-20',
+    area: 'village',
+    most: 20,
+    sum(dice) {
+      const b = int(dice, 11, 18);
+      return fill(int(dice, b - 9, 9), b);
     },
   },
 
@@ -180,7 +204,9 @@ export const STEPS = [
     most: 100,
     sum(dice) {
       const b = int(dice, 3, 9);
-      return rest(b * int(dice, 1, 9) + int(dice, 1, b - 1), b);
+      const a = b * int(dice, 1, 9) + int(dice, 1, b - 1);
+      // Half of them ask what is left over, half how often it fits.
+      return dice() < 0.5 ? rest(a, b) : whole(a, b);
     },
   },
   {
@@ -268,13 +294,15 @@ export const keyOf = ({ op, a, b }) => `${op} ${a} ${b}`;
 
 /** The sum back from its name, or null when a save holds something else. @param {string} key @returns {Sum | null} */
 export function sumOf(key) {
-  const [, op, a, b] = /^(plus|minus|times|divide|rest) (\d{1,4}) (\d{1,4})$/.exec(key) ?? [];
+  const [, op, a, b] = /^(plus|minus|times|divide|rest|whole|fill) (\d{1,4}) (\d{1,4})$/.exec(key) ?? [];
   if (!op) return null;
   const [x, y] = [Number(a), Number(b)];
   if (op === 'plus') return plus(x, y);
   if (op === 'minus') return x >= y ? minus(x, y) : null;
   if (op === 'times') return times(x, y);
+  if (op === 'fill') return x < y ? fill(x, y) : null;
   if (y === 0) return null;
   if (op === 'rest') return rest(x, y);
+  if (op === 'whole') return x % y === 0 ? null : whole(x, y);
   return x % y === 0 ? divide(x / y, y) : null;
 }
