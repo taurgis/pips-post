@@ -5,6 +5,9 @@ import messages from './sums-messages.js';
 
 registerMessages('sums', messages);
 
+/** Whether the sums and the tips are written in the language of now; in another they come in English. */
+export const sumsWritten = () => Object.prototype.hasOwnProperty.call(messages, getLocale());
+
 /**
  * The signs of a sum. Schools differ per country, and a child is confused by the wrong sign.
  * A language that is not here takes the English ones; tasks T22 to T24 fill the table (docs/design.md section 8).

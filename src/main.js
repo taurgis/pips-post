@@ -25,6 +25,7 @@ import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
 import { areaOf } from './core/steps.js';
 import { getLocale } from './i18n/index.js';
+import { sumsWritten } from './i18n/sums.js';
 import { createAudio } from './audio/index.js';
 import { createMenus } from './app/menus.js';
 import { registerPwa } from './platform/pwa.js';
@@ -128,7 +129,8 @@ async function start() {
     onSound,
     onHome: () => screens.showHome(),
     onMoreTime: (granted) => menus.moreTime(granted),
-    reader,
+    // No English read out in the voice of another language: the sums are not written in all of them yet.
+    reader: { ...reader, canSpeak: () => sumsWritten() && reader.canSpeak() },
   });
 
   // A test may hand in dice of its own.

@@ -119,3 +119,14 @@ test('with the button, the card of a wide sum is whole at every size', async () 
     await page.close();
   }
 });
+
+test('in a language the sums are not written in, there is no button: the voice would read English', async () => {
+  const { page, problems } = await open(PHONE, 'plus-10', { voice: 'de-DE' });
+  await still(page);
+  await sound(page);
+  await page.evaluate(() => /** @type {any} */ (window).__pip.state.change({ locale: 'de', localeChosen: true }));
+  await page.waitForFunction(() => document.documentElement.lang.startsWith('de'));
+  assert.ok(!(await there(page)));
+  assert.deepEqual(problems, []);
+  await page.close();
+});
