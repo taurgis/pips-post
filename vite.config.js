@@ -19,7 +19,6 @@ export default defineConfig({
     VitePWA({
       // 'prompt': a new version waits, so a child is never reloaded in the middle of a round.
       registerType: 'prompt',
-      // Nothing registers the worker yet: task T14 of docs/plan.md does, with an update bar.
       injectRegister: null,
       includeManifestIcons: false,
       manifest: {

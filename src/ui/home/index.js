@@ -2,6 +2,7 @@
 
 import './home.css';
 import { languageButton, settingsButton } from 'pips-engine/ui/home/parts.js';
+import { updateBanner } from 'pips-engine/ui/update/index.js';
 import { getLocale, LOCALES, onLocale, registerMessages, t } from '../../i18n/index.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
@@ -17,7 +18,7 @@ registerMessages('home', messages);
  * @param {() => void} callbacks.onSound
  * @param {() => void} callbacks.onLanguage
  * @param {() => void} callbacks.onSettings
- * @returns {{ show(): void, hide(): void, room(): import('../../contracts.js').Room, setMuted(muted: boolean): void }}
+ * @returns {{ show(): void, hide(): void, room(): import('../../contracts.js').Room, setMuted(muted: boolean): void, updateReady(onUpdate: () => void): void }}
  */
 export function createHomeUi(root, { onPlay, onChoose, onSound, onLanguage, onSettings }) {
   const sound = el('button', { class: 'btn btn--small home-sound', 'data-key': 'home-sound', onClick: onSound });
@@ -41,6 +42,7 @@ export function createHomeUi(root, { onPlay, onChoose, onSound, onLanguage, onSe
   root.append(screen);
 
   let muted = true;
+  let updateShown = false;
 
   function texts() {
     title.textContent = t('home.name');
@@ -63,6 +65,11 @@ export function createHomeUi(root, { onPlay, onChoose, onSound, onLanguage, onSe
     room() {
       const box = stage.getBoundingClientRect();
       return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+    },
+    updateReady(onUpdate) {
+      if (updateShown) return;
+      updateShown = true;
+      screen.append(updateBanner({ onUpdate }));
     },
   };
 }

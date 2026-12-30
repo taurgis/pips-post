@@ -10,13 +10,14 @@ import { createSettings } from '../ui/settings/index.js';
  * @param {ReturnType<typeof import('./state.js').createState>} deps.state
  * @param {ReturnType<typeof import('../audio/index.js').createAudio>} deps.audio
  * @param {ReturnType<typeof import('../platform/store.js').createStore>} deps.store
+ * @param {ReturnType<typeof import('pips-engine/platform/shell.js').createInstall>} deps.install
  * @param {() => void} deps.onClose the start screen draws itself again
  * @param {typeof createSettings} [deps.createSettings] a test passes its own
  * @param {typeof createPrompts} [deps.createPrompts] a test passes its own
  * @returns {{ openSettings(name: string): void, moreTime(granted: () => void): void, tired(again: () => void): void }}
  */
 export function createMenus({
-  root, state, audio, store, onClose,
+  root, state, audio, store, install, onClose,
   createSettings: makeSettings = createSettings,
   createPrompts: makePrompts = createPrompts,
 }) {
@@ -65,10 +66,10 @@ export function createMenus({
     hasVoice: () => false,
     onVoices: () => {},
     onSfx: (name) => audio.sfx(name),
-    installWay: () => 'browser',
-    offlineReady: () => false,
-    onInstall: () => {},
-    onInstallChange: () => {},
+    installWay: () => install.way(),
+    offlineReady: () => install.offlineReady(),
+    onInstall: () => install.ask(),
+    onInstallChange: (listener) => install.onChange(listener),
     crashAvailable: () => false,
     onExtraTime: giveExtraTime,
     onLayer,

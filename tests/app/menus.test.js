@@ -11,6 +11,12 @@ function setUp() {
   const store = createStore(memory());
   const state = createState(store);
   const audio = { sfx: (name, detail) => calls.push(['sfx', name, detail]) };
+  const install = {
+    way: () => 'browser',
+    offlineReady: () => false,
+    ask: async () => {},
+    onChange: () => {},
+  };
   let callbacks = null;
   const opened = [];
   const closed = { count: 0 };
@@ -19,6 +25,7 @@ function setUp() {
     state,
     audio,
     store,
+    install,
     onClose: () => { closed.count += 1; },
     createSettings: (_root, cb) => {
       callbacks = cb;
@@ -99,14 +106,44 @@ test('the callbacks that wait for a later task are inert', () => {
   const { callbacks } = setUp();
   const cb = callbacks();
   assert.equal(cb.hasVoice(), false);
-  assert.equal(cb.installWay(), 'browser');
-  assert.equal(cb.offlineReady(), false);
   assert.equal(cb.crashAvailable(), false);
   assert.equal(cb.privacyPage, undefined);
   cb.onVoices(() => {});
-  cb.onInstall();
-  cb.onInstallChange(() => {});
   assert.equal(typeof cb.onLayer('settings-page', () => {}), 'function');
+});
+
+test('the install callbacks come from createInstall', async () => {
+  const calls = [];
+  const store = createStore(memory());
+  const state = createState(store);
+  const audio = { sfx: () => {} };
+  const install = {
+    way: () => 'prompt',
+    offlineReady: () => true,
+    ask: async () => { calls.push('ask'); },
+    onChange: (listener) => { calls.push(['onChange', typeof listener]); },
+  };
+  let callbacks = null;
+  createMenus({
+    root: null,
+    state,
+    audio,
+    store,
+    install,
+    onClose: () => {},
+    createSettings: (_root, cb) => {
+      callbacks = cb;
+      return { open() {}, close() {} };
+    },
+    createPrompts: () => ({ askGrownUp() {}, tired() {}, added() {}, crash() {} }),
+  });
+  const cb = callbacks;
+  assert.equal(cb.installWay(), 'prompt');
+  assert.equal(cb.offlineReady(), true);
+  await cb.onInstall();
+  assert.deepEqual(calls, ['ask']);
+  cb.onInstallChange(() => {});
+  assert.deepEqual(calls, ['ask', ['onChange', 'function']]);
 });
 
 test('onExtraTime gives fifteen minutes more, stored at once', () => {

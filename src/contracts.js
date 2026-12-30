@@ -9,6 +9,7 @@
 /** @typedef {import('./core/round.js').Letter} Letter */
 /** @typedef {import('./core/round.js').Round} Round */
 /** @typedef {import('./core/picture.js').Things | import('./core/picture.js').Line} Picture */
+/** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay how the game can be put on the device */
 
 /** @typedef {{ first: number, of: number, stamp: boolean, ready: boolean }} Outcome */
 

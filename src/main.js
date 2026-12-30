@@ -9,12 +9,14 @@ import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
 import { guardGhostTaps } from 'pips-engine/ui/base/ghost-taps.js';
 import { countSlidTaps } from 'pips-engine/ui/base/slid-taps.js';
 import { createTouchMarks } from 'pips-engine/feel/touch.js';
+import { createInstall } from 'pips-engine/platform/shell.js';
 import { createGame } from './app/game.js';
 import { createAudio } from './audio/index.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
 import { createPlayTime } from './app/play-time.js';
 import { applyPreferences } from './app/preferences.js';
+import { registerPwa } from './app/pwa.js';
 import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
 import { stepOf } from './core/steps.js';
@@ -40,6 +42,9 @@ function wanted() {
 }
 
 async function start() {
+  // First: the browser offers to install early, and only once.
+  const install = createInstall();
+  let pwa = null;
   guardGhostTaps();
   countSlidTaps();
   const font = document.fonts.load('800 98px "Bricolage Grotesque Variable"').catch(() => []);
@@ -73,6 +78,7 @@ async function start() {
     state,
     audio,
     store,
+    install,
     onClose: () => screens.showHome(),
   });
 
@@ -174,7 +180,15 @@ async function start() {
   document.addEventListener('visibilitychange', () => (document.hidden ? audio.suspend() : audio.resume()));
   loop.start();
   document.getElementById('loading')?.classList.add('is-done');
-  hook?.attach?.({ game, street, engine, screens, state });
+  hook?.attach?.({ game, street, engine, screens, state, home: homeUi });
+
+  // A reload would lose the round, or what a grown-up is typing in a dialog.
+  registerPwa({
+    canApply: () => screens.open !== 'play' && !isDialogOpen(),
+    onUpdateReady: () => homeUi.updateReady(() => pwa?.applyUpdate()),
+  })
+    .then((registered) => { pwa = registered; })
+    .catch((error) => console.warn('No offline support this time', error));
 }
 
 // public/unsupported.js has already said that this browser is too old.
