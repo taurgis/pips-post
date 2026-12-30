@@ -3,7 +3,7 @@
 import { Box3, Vector3 } from 'three';
 
 /** How steeply the camera looks down, in radians. */
-const PITCH = 0.52;
+export const PITCH = 0.52;
 const V = new Vector3();
 
 /** The box on the screen, in CSS px, round points of the world. */

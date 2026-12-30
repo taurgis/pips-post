@@ -36,6 +36,8 @@
   flex: 1 1 0;
   width: 100%;
   max-width: 520px;
+  /* The highest roof stays free of the line under the name. */
+  margin-top: var(--space-2);
   min-height: 0;
   pointer-events: none;
 }
@@ -85,7 +87,7 @@
   }
   .home-top { grid-column: 1 / -1; grid-row: 1; margin: 0; z-index: 3; pointer-events: none; }
   .home-top button { pointer-events: auto; }
-  .home-stage { grid-column: 1; grid-row: 1 / -1; max-width: none; max-height: none; }
+  .home-stage { grid-column: 1; grid-row: 1 / -1; max-width: none; max-height: none; margin-top: 0; }
   .home-title { grid-column: 2; grid-row: 3; align-self: end; margin: 0 0 var(--space-3); }
   .home-actions { grid-column: 2; grid-row: 4; margin: 0 var(--space-4); justify-content: center; }
 }

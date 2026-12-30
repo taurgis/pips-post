@@ -109,7 +109,10 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
     // A house on a bank stands higher, and a turned one reaches a little further to the side.
     const up = Math.max(...shapes.spots.map((spot) => spot.y));
     const out = shapes.spots.some((spot) => spot.turn) ? TURNED : 0;
-    fitCamera(camera, corners(rows[0].one ? WIDE_ONE : look.wide + out, look.high + up), room, engine.width, engine.height);
+    const seen = corners(rows[0].one ? WIDE_ONE : look.wide + out, look.high + up);
+    // Alone under the name of the game a house shows its whole roof, also the tallest.
+    if (rows[0].one) seen.push(...rows[0].peaks(1, camera.fov));
+    fitCamera(camera, seen, room, engine.width, engine.height);
   }
 
   /** Another place, or another village. */

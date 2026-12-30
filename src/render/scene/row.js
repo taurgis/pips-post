@@ -6,6 +6,7 @@
 import { Group } from 'three';
 import { merge } from 'pips-engine/look/geo.js';
 import { setDown } from '../boxes/kit.js';
+import { PITCH } from './fit.js';
 import { figure } from './houses.js';
 import { createPlate } from './plate.js';
 import { lamp } from './tap-fx.js';
@@ -67,6 +68,22 @@ const wear = (mesh, geometry) => {
   mesh.children[0].geometry = geometry;
 };
 
+/**
+ * The points of a house that stand highest on the screen. What is further back looks higher, more so in the
+ * middle of the picture than at its top: so there is one for each of the two.
+ * @param {import('three').BufferGeometry} house @param {number} x @param {number} z where it stands
+ * @param {number} fov of the camera, in degrees
+ */
+export function peaksOf(house, x, z, fov) {
+  const at = house.getAttribute('position');
+  return [PITCH, PITCH - (fov * Math.PI) / 360].map((pitch) => {
+    const height = (i) => at.getY(i) * Math.cos(pitch) - at.getZ(i) * Math.sin(pitch);
+    let most = 0;
+    for (let i = 1; i < at.count; i += 1) if (height(i) > height(most)) most = i;
+    return [x, at.getY(most), z + at.getZ(most)];
+  });
+}
+
 /** @param {ReturnType<typeof rowShapes>} shapes */
 export function createRow(shapes) {
   const group = new Group();
@@ -126,6 +143,8 @@ export function createRow(shapes) {
       const spot = shapes.spots[at];
       return { home, lights, kind, x, y: spot.y, z: HOUSE_Z + spot.z, turn: spot.turn, shape: shapes.houses[at][kind < PLACES.length ? 0 : 1] };
     },
+    /** The highest points of a house on the screen. @param {number} place @param {number} fov of the camera */
+    peaks: (place, fov) => peaksOf(homes[place].house.geometry, homes[place].x, homes[place].home.position.z, fov),
     /** The letter box of a house. @param {number} place */
     box: (place) => homes[place].box,
     /** That box answers: the letter is in. @param {number} place @param {number} k 0 to 1 */
