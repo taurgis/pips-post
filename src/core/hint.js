@@ -1,3 +1,5 @@
+import { byTensOrHundreds } from './steps.js';
+
 /** Which jump goes first, when there is more than one kind. */
 function jumping(a, b) {
   const whole = a % 10 === 0 && b % 10 === 0;
@@ -18,14 +20,17 @@ export function hint({ op, a, b, answer }) {
     if (b === 10) return a <= 10 ? say('tens', { a }) : say('tensGrow', { a });
     return a === 1 ? say('oneRow', { b }) : say('rows', { a, b });
   }
-  if (op === 'divide') return say('share', { a, b });
-  if (op === 'rest') return say('left', { a, b });
+  if (op === 'divide' && byTensOrHundreds({ b, answer })) return b === 100 ? say('hundredsIn', { a }) : say('tensInHundred');
+  if (op === 'divide') return say('rowsIn', { a, b });
+  if (op === 'rest' || op === 'whole') return say('left', { a, b });
+  if (op === 'fill') return b > 10 && a < 10 ? say('firstToTen', { more: 10 - a, b }) : say('countTo', { a, b });
   if (op === 'plus') {
-    if (answer <= 10) return say('countOn', { a, b });
+    // Within one ten there is nothing to fill up first.
+    if (answer <= 10 || (answer <= 20 && a >= 10)) return say('countOn', { a, b });
     if (answer <= 20) return say('makeTen', { a, more: 10 - a });
     return say(jumping(a, b) ?? 'jumpOn', { a });
   }
-  if (a <= 10) return say('takeAway', { a, b });
+  if (a <= 10 || (a <= 20 && answer >= 10)) return say('takeAway', { a, b });
   if (a <= 20) return say('backToTen', { a, less: a - 10 });
   return say(jumping(a, b) ?? 'jumpBack', { a });
 }

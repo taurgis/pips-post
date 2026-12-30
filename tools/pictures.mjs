@@ -6,8 +6,8 @@ import { writeFileSync } from 'node:fs';
 import { hint } from '../src/core/hint.js';
 import { picture } from '../src/core/picture.js';
 import { STEPS } from '../src/core/steps.js';
-import { setLocale, t } from '../src/i18n/index.js';
-import { stepName, sumText } from '../src/i18n/sums.js';
+import { setLocale } from '../src/i18n/index.js';
+import { stepName, tipText, wholeSum } from '../src/i18n/sums.js';
 import { drawPicture } from '../src/ui/play/picture.js';
 
 const FILE = 'pictures.html';
@@ -17,8 +17,7 @@ const dice = () => {
   return seed / 2147483647;
 };
 const cell = (sum) => {
-  const { key, vars } = hint(sum);
-  return `<figure>${drawPicture(picture(sum))}<figcaption><b>${sumText(sum)} ?</b><br>${t(`sums.${key}`, vars)}</figcaption></figure>`;
+  return `<figure>${drawPicture(picture(sum))}<figcaption><b>${wholeSum(sum, '?')}</b><br>${tipText(hint(sum))}</figcaption></figure>`;
 };
 
 setLocale(process.argv[2] ?? 'en');

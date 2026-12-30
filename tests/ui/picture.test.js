@@ -22,6 +22,10 @@ test('what is taken away is a dashed ring, what is left over a diamond', () => {
   assert.equal(minus.match(/stroke-dasharray/g).length, 3);
   const rest = drawPicture(picture({ op: 'rest', a: 17, b: 5, answer: 2, whole: 3 }));
   assert.equal(rest.match(/<path/g).length, 2);
+  const whole = drawPicture(picture({ op: 'whole', a: 17, b: 5, answer: 3, left: 2 }));
+  assert.equal(whole, rest);
+  const fill = drawPicture(picture({ op: 'fill', a: 7, b: 10, answer: 3 }));
+  assert.equal(fill.match(/stroke-dasharray/g).length, 3);
 });
 
 test('on the line the answer is a question mark', () => {

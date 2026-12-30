@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import {
   exportSave, importSave, loadStore, resetProgress, sanitize, saveStore, storageWorks,
 } from '../../src/platform/store.js';
+import { STEPS } from '../../src/core/steps.js';
 import { memory } from '../helpers/fakes.mjs';
 
 const KEY = 'pip-post.v1';
@@ -20,6 +21,8 @@ function device(start) {
 
 /** Written by the game as it was before the engine's store, never to be written again. */
 const OLD = JSON.parse(readFileSync(new URL('./old-saves.json', import.meta.url), 'utf8'));
+/** Written by the game with its first eighteen steps, a stamp on each. Never to be written again. */
+const EIGHTEEN = JSON.parse(readFileSync(new URL('./save-18-steps.json', import.meta.url), 'utf8')).text;
 /** What a device held in an old save, with the two fields that came with the engine. */
 const held = (text) => ({ ...JSON.parse(text).data, crashReports: false, crashPromptDismissed: false });
 
@@ -32,6 +35,28 @@ test('saves from before are read, every field as it was', () => {
   device({ [KEY]: OLD.full });
   assert.equal(loadStore().playToday.seconds, 754);
   assert.equal(loadStore().stamps.length, 18);
+});
+
+test('a save from before the new steps keeps its stamps, its last step and its kept sums', () => {
+  device({ [KEY]: EIGHTEEN });
+  const { step, stamps, kept, rounds, way } = JSON.parse(EIGHTEEN).data;
+  const save = loadStore();
+  assert.deepEqual([save.step, save.way, save.kept, save.rounds], [step, way, kept, rounds]);
+  assert.equal(stamps.length, 18);
+  assert.deepEqual([...save.stamps].sort(), [...stamps].sort());
+  // Also after it is written again, with the new steps between the old ones.
+  saveStore(save);
+  assert.deepEqual(loadStore(), save);
+  // A sum that the step no longer makes is still asked once more.
+  assert.deepEqual(loadStore().kept['plus-100'], ['plus 30 40']);
+});
+
+test('a stamp on every step comes back', () => {
+  device();
+  const save = sanitize({ stamps: STEPS.map((step) => step.id), rounds: Object.fromEntries(STEPS.map((step) => [step.id, 1])) });
+  saveStore(save);
+  assert.equal(loadStore().stamps.length, STEPS.length);
+  assert.equal(Object.keys(loadStore().rounds).length, STEPS.length);
 });
 
 test('a damaged save from before is not believed, and the backup is read', () => {
@@ -123,4 +148,10 @@ test('a save of a newer version is not read: the copy from before is', () => {
   });
   assert.equal(loadStore().step, 'times-5');
   assert.equal(importSave(storage.held.get(KEY)).status, 'invalid');
+});
+
+test('a mix is kept; a step that is gone falls out of it', () => {
+  assert.equal(sanitize({ step: 'plus-20+times-5' }).step, 'plus-20+times-5');
+  assert.equal(sanitize({ step: 'times-5+gone+plus-20' }).step, 'plus-20+times-5');
+  assert.equal(sanitize({ step: '+' }).step, '');
 });

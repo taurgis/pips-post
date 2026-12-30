@@ -4,7 +4,7 @@
 **Proposed here, not yet seen by the owner:** section 10. Build it as written.
 
 ## 1. One round
-1. The street slides in. On the card stands a sum with an empty place: `8 + 6 = ?`.
+1. The street slides in. On the card stands a sum with an empty place: `8 + 6 = ?`, or `7 + ? = 10`.
 2. **Choose:** three houses, three numbers, and three large buttons with the same numbers. A tap on a house does the same as its button. **Type:** one house without a number and a number pad.
 3. **Right:** the button and the card turn green, Pip walks to the house, puts the letter in the box, the flag goes up. The number stays in the sum, so that the whole sum can be read once more. Then the next street. Two to three and a half seconds, depending on the house; a tap makes it go faster, it never cuts it off.
 4. **Wrong, the first time:** Pip shakes his head, that button greys out, and a picture to count comes up with a short tip. The child tries again. The same sum comes back at the end of the round.
@@ -12,25 +12,29 @@
 6. **Eight letters** make a round. At most three sums come back, so a round has 8 to 11. Dots under the sum show how far it is.
 7. **The card at the end:** "All letters are delivered", how many were right at once, Again, the next step, and the other way of answering. After a good round with three answers it proposes typing.
 
+**Several kinds mixed.** A round can hold several steps. The eight sums are shared evenly over them, every step at least once (with more than eight steps: eight of them), and never three of one step in a row. The name above is "Mixed". Picture and tip are of the sum of now. The street and the music are those of the area with the highest numbers among the steps. A mix has no stamp and no next step; Again gives the same mix.
+
 The `?` on the card shows the picture and tip without a mistake. That costs nothing and is not counted.
 
 The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is no clock anywhere.**
 
-## 2. The eighteen steps
+## 2. The thirty-one steps
 
 | Area | On screen | Steps, in order |
 | --- | --- | --- |
-| Village | up to 20 | plus to 10, minus to 10, plus to 20 (always over ten), minus to 20 (always back over ten) |
-| Town | up to 100 | plus to 100, minus to 100, tables of 2, 10, 5, 4, 3, dividing by 2, 5 and 10 |
-| City | up to 1000 | all times tables, all division tables, dividing with a remainder, times 10 and 100, plus and minus to 1000 in whole tens |
+| Village | up to 20 | plus to 10, minus to 10, filling up to 10 (7 + ? = 10); plus and minus to 20 that stay within one ten (13 + 4, 17 − 4); plus and minus to 20 over ten (8 + 6, 13 − 7), filling up past ten (8 + ? = 14) |
+| Town | up to 100 | plus and minus to 100 without a bridge (43 + 20, 68 − 25), the same with one (47 + 28, 63 − 27), tables of 2, 10, 5, 4, 3, dividing by 2, 5 and 10 |
+| City | up to 1000 | tables of 8, 6, 9, 7, all times tables, all division tables, dividing with a remainder, times 10 and 100, dividing by 10 and 100, plus and minus to 1000 without a bridge, the same with one (in whole tens) |
+
+"Bridge" is going past a ten (or, in whole tens, a hundred): the word of Flemish schools. Tables go to 10 rows. 8 comes before 6, 9 and 7: it is the double of 4, 6 of 3, 9 is one row less than 10, and 7 is what is left. Schools differ in that order.
 
 - Every step is open from the start. A child or parent picks what school is doing now. Nothing is locked.
-- Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). In "all times tables" 6, 7, 8 and 9 come more often.
+- Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). "All times tables" and "all division tables" have every table from 2 to 10; in "all times tables" 6, 7, 8 and 9 come twice as often.
 - `3 × 5` means three rows of five, and the table of 5 is 1 × 5, 2 × 5, 3 × 5.
-- With a remainder only the remainder is asked: `17 : 5 = 3 rest ?`.
+- The open place is mostly at the end. When filling up it is in the middle: `7 + ? = 10`. With a remainder one half asks what is left over, `17 : 5 = 3 rest ?`, the other how often it fits, `17 : 5 = ? rest 2`. There is always one open place, so one house number.
 - Not in it: written methods in columns, fractions, money, the clock, word problems. Do not add them without asking.
 
-Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.md).
+Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.md). How they lie beside what Belgian schools teach, and what is missing: [`research/belgium.md`](research/belgium.md).
 
 ## 3. The three answers
 - The two wrong ones are mistakes that children really make: one off, ten off, a row too few, plus for times, 63 − 27 = 44. See [`choices.js`](../src/core/choices.js).
@@ -43,26 +47,34 @@ Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.m
 
 | Sum | Picture | Tip |
 | --- | --- | --- |
-| plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | "Make 10 first: 8 and 2 more." |
+| plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | over ten: "Make 10 first: 8 and 2 more." Within one ten: "Start at 13 and count on 4." |
+| filling up (7 + ? = 10) | the frames of ten: what is there full, what is still to come dashed | "Start at 7 and count on to 10." · past ten: "First to 10: that is 2. Then on to 14." |
 | plus and minus above that | jumps on a number line, first the tens, with a stop at the ten in between. The answer is a `?` | "The tens first, then the rest." |
 | times | rows, with a little room after five | "4 rows of 6. Count in jumps of 6." |
 | times 10 and 100 | blocks of ten and hundred | "That is 6 tens." |
-| dividing | the same rows, now asking how many in one | "20 shared over 5 rows." |
-| remainder | the rows, and what is left beside them as diamonds | "17 in 5 equal rows. How many are left over?" |
+| dividing | rows of the number you divide by: 20 : 5 is four rows of five, the picture of 4 × 5 | "? × 5 = 20. How many rows of 5 make 20?" |
+| dividing by 10 and 100 | the blocks of ten and hundred | "Every hundred is 10 tens." · "How many hundreds are in 600?" |
+| remainder, both ways | whole rows, and under them what is left as diamonds | "How many rows of 5 fit in 17? What is left over?" |
+
+Dividing is explained at school both as sharing out and as "how many times does it fit"; a picture can say only one of the two, and this one says what the game asks: how many rows.
 
 Two looks tell the groups apart in shape too: a full dot, and a dot with a dark heart. The picture is SVG on a card, not 3D. On a phone it covers the houses for a moment, which is fine: the sum and the buttons stay free.
 
 ## 5. Sums that went wrong come back
 The save keeps, for each step, up to twelve sums that were not right at once. The next round of that step starts with up to three of them, mixed among the others. Right at once: it goes. The child is not told, there is no list of mistakes, and parents do not get a score.
 
+A sum of a mix is kept with its own step: a mix asks up to three of all its steps, and what went wrong there comes back in a round of that step alone too.
+
 ## 6. The screens
 | Screen | What is on it |
 | --- | --- |
 | **Start** | Pip beside a letter box with an envelope, the name, one large Play that goes on with the last step, and a button to choose. Above: language, sound, the gear, at the places of the other games |
-| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked. A step with a stamp shows it |
+| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked, and it is in sight when the screen opens. A step with a stamp shows it. Under the steps of each area a wide button "Mixed" starts a ready-made mix; "Make your own mix" turns every step into a box to tick, with "All" per area and Play in sight below. On a phone on its side the parts above the steps are lower, so that a whole row of steps shows while mixing |
 | **The round** | The street above, the sum below it, then the buttons. Above: home, the step (opens Choose), sound. On its side the buttons stand beside the street, so that it gets the height |
 | **The end card** | See section 1 |
 | **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |
+
+**The ready-made mixes** (`mix` in `AREAS`, `core/steps.js`): in the Village plus and minus, the six steps up to 10 and 20; in the Town the tables of 2, 10 and 5 with dividing by 2, 5 and 10; in the City all times tables, all division tables and plus and minus to 1000 with a bridge. The sums with the open place elsewhere are in none. Nothing starts mixed by itself and the game never proposes a mix; that it helps at this age is not well shown, so parents are not promised it.
 
 - The sum is the largest text of the screen. On a phone of 320 px it still fits on one line, `25 : 3 = 8 rest ?` included.
 - First visit: Play opens the Choose screen, so that nobody starts with sums that are far too easy or too hard. After that Play goes on with the last step.
@@ -104,7 +116,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.
 - **Music:** a calm tune for the start screen and one for each area: Village, Town and City (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks).
-- **A stamp for a step:** eight sums right at once, typed. One stamp a step, eighteen in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
+- **A stamp for a step:** eight sums right at once, typed. One stamp a step, thirty-one in all, on the Choose screen. A mix gives none: eight mixed sums say too little about one step. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
 
 ## 10. Open for the owner
 Build it as written, and show it with pictures when it is there.

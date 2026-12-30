@@ -8,6 +8,8 @@
  * @typedef {{ kind: 'line', from: number, to: number, jumps: { from: number, to: number }[] }} Line
  */
 
+import { byTensOrHundreds } from './steps.js';
+
 export const WIDE = { one: [1, 1], ten: [2.5, 1], hundred: [2.5, 2.5] };
 /** A little room after five, so that seven is seen as five and two. */
 const gap = (i) => (i >= 5 ? 0.35 : 0);
@@ -72,7 +74,9 @@ function jumps({ op, a, b }) {
 
 /** @param {import('./steps.js').Sum} sum @returns {Things | Line} */
 export function picture(sum) {
-  const { op, a, b, answer, whole } = sum;
+  const { op, a, b, answer, whole, left } = sum;
+  // The frame of ten: what is there, and dashed what is still to come.
+  if (op === 'fill') return frames(b, (i) => (i < a ? 'first' : 'gone'));
   if (op === 'plus' && answer <= 20) return frames(answer, (i) => (i < a ? 'first' : 'second'));
   if (op === 'minus' && a <= 20) return frames(a, (i) => (i < answer ? 'first' : 'gone'));
   if (op === 'plus' || op === 'minus') return { kind: 'line', from: a, to: answer, jumps: jumps(sum) };
@@ -83,12 +87,12 @@ export function picture(sum) {
     return things([...blocks('hundred', hundreds, 5), ...blocks('ten', a % 10, 5, Math.ceil(hundreds / 5) * 2.7)]);
   }
   if (op === 'times') return rows(a, b);
-  if (op === 'divide') return rows(b, answer);
-  const left = Array.from({ length: answer }, (_, i) => ({
-    size: 'one',
-    x: whole + gap(whole - 1) + 1 + (i % 2),
-    y: Math.floor(i / 2),
-    look: 'left',
-  }));
-  return rows(b, whole, left);
+  // Blocks of ten and hundred, as for times 10 and 100.
+  if (op === 'divide' && byTensOrHundreds(sum)) return picture({ op: 'times', a: answer, b, answer: a });
+  // Dividing is asked as "how many rows of b": the same picture as that times table.
+  if (op === 'divide') return rows(answer, b);
+  // Whole rows of b, and under them what is left over.
+  const [full, over] = op === 'whole' ? [answer, left] : [whole, answer];
+  const spare = Array.from({ length: over }, (_, i) => ({ size: 'one', x: i + gap(i), y: full + gap(full) + 0.4, look: 'left' }));
+  return rows(full, b, spare);
 }

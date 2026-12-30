@@ -75,7 +75,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 
 | Field | |
 | --- | --- |
-| `step`, `way` | What was last practised, `pick` or `type`. No `step`: the first visit |
+| `step`, `way` | What was last practised, `pick` or `type`. No `step`: the first visit. A mix is one text, its steps in the order of `STEPS` with a plus between them (`plus-20+times-5`, `practiceOf` in `core/steps.js`); a step that is gone falls out of it |
 | `kept: { [step]: string[] }` | Sums to ask again, as `keyOf` gives them (`"times 7 8"`), twelve a step at most. Read back with `sumOf`, which refuses anything else |
 | `stamps: string[]` | Steps with a stamp |
 | `rounds: { [step]: number }` | Rounds finished, only to know which steps were ever done. Never shown as a score |
