@@ -17,7 +17,7 @@ npm run verify        # must end with LICENSE CHECK OK
 
 | Is there | Is not there yet |
 | --- | --- |
-| All thirty-one steps, and several of them mixed in one round, with three answers or typing | |
+| All thirty-one steps, and several of them mixed in one round, with three answers or typing, and 1, 3 or 5 rounds in a row | |
 | A start screen, a harder question before the grown-ups corner | |
 | Reading the sum and the tip aloud, with the voice of the device | |
 | A screen to choose a step, with an example sum per step | |

@@ -85,8 +85,9 @@ async function start() {
   const openChooseScreen = () => openLayer(back.push, 'choose', (leave) => openChoose({
     step: state.save.step,
     way: state.save.way,
+    inARow: state.save.inARow,
     stamps: state.save.stamps,
-    onPick: (step, way) => screens.picked(step, way),
+    onPick: (step, way, inARow) => screens.picked(step, way, inARow),
     onClose: leave,
   }));
 
@@ -114,6 +115,7 @@ async function start() {
     onAnswer: (value, place) => game.answer(value, place),
     onKey: (key) => game.key(key),
     onHelp: () => game.help(),
+    onFurther: () => game.further(),
     onAgain: () => game.again(),
     onNext: () => game.next(),
     onOtherWay: () => game.otherWay(),

@@ -29,9 +29,11 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
   let tried = new Set();
   /** Counts the rounds started and left, so that what Pip brings for an earlier one is ignored. */
   let visit = 0;
+  /** Rounds in a row: which one this is, of how many, and what was right at once in those before. */
+  let row = { turn: 1, turns: /** @type {import('../contracts.js').InARow} */ (1), first: 0, of: 0 };
 
   const letter = () => round.letters[round.at];
-  const dots = () => ({ at: round.at, of: round.letters.length });
+  const dots = () => ({ at: round.at, of: round.letters.length, turn: row.turn, turns: row.turns });
 
   function ask() {
     const now = letter();
@@ -50,13 +52,19 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
   function close() {
     const result = outcome(round);
     const { step, way } = round;
+    const { turn, turns } = row;
+    row = { ...row, first: row.first + result.first, of: row.of + result.of };
+    // The last card of a row is about all of it: at most one miss a round is still ready for more.
+    const last = turn === turns;
+    const all = last ? { first: row.first, of: row.of, ready: row.first >= row.of - turns } : {};
+    const card = { ...result, ...all, turn, turns };
     state.finished(step, result.stamp);
     const rest = playTime?.done() ?? null;
     return () => {
       // When today's time is used up, Pip is tired and does not cheer.
       street.cheer(rest === 'limit');
       sfx(result.stamp ? 'stamp' : 'done');
-      ui.end(result, way, result.ready ? stepAfter(step) : null, rest);
+      ui.end(card, way, last && card.ready ? stepAfter(step) : null, rest);
       onRoom();
     };
   }
@@ -91,15 +99,30 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     ui.wrong(place, sum, out.what === 'told', dots());
   }
 
+  /** One round of the row. @param {string} step @param {import('../contracts.js').Way} way */
+  function begin(step, way) {
+    visit += 1;
+    state.chose(step, way, row.turns);
+    round = startRound(step, { way, dice, kept: state.save.kept });
+    ui.setStep(step);
+    street.setArea(areaOf(step));
+    ask();
+  }
+
   const game = {
-    /** A new round. @param {string} step @param {import('../contracts.js').Way} way */
-    start(step, way) {
-      visit += 1;
-      state.chose(step, way);
-      round = startRound(step, { way, dice, kept: state.save.kept });
-      ui.setStep(step);
-      street.setArea(areaOf(step));
-      ask();
+    /**
+     * A new row of rounds, so many as were chosen last.
+     * @param {string} step @param {import('../contracts.js').Way} way @param {import('../contracts.js').InARow} [turns]
+     */
+    start(step, way, turns = state.save.inARow) {
+      row = { turn: 1, turns, first: 0, of: 0 };
+      begin(step, way);
+    },
+    /** The next round of the row, from the card at the end of the one before. */
+    further() {
+      if (!round?.over || row.turn >= row.turns) return;
+      row = { ...row, turn: row.turn + 1 };
+      begin(round.step, round.way);
     },
     /** The child went away from the round: nothing of it happens any more. */
     leave() {

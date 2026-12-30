@@ -9,7 +9,7 @@
 
 import { createFields, isObject } from 'pips-engine/platform/save-fields.js';
 import { createStore } from 'pips-engine/platform/store.js';
-import { MOST_KEPT } from '../core/round.js';
+import { MOST_KEPT, ROUND_CHOICES } from '../core/round.js';
 import { practiceOf, STEPS, sumOf } from '../core/steps.js';
 import { LOCALE_IDS } from '../i18n/index.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
@@ -31,6 +31,7 @@ const fields = createFields({
  * @typedef {Object} Save
  * @property {string} step what was practised last, a step or a mix (`practiceOf`); '' on the first visit
  * @property {import('../contracts.js').Way} way how it was answered
+ * @property {import('../contracts.js').InARow} inARow how many rounds in a row were asked for
  * @property {Record<string, string[]>} kept for each step, the sums to ask again (`keyOf`)
  * @property {string[]} stamps the steps with a stamp
  * @property {Record<string, number>} rounds how many rounds were finished. Never shown as a score
@@ -78,6 +79,7 @@ export function sanitize(input) {
     // Also a mix in another order, or with a step that is no longer there.
     step: typeof raw.step === 'string' ? practiceOf(raw.step.split('+')) : '',
     way: raw.way === 'type' ? 'type' : 'pick',
+    inARow: ROUND_CHOICES.find((n) => n === raw.inARow) ?? ROUND_CHOICES[0],
     kept: perStep(raw.kept, keptList),
     stamps: STEPS.map(({ id }) => id).filter((id) => Array.isArray(raw.stamps) && raw.stamps.includes(id)),
     rounds: perStep(raw.rounds, (n) => (Number.isInteger(n) && n > 0 ? Math.min(n, 99999) : undefined)),

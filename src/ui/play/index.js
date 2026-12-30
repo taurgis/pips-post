@@ -24,11 +24,13 @@ const LEAST = 0.36;
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @returns {import('../../contracts.js').PlayUi}
  */
-export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose, onHome, onMoreTime, reader }) {
+export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain, onNext, onOtherWay, onSound, onChoose, onHome, onMoreTime, reader }) {
   const settle = createSettle(document);
   const stepLabel = el('span');
+  // Which round of the row this is; only said when there is more than one.
+  const rowLabel = el('span', { class: 'play-row', hidden: '' });
   const homeButton = el('button', { class: 'btn btn--small play-home', 'data-key': 'home', onClick: onHome }, [icon('home', 'play')]);
-  const name = el('button', { class: 'card play-step', 'data-key': 'choose', onClick: onChoose }, [stepLabel, icon('chevronNext', 'play')]);
+  const name = el('button', { class: 'card play-step', 'data-key': 'choose', onClick: onChoose }, [el('span', { class: 'play-name' }, [stepLabel, rowLabel]), icon('chevronNext', 'play')]);
   const sound = el('button', { class: 'btn btn--small play-sound', 'data-key': 'sound', onClick: onSound });
   const bar = el('div', { class: 'play-bar' }, [homeButton, name, sound]);
   let muted = true;
@@ -65,11 +67,12 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   const doneText = el('p');
   const stamp = el('p', { class: 'play-stamp' });
   const restLine = el('p', { class: 'play-break', hidden: '' });
+  const further = el('button', { class: 'btn btn--primary', 'data-key': 'next-round', onClick: onFurther });
   const again = el('button', { class: 'btn', 'data-key': 'again', onClick: onAgain });
   const next = el('button', { class: 'btn', 'data-key': 'next-step', onClick: onNext });
   const other = el('button', { class: 'btn', 'data-key': 'other-way', onClick: onOtherWay });
   const grownUp = el('button', { class: 'btn', 'data-key': 'grown-up', hidden: '' });
-  const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, restLine, next, again, other, grownUp]);
+  const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, restLine, further, next, again, other, grownUp]);
   settle.guard(dock);
   settle.guard(end);
 
@@ -107,6 +110,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   root.append(screen);
 
   let step = '';
+  let row = { turn: 1, turns: 1 };
   /** @type {(() => void) | null} the end card, written again in another language */
   let endTexts = null;
   /** @type {{ outcome: import('../../contracts.js').Outcome, way: import('../../contracts.js').Way, following: string | null } | null} the last end card, to show again after more time */
@@ -114,11 +118,15 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
 
   /** The end card after a round: the outcome, then a line about a break, or that today's time is used up. */
   function renderEnd(outcome, way, following, rest) {
-    const { first, of, stamp: earned, ready } = outcome;
+    const { first, of, stamp: earned, ready, turn, turns } = outcome;
+    // Between two rounds of a row there is one thing to do.
+    const more = turn < turns;
+    const title = () => (more ? t('play.roundDone', { turn, turns }) : t('play.done'));
     lastEnd = { outcome, way, following };
     const tired = rest === 'limit';
     endTexts = () => {
-      doneTitle.textContent = t('play.done');
+      doneTitle.textContent = title();
+      further.textContent = t('play.further');
       doneText.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
       stamp.textContent = t('play.stamp');
       restLine.textContent = tired ? t('play.tired') : t('play.breakLine');
@@ -126,22 +134,23 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       next.textContent = following ? t('play.next', { step: stepName(following) }) : '';
       other.textContent = t(way === 'type' ? 'play.toPick' : 'play.toType');
       grownUp.replaceChildren(icon('lock', 'play'), el('span', { text: t('base.rest.more') }));
-      end.setAttribute('aria-label', t('play.done'));
+      end.setAttribute('aria-label', title());
     };
     endTexts();
-    said.textContent = `${t('play.all')} ${t('play.first', { first, of })}${tired ? ` ${t('play.tired')}` : ''}`;
+    said.textContent = `${more ? `${title()} ` : ''}${t('play.all')} ${t('play.first', { first, of })}${tired ? ` ${t('play.tired')}` : ''}`;
     stamp.hidden = !earned;
     restLine.hidden = !rest;
-    next.hidden = tired || !following;
-    again.hidden = other.hidden = tired;
+    further.hidden = tired || !more;
+    next.hidden = tired || more || !following;
+    again.hidden = other.hidden = tired || more;
     grownUp.hidden = !tired;
     // One button is yellow: what fits best after this round.
-    const best = tired ? grownUp : ready && way === 'pick' ? other : following ? next : again;
+    const best = tired ? grownUp : more ? further : ready && way === 'pick' ? other : following ? next : again;
     for (const button of [again, next, other]) button.classList.toggle('btn--primary', button === best);
     dock.hidden = true;
     end.hidden = false;
     best.focus({ preventScroll: true });
-    settle.wait([next, again, other, grownUp], { card: true });
+    settle.wait([further, next, again, other, grownUp], { card: true });
   }
 
   // A grown-up gives more time: the sum, and then the end card as it would have been.
@@ -154,7 +163,11 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   /** The name of the step on the button, and what a screen reader says of it. */
   function nameTexts() {
     stepLabel.textContent = stepName(step);
-    name.setAttribute('aria-label', t('play.choose', { step: stepName(step) }));
+    const { turn, turns } = row;
+    rowLabel.hidden = turns === 1;
+    rowLabel.textContent = t('play.round', { turn, turns });
+    name.classList.toggle('has-row', turns > 1);
+    name.setAttribute('aria-label', `${t('play.choose', { step: stepName(step) })}${turns > 1 ? `. ${rowLabel.textContent}` : ''}`);
   }
 
   function texts() {
@@ -215,7 +228,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       if (numbers) settle.wait(options);
       fitLine();
       drawDots(howFar);
-      said.textContent = `${t('play.letter', { n: howFar.at + 1, of: howFar.of })}. ${wholeSum(sum, '?')}`;
+      row = { turn: howFar.turn, turns: howFar.turns };
+      nameTexts();
+      const which = howFar.turns > 1 && howFar.at === 0 ? `${t('play.round', row)}. ` : '';
+      said.textContent = `${which}${t('play.letter', { n: howFar.at + 1, of: howFar.of })}. ${wholeSum(sum, '?')}`;
       // After each sum, the focus goes to the first answer only when it was on an answer or on nothing.
       // It never takes the focus away from the home, sound or choose button.
       if (numbers) {

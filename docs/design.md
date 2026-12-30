@@ -14,6 +14,8 @@
 
 **Several kinds mixed.** A round can hold several steps. The eight sums are shared evenly over them, every step at least once (with more than eight steps: eight of them), and never three of one step in a row. The name above is "Mixed". Picture and tip are of the sum of now. The street and the music are those of the area with the highest numbers among the steps. A mix has no stamp and no next step; Again gives the same mix.
 
+**Rounds in a row.** On the Choose screen: 1, 3 or 5 rounds, 1 for who never picked. The number is remembered, as the way of answering is, and Play, Again, the next step and the other way all start a new row of so many. The name above says "Round 2 of 3" under the step. The card after a round that is not the last has one button, "Next round", and the stamp of that round if it was earned; after a mix or a single step alike. The last card counts the whole row ("22 of 24 right at once") and offers the next step after at most one miss a round. A stamp stays for one round; more rounds earn nothing. Home or Choose ends the row, and nothing is lost. The daily limit and the break reminder count each round as before. Why these numbers: [`research/session-length.md`](research/session-length.md).
+
 The `?` on the card shows the picture and tip without a mistake. That costs nothing and is not counted.
 
 The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is no clock anywhere.**
@@ -71,7 +73,7 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 | Screen | What is on it |
 | --- | --- |
 | **Start** | Pip beside a letter box with an envelope, the name, one large Play that goes on with the last step, and a button to choose. Above: language, sound, the gear, at the places of the other games |
-| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked, and it is in sight when the screen opens. A step with a stamp shows it. Under the steps of each area a wide button "Mixed" starts a ready-made mix; "Make your own mix" turns every step into a box to tick, with "All" per area and Play in sight below. On a phone on its side the parts above the steps are lower, so that a whole row of steps shows while mixing |
+| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering and how many rounds in a row. The step of now is marked, and it is in sight when the screen opens. A step with a stamp shows it. Under the steps of each area a wide button "Mixed" starts a ready-made mix; "Make your own mix" turns every step into a box to tick, with "All" per area and Play in sight below. The rounds scroll with the steps. On a phone on its side the parts above the steps are lower, so that a whole row of steps shows while mixing |
 | **The round** | The street above, the sum below it, then the buttons. Above: home, the step (opens Choose), sound. On its side the buttons stand beside the street, so that it gets the height |
 | **The end card** | See section 1 |
 | **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |

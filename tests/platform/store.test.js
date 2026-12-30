@@ -30,7 +30,8 @@ test('saves from before are read, every field as it was', () => {
   for (const name of ['empty', 'half', 'full']) {
     device({ [KEY]: OLD[name] });
     const { step, way, kept, stamps, rounds, ...settings } = held(OLD[name]);
-    assert.deepEqual(loadStore(), { step, way, kept, stamps, rounds, ...settings }, name);
+    // Rounds in a row came later: a save without it is for one round, as before.
+    assert.deepEqual(loadStore(), { step, way, kept, stamps, rounds, ...settings, inARow: 1 }, name);
   }
   device({ [KEY]: OLD.full });
   assert.equal(loadStore().playToday.seconds, 754);
@@ -49,6 +50,14 @@ test('a save from before the new steps keeps its stamps, its last step and its k
   assert.deepEqual(loadStore(), save);
   // A sum that the step no longer makes is still asked once more.
   assert.deepEqual(loadStore().kept['plus-100'], ['plus 30 40']);
+});
+
+test('the number of rounds in a row is kept, and only one that can be chosen', () => {
+  device();
+  assert.equal(loadStore().inARow, 1);
+  saveStore(sanitize({ inARow: 5 }));
+  assert.equal(loadStore().inARow, 5);
+  for (const wrong of [0, 2, 99, '3', null]) assert.equal(sanitize({ inARow: wrong }).inARow, 1);
 });
 
 test('a stamp on every step comes back', () => {

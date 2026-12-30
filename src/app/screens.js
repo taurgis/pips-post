@@ -12,7 +12,7 @@ import { limitReached } from '../shared/play-time.js';
  * @param {{ show(): void, hide(): void, room(): import('../contracts.js').Room }} parts.home the start screen
  * @param {{ show(): void, hide(): void, room(): import('../contracts.js').Room }} parts.play the round screen
  * @param {() => void} parts.choose opens the screen to choose a step
- * @param {{ start(step: string, way: import('../contracts.js').Way): void, leave(): void }} parts.game one round after another
+ * @param {{ start(step: string, way: import('../contracts.js').Way, turns?: import('../contracts.js').InARow): void, leave(): void }} parts.game one round after another
  * @param {{ home(): void, next(numbers: number[] | null): void, fit(room: import('../contracts.js').Room): void }} parts.street the 3D picture
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state the save
  * @param {{ scene(name: string): void }} parts.audio the music
@@ -53,7 +53,8 @@ export function createScreens({
     fit();
   }
 
-  function playRound(step, way) {
+  /** @param {string} step @param {import('../contracts.js').Way} way @param {import('../contracts.js').InARow} [turns] */
+  function playRound(step, way, turns) {
     drawn = true;
     open = 'play';
     // Before the round goes on the back button: `onRound` may tidy the address of the entry below it.
@@ -62,7 +63,7 @@ export function createScreens({
     home.hide();
     play.show();
     audio.scene(areaOf(step));
-    game.start(step, way);
+    game.start(step, way, turns);
     fit();
   }
 
@@ -87,9 +88,9 @@ export function createScreens({
         else playRound(save.step, save.way);
       });
     },
-    /** A step was picked: start its round. */
-    picked(step, way) {
-      enter(() => playRound(step, way));
+    /** A step was picked: start its round, or the first of so many. */
+    picked(step, way, turns) {
+      enter(() => playRound(step, way, turns));
     },
     /** A valid step in the address: start its round at once. */
     start(step, way) {
