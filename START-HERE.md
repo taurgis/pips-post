@@ -20,11 +20,11 @@ npm run verify        # must end with LICENSE CHECK OK
 | All eighteen steps, with sums, three answers or typing | Reading aloud |
 | A start screen, a harder question before the grown-ups corner | |
 | A screen to choose a step, with an example sum per step | |
-| Settings, the grown-ups corner, a daily limit and breaks | The looks of the Town and the City |
-| Working offline, a bar for updates | Fourteen more languages, the name and the real icon |
+| Settings, the grown-ups corner, a daily limit and breaks | Fourteen more languages, the name and the real icon |
+| Working offline, a bar for updates | |
 | Pictures and tips after a mistake, the answer after two | |
 | Mistakes that come back, the end card, stamps, the next step | |
-| The street with Pip's real steps, on every size of screen | |
+| The street with Pip's real steps, on every size of screen; a look of its own for Village, Town and City | |
 | Sounds and music, made by code, off at first | |
 | English and Dutch, a safe save, the privacy page, tests | |
 | Keyboard and screen reader | |

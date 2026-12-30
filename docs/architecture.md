@@ -41,7 +41,7 @@ src/app/                game (one round after another), screens (which one is op
                         menus (settings and cards), merge-saves (two tabs), address (a step in the link),
                         input (what a finger and a key do)
 src/render/scene/       StreetScene, row, houses (letter box, flag, letter), plate, trip (Pip's walk), fit (the camera)
-src/render/places/      what each area looks like: village, town, the houses far off; index.js says which area gets which
+src/render/places/      what each area looks like: village, town and city, each with what stands far off; index.js says which area gets which
 src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine
 src/ui/play/            sum card, three answers, pad, picture as SVG, end card
 src/ui/base/            colours, buttons, helpers; mostly pips-engine's
@@ -118,7 +118,7 @@ The floor is Safari/iOS 15 on an iPad Air 2. This picture is small, so it stays 
 - At the start of this plan the Village took, at 1024x768: 39 calls and 34,700 triangles at rest and 53 and 40,900 during the slide on Balanced; 27 and 25,000, and 32 and 27,200, on Battery saver.
 - Since R04 a house and its letter box are one drawing: at most 42 calls on High and Balanced and 28 on Battery saver, in every area, during the slide (`tests/e2e/budget.e2e.mjs` holds the table above).
 - Counted with shadow and line passes, during the slide, when two streets are seen. Pip alone takes up to about 50,000 triangles on High.
-- The Town (T17), at 1024x768: 39 calls and 33,900 triangles at rest and 54 and 41,200 during the slide on Balanced; 27 and 24,700, and 36 and 29,300, on Battery saver. The Village takes 55 and 36 calls during the slide, one over the line on Battery saver.
+- The three places (T17, T18), at 1024x768: 23,700 to 36,100 triangles at rest, and during the slide at most 44,800 on Balanced and 31,300 on Battery saver, both in the Village.
 - The six houses of an area share their shapes, made when the area is first opened. A number plate is a small canvas that is drawn again only when its number changes; no plate and no shape is made while a child plays.
 - No step over 50 ms on the page; prepare behind the start screen. No shader program is made between the first answer and the end card.
 - Nothing moves: nothing is drawn, apart from Pip's breath at 30 a second.
