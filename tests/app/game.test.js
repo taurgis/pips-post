@@ -10,7 +10,7 @@ function setUp(seed = 5, playTime = undefined) {
   const said = [];
   const note = (who, names) => Object.fromEntries(names.map((name) => [name, (...args) => { said.push([`${who}.${name}`, ...args]); }]));
   let arrive = null;
-  const street = { ...note('street', ['setArea', 'next', 'type', 'shake', 'cheer', 'hurry']), bring(place, done) { said.push(['street.bring', place]); arrive = done; } };
+  const street = { ...note('street', ['setArea', 'next', 'type', 'shake', 'cheer', 'hurry', 'poke']), bring(place, done) { said.push(['street.bring', place]); arrive = done; } };
   const ui = note('ui', ['ask', 'type', 'right', 'wrong', 'help', 'end', 'setStep']);
   const state = newState();
   const heard = [];
@@ -179,11 +179,31 @@ test('a tried answer is not taken twice by a number key', () => {
   // Now the number key for that same place does nothing.
   const before = play.said.length;
   play.game.key(String(wrongPlace + 1));
-  assert.equal(play.said.length, before, 'no new ui call: the tried place is ignored');
+  assert.deepEqual(play.names().slice(before), ['street.poke'], 'the tried place is ignored, only its house answers the finger');
   // But a different place still works.
   const otherPlace = [0, 1, 2].find((p) => p !== wrongPlace);
   play.game.key(String(otherPlace + 1));
   assert.equal(play.said.at(-1)[1], otherPlace, 'the other place was given');
+});
+
+test('a tapped house answers the same way, right or wrong, and before anything else', () => {
+  for (const wanted of [true, false]) {
+    const play = setUp();
+    play.game.start('plus-10', 'pick');
+    const { sum, options } = play.letter();
+    const place = options.findIndex((n) => (n === sum.answer) === wanted);
+    const before = play.said.length;
+    play.game.house(place);
+    assert.deepEqual(play.said[before], ['street.poke', place]);
+  }
+});
+
+test('a typed answer wakes the one house', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'type');
+  const before = play.said.length;
+  for (const key of [...String(play.letter().sum.answer), 'ok']) play.game.key(key);
+  assert.ok(play.names().slice(before).includes('street.poke'));
 });
 
 test('what Pip brings for a round that was left is ignored', () => {

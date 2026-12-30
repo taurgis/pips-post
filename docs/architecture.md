@@ -41,7 +41,7 @@ src/app/                game (one round after another), screens (which one is op
                         menus (settings and cards), merge-saves (two tabs), address (a step in the link),
                         input (what a finger and a key do), button-sound, recovery and startup-error
                         (pips-engine's, with what differs here)
-src/render/scene/       StreetScene, row, ahead (the next village), houses (letter box, flag, letter), plate, trip (Pip's walk), fit (the camera)
+src/render/scene/       StreetScene, row, ahead (the next village), houses (letter box, flag, letter), plate, trip (Pip's walk), fit (the camera), tap, tap-fx, bits (a touched house)
 src/render/places/      what each area looks like: village, town and city, each with what stands far off; index.js says which area gets which.
                         villages/ has fifteen more villages, shapes.js the shapes of their streets, pick.js chooses both for a round
 src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine
