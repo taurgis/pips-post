@@ -2,7 +2,7 @@
 
 Collected on 2026-12-30, for the first three years of primary school. It goes further than the first two sections of [`arithmetic.md`](arithmetic.md). Pages and PDFs were read with a tool that summarises, not word for word: read a goal yourself before you build a claim on it. The game itself makes no such claim (`AGENTS.md`, rule 11).
 
-**Nothing in the exercises was changed.** The proposals at the end wait for the owner.
+The owner chose all eight proposals at the end on 2026-12-30. They are built in the tasks [L01](../tasks/L01-steps.md) and [L02](../tasks/L02-open-place.md); the verdicts below are about the game before them.
 
 ## Who decides what
 - **Flanders sets no official goals for the first, second or third year.** The new minimum goals are fixed for the end of the kindergarten, the fourth and the sixth year. For mathematics they are compulsory since 1 September 2026: [questions and answers of the government](https://data-onderwijs.vlaanderen.be/documenten/bestanden/nieuwe-minimumdoelen-vraag-antwoord.pdf).

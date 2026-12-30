@@ -45,6 +45,8 @@ While you wait, go on with a task that does not need the answer.
 | [T15](tasks/T15-read-aloud.md) | Reading aloud | R03 | |
 | [T16](tasks/T16-solid.md) | Back, zoom, a lost picture, an error at the start | R02 | |
 | [M01](tasks/M01-mix.md) | Several kinds of sums in one round | R04 | sees it first |
+| [L01](tasks/L01-steps.md) | The steps that school has and the game had not | R04, not beside M01 | said yes |
+| [L02](tasks/L02-open-place.md) | The empty place somewhere else: `7 + ? = 10` | L01 | said yes |
 | [T17](tasks/T17-town.md) | The street of the Town | T03 | sees it first |
 | [T18](tasks/T18-city.md) | The street of the City | T17 | sees it first |
 | [T19](tasks/T19-speed.md) | Smooth on an old iPad | T18 | |
@@ -57,7 +59,7 @@ While you wait, go on with a task that does not need the answer.
 | [T26](tasks/T26-release.md) | Release to `main` | all | says that it may go |
 
 ## What is done
-T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over by the first round:** T10 is done now, T13 is built and waits for the owner to look. A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them; they are all done. T17 and T18 are done. M01 is a wish of the owner, designed on 2026-12-30: do it before T22, so that its texts are translated along.
+T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over by the first round:** T10 is done now, T13 is built and waits for the owner to look. A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them; they are all done. T17 and T18 are done. M01 is a wish of the owner, designed on 2026-12-30: do it before T22, so that its texts are translated along. L01 and L02 come from a comparison with what Belgian schools teach ([`research/belgium.md`](research/belgium.md)); the owner chose them on 2026-12-30. Do them before T15 and T22.
 
 Two agents can work side by side when their tasks touch other files. `src/main.js`, `src/contracts.js` and `src/app/` have one owner at a time.
 
