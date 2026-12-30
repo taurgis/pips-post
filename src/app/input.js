@@ -7,13 +7,24 @@ import { wanted } from './address.js';
  * @param {object} parts
  * @param {HTMLCanvasElement} parts.canvas the street
  * @param {{ ring(x: number, y: number): void, tick(): void }} parts.marks what a tap beside everything shows
- * @param {{ moving: boolean, houseAt(x: number, y: number): number }} parts.street
+ * @param {{ moving: boolean, houseAt(x: number, y: number): number, greet(x: number, y: number, onPosted: () => void): string | null }} parts.street
  * @param {{ settling(): boolean }} parts.ui the round screen
  * @param {{ house(place: number): void, key(key: string): void }} parts.game
  * @param {{ open: string, start(step: string, way: import('../contracts.js').Way): void, showHome(): void }} parts.screens
+ * @param {(name: string) => void} parts.sfx
  */
-export function listen({ canvas, marks, street, ui, game, screens }) {
+export function listen({ canvas, marks, street, ui, game, screens, sfx }) {
   canvas.addEventListener('pointerdown', (event) => {
+    if (screens.open === 'home') {
+      // Always a sound: with calm motion that is most of the answer.
+      if (street.greet(event.clientX, event.clientY, () => sfx('letter'))) {
+        sfx('button');
+        return;
+      }
+      marks.ring(event.clientX, event.clientY);
+      marks.tick();
+      return;
+    }
     // A house waits as the answers do: a finger that was tapping does not pick a sum it has not seen.
     const place = street.moving || ui.settling() ? -1 : street.houseAt(event.clientX, event.clientY);
     if (place < 0) {

@@ -49,7 +49,7 @@ export function streetJob(look, shape, names) {
 export const shapesIn = ({ houses, parts, ground }) => [...houses.flat(), ...parts.flat(), ground];
 
 export function createAhead() {
-  let last = { village: 'meadow', shape: 'row' };
+  let last = { village: '', shape: 'row' };
   const box = createBag(Object.keys(BOXES), Math.random);
   /** @type {(ReturnType<typeof streetJob> & { area: string, name: typeof last, warm: ReturnType<typeof createWarmUp> }) | null} */
   let next = null;
@@ -80,6 +80,15 @@ export function createAhead() {
 
   return {
     prepare,
+    /**
+     * What the start screen shows: another village and other letter boxes each time the game opens. The first
+     * round gets others again.
+     * @param {string} area
+     */
+    first(area) {
+      if (area === 'village') last = { village: pickLook(last, Math.random).village, shape: 'row' };
+      return { village: last.village, boxes: Array.from({ length: 6 }, box) };
+    },
     /** The street of the round that starts now. @param {string} area */
     take(area) {
       prepare(area);

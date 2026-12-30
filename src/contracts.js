@@ -30,6 +30,8 @@
  * @property {(text: string) => void} type what is typed, on the one house; '' gives the `?` back
  * @property {(place: number, onDone: () => void) => void} bring Pip brings the letter to that house
  * @property {(place: number) => void} poke a house is tapped: it answers in its own way, and tells nothing about the sum
+ * @property {(x: number, y: number, onPosted: () => void) => 'pip'|'box'|'house'|null} greet a finger on the start screen: Pip, the letter box or the house answers
+ * @property {(x: number, y: number) => 'pip'|'box'|'house'|null} under what is at a point of the start screen
  * @property {() => void} shake a mistake: Pip shakes his head
  * @property {(tired: boolean) => void} cheer the end of a round: the last letter is gone, and Pip cheers unless he is tired
  * @property {() => void} hurry what moves goes by quicker, until it is done
