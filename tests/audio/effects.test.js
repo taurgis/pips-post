@@ -19,6 +19,6 @@ test('every sound can be planned in every theme', () => {
 });
 
 test('each scene has a theme', () => {
-  assert.deepEqual(['menu', 'village', 'town', 'city'].map(themeForScene), ['menu', 'village', 'town', 'street']);
+  assert.deepEqual(['menu', 'village', 'town', 'city'].map(themeForScene), ['menu', 'village', 'town', 'city']);
   assert.equal(themeForScene('toString'), 'menu');
 });

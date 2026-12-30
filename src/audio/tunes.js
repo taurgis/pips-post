@@ -1,5 +1,5 @@
 /**
- * @file The written tunes: the start screen, the Village and the Town. To correct a note, change it here.
+ * @file The written tunes: the start screen and the three areas. To correct a note, change it here.
  *
  * Tunes taken from music generated with Google Flow Music (AI), cleaned up with software and by AI. No
  * recording is used: the game plays these notes itself. We claim no rights in the tunes
@@ -56,6 +56,15 @@ export const TUNES = {
     bars: [
       '0:F#5 2:G5 4:A5 6:F#5 8:D5 12:A5', '0:B5 4:F#5 12:F#5', '0:E5 2:F#5 4:G5 8:E5 11:F#5 12:G5 14:B5', '0:A5 8:C#5 12:E5',
       '0:F#5 2:G5 4:A5 6:F#5 8:D5 12:A5', '0:B5 2:C#6 4:D6 6:C#6 8:B5', '0:G5 4:F#5 6:E5 8:C#5 12:E5', '0:D5 8:A5 10:F#5 12:D5',
+    ],
+  }),
+  // Postal Paws
+  city: tune({
+    tonic: 60, bpm: 96,
+    chords: [[3, 1], [2, 5], [0, 2], [1, 4], [3, 1], [2, 5], [2, 4], [4, 0]],
+    bars: [
+      '0:F5 2:A5 4:A5 5:F5 7:A5 9:F5 10:D5', '0:G5 2:B5 4:B5 5:G5 7:G5 9:E5 10:C5 14:E5', '0:G5 4:E6 6:D6 8:C6 11:B5 14:G5', '0:F5 4:D6 6:C6 8:B5 11:A5 14:G5',
+      '0:F5 2:A5 4:A5 5:F5 7:A5 9:F5 10:D5', '0:G5 2:B5 4:B5 5:G5 7:G5 9:E5 10:C5', '0:E5 2:G5 4:G5 5:E5 7:G5 9:D5 10:B4', '0:B4 2:D5 4:G5 5:E5 6:D5 8:C5 10:G5 12:C5',
     ],
   }),
 };

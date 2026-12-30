@@ -2,7 +2,7 @@
 
 **Goal.** The owner has heard the sounds and the music, and they are as loud as in the other games.
 **Needs.** T07.
-**What is there.** `src/audio/`: eight sounds and four themes: `menu`, `village` and `town` play a written tune (`tunes.js`), `street` is the City and is made up by the engine. They were checked by tests, **but nobody has heard them in the game yet**. At their `level` in `themes.js` all four measure between −23.6 and −22.1 LUFS.
+**What is there.** `src/audio/`: eight sounds and four themes, `menu`, `village`, `town` and `city`, each with a written tune (`tunes.js`). They were checked by tests, **but nobody has heard them in the game yet**. At their `level` in `themes.js` all four measure between −23.8 and −22.1 LUFS.
 
 ## Steps
 1. `tools/sound-levels.mjs` calls `soundLevels` of `pips-engine/sound/levels.mjs` with the four themes and the sounds of `src/audio/effects.js`. Measured once already: `wrong` is nearly silent on the speaker of a phone (−36 LUFS there) and a little too loud on the whole (−23). Put the targets beside the sounds as `target`, in LUFS:

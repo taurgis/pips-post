@@ -1,11 +1,10 @@
 /**
- * @file The music: one theme for the start screen and one for each area. The start screen, the Village and
- * the Town have a written tune (tunes.js). The City still has a theme that the engine makes up.
+ * @file The music: one theme for the start screen and one for each area, each with a written tune
+ * (tunes.js).
  */
 
 import { TUNES } from './tunes.js';
 
-const LAYERS = { pad: 1, keys: 1, arp: 0.75, melody: 0.75, counter: 1, bass: 0.6, shaker: 0.35, tick: 0.3, bell: 0.35, fill: 0.3 };
 const SHARED = {
   harmony: 'major', melody: 'pentatonic', swing: 0, reverb: 0.34, leadOctave: 12, cadence: 4,
 };
@@ -38,18 +37,14 @@ export const THEMES = Object.freeze({
     level: 0.81, reverb: 0.46,
     band: { lead: 'flute', lead2: 'organ', keys: 'pizz', arp: 'pizz', counter: 'clarinet', top: 'celesta', pad: true, low: 0.58 },
   }),
-  // City: made up by the engine, until it gets a tune of its own.
-  street: {
-    ...SHARED, id: 'street', tonic: 67, bpm: 92, layers: LAYERS, leads: ['clarinet', 'marimba'], arps: ['kalimba', 'pluck'],
-    progressions: [[0, 4, 5, 3], [0, 5, 3, 4], [0, 3, 0, 4], [5, 3, 0, 4]],
-    arpPatterns: [[0, 1, 2, 3, 2, 1, 2, 1], [0, 2, 1, 2, 0, 1, 2, 1]],
-    bass: [[{ step: 0, kind: 'root' }, { step: 8, kind: 'fifth' }]],
-    perc: [{ shaker: [], tick: [] }, { shaker: [4, 12], tick: [] }],
-  },
+  // City: a marimba hurries along, felt piano, brushes, a little tram bell.
+  city: song('city', {
+    level: 1.14, reverb: 0.34,
+    band: { lead: 'marimba', lead2: 'kalimba', keys: 'felt', arp: 'pizz', counter: 'clarinet', top: 'celesta', shaker: true, pad: true, low: 0.6 },
+  }),
 });
 
 /** @param {string} scene 'menu' or an area: 'village', 'town' or 'city' */
 export function themeForScene(scene) {
-  if (scene === 'city') return 'street';
   return Object.prototype.hasOwnProperty.call(THEMES, scene) ? scene : 'menu';
 }

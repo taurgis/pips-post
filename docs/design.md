@@ -99,7 +99,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer.
-- **Music:** a calm tune for the start screen, one for the Village and one for the Town (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks). The City has a theme that the engine makes up, until it gets a tune.
+- **Music:** a calm tune for the start screen and one for each area: Village, Town and City (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks).
 - **A stamp for a step:** eight sums right at once, typed. One stamp a step, eighteen in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
 
 ## 10. Open for the owner
