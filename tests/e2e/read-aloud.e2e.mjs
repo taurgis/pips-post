@@ -1,7 +1,6 @@
 /** Reading aloud (task T15), with a stand-in for the voice of the device: what is said, and when it may be asked. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sumText } from '../../src/i18n/sums.js';
 import { close, key, letter, PHONE, serveGame, shot, SMALL, still, TABLET } from './game.mjs';
 
 const open = serveGame();
@@ -47,7 +46,7 @@ test('the button is there with the sound on, reads the sum without its answer, t
   await shot(page, 'read-aloud-tip');
   // After the second mistake the answer is given away, and may be said: in words, not the signs of the card.
   await answer(page, false);
-  await page.waitForFunction((words) => document.querySelector('.play-tip').textContent.startsWith(words), sumText(sum).slice(0, 1));
+  await page.waitForFunction(() => document.querySelector('.play-tip').textContent.endsWith('Vul het maar in.'));
   assert.equal(await read(page), `${sum.a} keer ${sum.b} is ${sum.answer}. Vul het maar in.`);
   // A right answer stops the voice.
   const before = await stops(page);
