@@ -28,7 +28,7 @@ const answer = async (page, right) => {
   await page.tap(key(`answer-${place}`));
 };
 
-test('the button is there with the sound on, reads the sum without its answer, then the tip', async () => {
+test('the button is there with the sound on, reads the sum without its answer, then the sum with its tip', async () => {
   const { page, problems } = await open(PHONE, 'times-5', { voice: 'nl-BE' });
   await still(page);
   assert.ok(!(await there(page)), 'with the sound off there is nothing to offer');
@@ -39,10 +39,10 @@ test('the button is there with the sound on, reads the sum without its answer, t
   assert.equal(said, `${sum.a} keer ${sum.b}`);
   assert.ok(!said.includes(String(sum.answer)) || String(sum.a) === String(sum.answer) || String(sum.b) === String(sum.answer), said);
   await shot(page, 'read-aloud');
-  // After a mistake the picture is open, and the tip is read.
+  // After a mistake the picture is open, and the sum is read again, then the tip.
   await answer(page, false);
   await page.waitForSelector('.play-tip', { state: 'visible' });
-  assert.equal(await read(page), await page.textContent('.play-tip'));
+  assert.equal(await read(page), `${sum.a} keer ${sum.b}. ${await page.textContent('.play-tip')}`);
   await shot(page, 'read-aloud-tip');
   // After the second mistake the answer is given away, and may be said: in words, not the signs of the card.
   await answer(page, false);

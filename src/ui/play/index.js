@@ -3,6 +3,7 @@
 import './play.css';
 import { hint } from '../../core/hint.js';
 import { picture } from '../../core/picture.js';
+import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
 import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { onLocale, registerMessages, t } from '../../i18n/index.js';
 import { stepName, sumSpoken, sumText, tipSpoken, tipText, toldSpoken, wholeSum } from '../../i18n/sums.js';
@@ -155,7 +156,8 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
     for (const button of [again, next, other]) button.classList.toggle('btn--primary', button === best);
     dock.hidden = true;
     end.hidden = false;
-    best.focus({ preventScroll: true });
+    // Not while a dialog lies over the card: Enter would press a button behind it.
+    if (!isDialogOpen()) best.focus({ preventScroll: true });
     settle.wait([further, next, again, other, grownUp], { card: true });
   }
 
@@ -204,6 +206,12 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
   }
 
   const tipOf = (sum) => tipText(hint(sum));
+
+  /** The sum once more and then the tip: who cannot read yet needs both. */
+  function sumAndTip(sum) {
+    const said = sumSpoken(sum);
+    return `${said}${/[.?]$/.test(said) ? '' : '.'} ${tipSpoken(hint(sum))}`;
+  }
 
   /** Whether the button that reads aloud belongs on the card: the switch, the sound and a voice of the device. */
   function voice() {
@@ -274,12 +282,12 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
       }
       drawDots(howFar);
       const text = told ? t('play.told', { sum: wholeSum(sum, sum.answer) }) : tipOf(sum);
-      words = told ? () => toldSpoken(sum) : () => tipSpoken(hint(sum));
+      words = told ? () => toldSpoken(sum) : () => sumAndTip(sum);
       showPicture(sum, text);
       said.textContent = text;
     },
     help(sum) {
-      words = () => tipSpoken(hint(sum));
+      words = () => sumAndTip(sum);
       showPicture(sum, tipOf(sum));
       said.textContent = tip.textContent;
     },
