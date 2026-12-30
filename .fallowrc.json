@@ -8,6 +8,7 @@
     "tools/**/*.{js,mjs}",
     "src/contracts.js"
   ],
+  "ignorePatterns": ["docs/**"],
   "ignoreUnresolvedImports": ["./unsupported.js", "virtual:pwa-register"],
   "rules": {
     "circular-dependencies": "error",
