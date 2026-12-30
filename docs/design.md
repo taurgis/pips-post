@@ -30,7 +30,7 @@ The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is
 - With a remainder only the remainder is asked: `17 : 5 = 3 rest ?`.
 - Not in it: written methods in columns, fractions, money, the clock, word problems. Do not add them without asking.
 
-Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.md).
+Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.md). How they lie beside what Belgian schools teach, and what is missing: [`research/belgium.md`](research/belgium.md).
 
 ## 3. The three answers
 - The two wrong ones are mistakes that children really make: one off, ten off, a row too few, plus for times, 63 − 27 = 44. See [`choices.js`](../src/core/choices.js).
