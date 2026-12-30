@@ -27,7 +27,7 @@ What happens in a round, from tap to next sum:
 
 1. `ui/play` calls `onAnswer(value, place)`, and `main.js` hands it to `game.answer`.
 2. `app/game.js` asks `core/round.js`: `answer(round, value, dice)` gives a new round and `'right'`, `'hint'` or `'told'`.
-3. Right: `ui.right(...)` and `street.bring(place, onDone)`. When Pip is back, `onDone` asks the next sum with `ui.ask(...)` and `street.next(...)`, or shows the end card with `ui.end(...)` and `street.cheer()`.
+3. Right: `ui.right(...)` and `street.bring(place, onDone)`. When Pip is back, `onDone` asks the next sum with `ui.ask(...)` and `street.next(...)`, or shows the end card with `ui.end(...)` and `street.cheer(tired)`. The round is counted already at the last right answer, so leaving while Pip walks loses nothing.
 4. Not right: `street.shake()` and `ui.wrong(...)`, which shows the picture and the tip.
 5. In between, `waiting` is true, and every tap only calls `street.hurry()`.
 

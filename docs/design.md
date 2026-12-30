@@ -68,6 +68,9 @@ The save keeps, for each step, up to twelve sums that were not right at once. Th
 - First visit: Play opens the Choose screen, so that nobody starts with sums that are far too easy or too hard. After that Play goes on with the last step.
 - No tutorial. If nothing happens for eight seconds in the first round, Pip points at the buttons once.
 - Buttons are at least 52 px, the three answers 74 px high.
+- **Today's time used up:** no new round starts, whichever way it is asked for: Play, a step in Choose (also from the bar of a round), or an address. The tired card of the engine comes, and when a grown-up has added time, the round that was asked for starts. A round under way is finished: its end card shows the result and the stamp, then that Pip is tired and the way to more time. He does not cheer then.
+- **Leaving a round** (Home, or another step) ends it at once: nothing of it happens later, and keys count only while a round is open. A last answer that was right still counts.
+- **New answers wait 0.6 seconds** before a finger counts, and the houses with them, as the buttons of a card do (`ui/play/settle.js` of the engine). Keys and Home never wait.
 
 ## 7. Look
 - The soft toy world of the series: rounded shapes, a dark line round things, cream cards with a hard shadow, ink `#173f45`, the letters Bricolage Grotesque for headings and numbers.
