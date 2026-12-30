@@ -7,9 +7,9 @@ Collected in December 2026. PDFs were read with a tool that summarises, not word
 ## What children learn when
 | Year of primary school | In Flanders and French-speaking Belgium | In the game |
 | --- | --- | --- |
-| first | plus and minus to 20 | Village |
-| second | to 100; the tables, 2, 10 and 5 first | Town |
-| third | all times and division tables, dividing with a remainder, times 10 and 100, to 1000 | City |
+| first | plus and minus to 20 | Village: within ten, within one ten, then over ten |
+| second | to 100; the tables, 2, 10 and 5 first | Town: without and then with a bridge; tables of 2, 10, 5, 4, 3 and dividing by 2, 5 and 10 |
+| third | all times and division tables, dividing with a remainder, times 10 and 100, to 1000 | City: tables of 8, 6, 9, 7, all tables, dividing with a remainder, times and divided by 10 and 100, to 1000 without and then with a bridge |
 
 - Division over the years, Flanders: [a learning line for mental arithmetic of a teacher training college](https://research-expertise.ucll.be/sites/default/files/2026-05/leerlijn%20hoofdrekenen.pdf). It is not an official division.
 - Third year, from the exercises beside four school methods: [overview](https://files.helpdocs.io/4rnzurug0m/other/1679052829921/overzicht-oefenreeksen-op-bingel-leerjaar-3.pdf).

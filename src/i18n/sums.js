@@ -24,9 +24,14 @@ export function stepName(id) {
   return table ? t('sums.step.times', { n: table[1] }) : t(`sums.step.${id}`);
 }
 
+const signsNow = () => SIGNS[getLocale()] ?? SIGNS.en;
+
+/** The tip of core/hint.js in words. A tip may name a sign, which differs per country. */
+export const tipText = ({ key, vars }) => t(`sums.${key}`, { times: signsNow().times, ...vars });
+
 /** "17 : 5 = 3 rest", and the answer comes after it. @param {import('../contracts.js').Sum} sum */
 export function sumText({ op, a, b, whole }) {
-  const signs = SIGNS[getLocale()] ?? SIGNS.en;
+  const signs = signsNow();
   const start = `${a} ${signs[op === 'rest' ? 'divide' : op]} ${b} =`;
   return op === 'rest' ? `${start} ${whole} ${t('sums.sum.rest')}` : start;
 }

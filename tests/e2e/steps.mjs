@@ -1,5 +1,5 @@
 /**
- * All eighteen steps played in a real browser, one way at a time: steps-pick.e2e.mjs and
+ * Every step played in a real browser, one way at a time: steps-pick.e2e.mjs and
  * steps-type.e2e.mjs. Two files so that they run beside each other; one file would take too long.
  */
 import test from 'node:test';
@@ -134,10 +134,10 @@ async function playStep(page, way, id, tap) {
   return wrong;
 }
 
-/** All eighteen steps one way, each with a mistake, played to the end card. @param {string} way */
+/** All steps one way, each with a mistake, played to the end card. @param {string} way */
 export function playSteps(way) {
   const open = serveGame();
-  test(`all eighteen steps, ${way === 'pick' ? 'three answers' : 'typed'}, each with a mistake`, async () => {
+  test(`all ${STEPS.length} steps, ${way === 'pick' ? 'three answers' : 'typed'}, each with a mistake`, async () => {
     const { page, problems } = await open(PHONE);
     // Pip brings the letter at once: this test is about the sums, not his walk.
     await page.evaluate(() => {

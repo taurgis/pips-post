@@ -4,6 +4,8 @@
  * in the middle six times out of ten, and a child finds that out.
  */
 
+import { byTensOrHundreds } from './steps.js';
+
 /** 63 - 27 = 44: the smaller digit from the larger one, in every column. */
 function smallFromLarge(a, b) {
   let out = 0;
@@ -21,6 +23,7 @@ function mistakes({ op, a, b, answer }) {
   if (op === 'minus') return [...near, ...(a > 20 ? [smallFromLarge(a, b)] : []), ...ten, ...(a <= 20 ? [a + b] : [])];
   if (op === 'times' && b >= 10) return [answer / 10, answer * 10, (a - 1) * b, (a + 1) * b];
   if (op === 'times') return [(a - 1) * b, (a + 1) * b, a * (b - 1), a * (b + 1), a + b];
+  if (op === 'divide' && byTensOrHundreds({ b, answer })) return [answer / 10, answer * 10, answer - 1, answer + 1];
   if (op === 'divide') return [answer - 1, answer + 1, answer - 2, answer + 2, b];
   // Left over: anything below b, and b itself for who forgets that one more row fits.
   return Array.from({ length: b + 1 }, (_, i) => i);

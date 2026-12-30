@@ -16,16 +16,18 @@ The `?` on the card shows the picture and tip without a mistake. That costs noth
 
 The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is no clock anywhere.**
 
-## 2. The eighteen steps
+## 2. The twenty-nine steps
 
 | Area | On screen | Steps, in order |
 | --- | --- | --- |
-| Village | up to 20 | plus to 10, minus to 10, plus to 20 (always over ten), minus to 20 (always back over ten) |
-| Town | up to 100 | plus to 100, minus to 100, tables of 2, 10, 5, 4, 3, dividing by 2, 5 and 10 |
-| City | up to 1000 | all times tables, all division tables, dividing with a remainder, times 10 and 100, plus and minus to 1000 in whole tens |
+| Village | up to 20 | plus to 10, minus to 10; plus and minus to 20 that stay within one ten (13 + 4, 17 − 4); plus and minus to 20 over ten (8 + 6, 13 − 7) |
+| Town | up to 100 | plus and minus to 100 without a bridge (43 + 20, 68 − 25), the same with one (47 + 28, 63 − 27), tables of 2, 10, 5, 4, 3, dividing by 2, 5 and 10 |
+| City | up to 1000 | tables of 8, 6, 9, 7, all times tables, all division tables, dividing with a remainder, times 10 and 100, dividing by 10 and 100, plus and minus to 1000 without a bridge, the same with one (in whole tens) |
+
+"Bridge" is going past a ten (or, in whole tens, a hundred): the word of Flemish schools. Tables go to 10 rows. 8 comes before 6, 9 and 7: it is the double of 4, 6 of 3, 9 is one row less than 10, and 7 is what is left. Schools differ in that order.
 
 - Every step is open from the start. A child or parent picks what school is doing now. Nothing is locked.
-- Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). In "all times tables" 6, 7, 8 and 9 come more often.
+- Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). "All times tables" and "all division tables" have every table from 2 to 10; in "all times tables" 6, 7, 8 and 9 come twice as often.
 - `3 × 5` means three rows of five, and the table of 5 is 1 × 5, 2 × 5, 3 × 5.
 - With a remainder only the remainder is asked: `17 : 5 = 3 rest ?`.
 - Not in it: written methods in columns, fractions, money, the clock, word problems. Do not add them without asking.
@@ -43,12 +45,15 @@ Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.m
 
 | Sum | Picture | Tip |
 | --- | --- | --- |
-| plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | "Make 10 first: 8 and 2 more." |
+| plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | over ten: "Make 10 first: 8 and 2 more." Within one ten: "Start at 13 and count on 4." |
 | plus and minus above that | jumps on a number line, first the tens, with a stop at the ten in between. The answer is a `?` | "The tens first, then the rest." |
 | times | rows, with a little room after five | "4 rows of 6. Count in jumps of 6." |
 | times 10 and 100 | blocks of ten and hundred | "That is 6 tens." |
-| dividing | the same rows, now asking how many in one | "20 shared over 5 rows." |
-| remainder | the rows, and what is left beside them as diamonds | "17 in 5 equal rows. How many are left over?" |
+| dividing | rows of the number you divide by: 20 : 5 is four rows of five, the picture of 4 × 5 | "? × 5 = 20. How many rows of 5 make 20?" |
+| dividing by 10 and 100 | the blocks of ten and hundred | "Every hundred is 10 tens." · "How many hundreds are in 600?" |
+| remainder | whole rows, and under them what is left as diamonds | "How many rows of 5 fit in 17? What is left over?" |
+
+Dividing is explained at school both as sharing out and as "how many times does it fit"; a picture can say only one of the two, and this one says what the game asks: how many rows.
 
 Two looks tell the groups apart in shape too: a full dot, and a dot with a dark heart. The picture is SVG on a card, not 3D. On a phone it covers the houses for a moment, which is fine: the sum and the buttons stay free.
 
@@ -59,7 +64,7 @@ The save keeps, for each step, up to twelve sums that were not right at once. Th
 | Screen | What is on it |
 | --- | --- |
 | **Start** | Pip beside a letter box with an envelope, the name, one large Play that goes on with the last step, and a button to choose. Above: language, sound, the gear, at the places of the other games |
-| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked. A step with a stamp shows it |
+| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked, and it is in sight when the screen opens. A step with a stamp shows it |
 | **The round** | The street above, the sum below it, then the buttons. Above: home, the step (opens Choose), sound. On its side the buttons stand beside the street, so that it gets the height |
 | **The end card** | See section 1 |
 | **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |
@@ -103,7 +108,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.
 - **Music:** a calm tune for the start screen and one for each area: Village, Town and City (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks).
-- **A stamp for a step:** eight sums right at once, typed. One stamp a step, eighteen in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
+- **A stamp for a step:** eight sums right at once, typed. One stamp a step, twenty-nine in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
 
 ## 10. Open for the owner
 Build it as written, and show it with pictures when it is there.

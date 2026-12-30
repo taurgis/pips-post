@@ -23,3 +23,18 @@ test('every step appears in exactly one area', () => {
   assert.equal(seen.length, STEPS.length);
   assert.equal(new Set(seen).size, STEPS.length);
 });
+
+test('the example of an easy step has no bridge, the one of the hard step beside it has', () => {
+  setLocale('en');
+  const bridged = (id) => {
+    const text = exampleOf(id);
+    const [a, b] = text.match(/\d+/g).map(Number);
+    const unit = id.includes('1000') ? 10 : 1;
+    const [x, y] = [(a / unit) % 10, (b / unit) % 10];
+    return text.includes('+') ? x + y > 9 : x < y;
+  };
+  for (const { id } of STEPS.filter((step) => step.id.endsWith('-easy'))) {
+    assert.equal(bridged(id), false, id);
+    assert.equal(bridged(id.replace('-easy', '')), true, id);
+  }
+});

@@ -5,7 +5,7 @@ import { hint } from '../../core/hint.js';
 import { picture } from '../../core/picture.js';
 import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { onLocale, registerMessages, t } from '../../i18n/index.js';
-import { stepName, sumText } from '../../i18n/sums.js';
+import { stepName, sumText, tipText } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
@@ -173,10 +173,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     fitLine();
   }
 
-  const tipOf = (sum) => {
-    const { key, vars } = hint(sum);
-    return t(`sums.${key}`, vars);
-  };
+  const tipOf = (sum) => tipText(hint(sum));
 
   return {
     ask({ sum, options: numbers }, howFar) {

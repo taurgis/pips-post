@@ -23,6 +23,15 @@ const rest = (a, b) => ({ op: 'rest', a, b, answer: a % b, whole: Math.floor(a /
 
 const table = (n) => (dice) => times(int(dice, 1, 10), n);
 
+/** The same dice again until a sum fits. */
+const until = (make, fits) => (dice) => { for (;;) { const sum = make(dice); if (fits(sum)) return sum; } };
+/** Adding b to a fills up a ten: the hard kind. Whole tens are not counted. */
+const passesTen = ({ a, b }) => b % 10 > 0 && (a % 10) + (b % 10) >= 10;
+/** Taking b from a goes back past a ten. */
+const backPastTen = ({ a, b }) => a % 10 < b % 10;
+/** The same two, for sums in whole tens: there the hundred is filled up or passed. */
+const inTens = (fits) => ({ a, b }) => fits({ a: a / 10, b: b / 10 });
+
 /** The three areas. `most` is the highest house number there. No school years: they differ per country. */
 export const AREAS = [
   { id: 'village', most: 20 },
@@ -50,6 +59,25 @@ export const STEPS = [
       return minus(a, int(dice, 1, a));
     },
   },
+  // Within one ten: 13 + 4, 17 - 4, 10 + 6.
+  {
+    id: 'plus-20-easy',
+    area: 'village',
+    most: 20,
+    sum(dice) {
+      const a = int(dice, 10, 18);
+      return plus(a, int(dice, 1, 20 - a));
+    },
+  },
+  {
+    id: 'minus-20-easy',
+    area: 'village',
+    most: 20,
+    sum(dice) {
+      const a = int(dice, 12, 20);
+      return minus(a, int(dice, 1, a - 10));
+    },
+  },
   // Over ten, always: 8 + 6, 13 - 7.
   {
     id: 'plus-20',
@@ -70,23 +98,52 @@ export const STEPS = [
     },
   },
 
+  // Up to a hundred: first without a ten to fill up or pass, then with.
+  {
+    id: 'plus-100-easy',
+    area: 'town',
+    most: 100,
+    sum(dice) {
+      const t = int(dice, 1, 8);
+      const u = int(dice, 0, 8);
+      const more = int(dice, 1, 9 - t) * 10;
+      const kind = int(dice, 0, 2);
+      // Tens (43 + 20), ones (43 + 5) or both (42 + 35).
+      if (kind === 0) return plus(t * 10 + (dice() < 0.5 ? 0 : u), more);
+      if (kind === 1) return plus(t * 10 + u, int(dice, 1, 9 - u));
+      return plus(t * 10 + u, more + int(dice, 1, 9 - u));
+    },
+  },
+  {
+    id: 'minus-100-easy',
+    area: 'town',
+    most: 100,
+    sum(dice) {
+      const t = int(dice, 2, 9);
+      const u = int(dice, 1, 9);
+      const kind = int(dice, 0, 2);
+      if (kind === 0) return minus(t * 10 + (dice() < 0.5 ? 0 : u), int(dice, 1, t - 1) * 10);
+      if (kind === 1) return minus(t * 10 + u, int(dice, 1, u));
+      return minus(t * 10 + u, int(dice, 1, t - 1) * 10 + int(dice, 1, u));
+    },
+  },
   {
     id: 'plus-100',
     area: 'town',
     most: 100,
-    sum(dice) {
-      const a = int(dice, 12, 79);
-      return plus(a, dice() < 0.5 ? int(dice, 2, 9) : int(dice, 11, 100 - a));
-    },
+    sum: until(
+      (dice) => plus(int(dice, 12, 89), dice() < 0.5 ? int(dice, 2, 9) : int(dice, 11, 88)),
+      (sum) => sum.answer <= 100 && passesTen(sum),
+    ),
   },
   {
     id: 'minus-100',
     area: 'town',
     most: 100,
-    sum(dice) {
+    sum: until((dice) => {
       const a = int(dice, 21, 99);
       return minus(a, dice() < 0.5 ? int(dice, 2, 9) : int(dice, 11, a - 1));
-    },
+    }, backPastTen),
   },
   ...[2, 10, 5, 4, 3].map((n) => /** @type {Step} */ ({ id: `times-${n}`, area: 'town', most: 100, sum: table(n) })),
   {
@@ -98,13 +155,15 @@ export const STEPS = [
     },
   },
 
+  // The tables of school's third year. 8 first: the double of 4; 7 last: what is left.
+  ...[8, 6, 9, 7].map((n) => /** @type {Step} */ ({ id: `times-${n}`, area: 'city', most: 100, sum: table(n) })),
   // The hard ones come more often.
   {
     id: 'times-all',
     area: 'city',
     most: 100,
     sum(dice) {
-      return table(pick(dice, [3, 4, 6, 6, 7, 7, 8, 8, 9, 9]))(dice);
+      return table(pick(dice, [2, 3, 4, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10]))(dice);
     },
   },
   {
@@ -112,7 +171,7 @@ export const STEPS = [
     area: 'city',
     most: 100,
     sum(dice) {
-      return divide(int(dice, 1, 10), int(dice, 3, 9));
+      return divide(int(dice, 1, 10), int(dice, 2, 10));
     },
   },
   {
@@ -132,24 +191,67 @@ export const STEPS = [
       return dice() < 0.5 ? times(int(dice, 2, 10), 100) : times(int(dice, 11, 60), 10);
     },
   },
-  // Whole tens only.
+  {
+    id: 'divide-10-100',
+    area: 'city',
+    most: 1000,
+    sum(dice) {
+      return dice() < 0.5 ? divide(int(dice, 2, 10), 100) : divide(int(dice, 11, 60), 10);
+    },
+  },
+  // Up to a thousand: first without a ten or a hundred to fill up or pass.
+  {
+    id: 'plus-1000-easy',
+    area: 'city',
+    most: 1000,
+    sum(dice) {
+      const h = int(dice, 1, 8);
+      const t = int(dice, 1, 8);
+      const u = int(dice, 1, 8);
+      const more = int(dice, 1, 9 - h) * 100;
+      return [
+        () => plus(h * 100, more),
+        () => plus(h * 100 + t * 10, more),
+        () => plus(h * 100 + t * 10 + u, int(dice, 1, 9 - t) * 10),
+        () => plus(h * 100 + t * 10 + u, int(dice, 1, 9 - u)),
+      ][int(dice, 0, 3)]();
+    },
+  },
+  {
+    id: 'minus-1000-easy',
+    area: 'city',
+    most: 1000,
+    sum(dice) {
+      const h = int(dice, 2, 9);
+      const t = int(dice, 1, 9);
+      const u = int(dice, 1, 9);
+      const less = int(dice, 1, h - 1) * 100;
+      return [
+        () => minus(h * 100, less),
+        () => minus(h * 100 + t * 10, less),
+        () => minus(h * 100 + t * 10 + u, int(dice, 1, t) * 10),
+        () => minus(h * 100 + t * 10 + u, int(dice, 1, u)),
+      ][int(dice, 0, 3)]();
+    },
+  },
+  // Whole tens, and always past a hundred.
   {
     id: 'plus-1000',
     area: 'city',
     most: 1000,
-    sum(dice) {
+    sum: until((dice) => {
       const a = int(dice, 12, 79);
       return plus(a * 10, int(dice, 2, Math.min(40, 100 - a)) * 10);
-    },
+    }, inTens(passesTen)),
   },
   {
     id: 'minus-1000',
     area: 'city',
     most: 1000,
-    sum(dice) {
+    sum: until((dice) => {
       const a = int(dice, 21, 99);
       return minus(a * 10, int(dice, 2, Math.min(40, a - 1)) * 10);
-    },
+    }, inTens(backPastTen)),
   },
 ];
 
@@ -157,6 +259,9 @@ export const stepOf = (id) => STEPS.find((step) => step.id === id);
 
 /** The step after this one, or null after the last. @param {string} id */
 export const stepAfter = (id) => STEPS[STEPS.findIndex((step) => step.id === id) + 1]?.id ?? null;
+
+/** A division as in the step of 10 and 100: the answer is beyond the tables, or a hundred is divided by. */
+export const byTensOrHundreds = ({ b, answer }) => b === 100 || (b === 10 && answer > 10);
 
 /** A name for one sum, for the save and for comparing. */
 export const keyOf = ({ op, a, b }) => `${op} ${a} ${b}`;

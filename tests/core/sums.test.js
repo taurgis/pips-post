@@ -7,7 +7,7 @@ import { picture } from '../../src/core/picture.js';
 import { answer, LETTERS, MOST_BACK, MOST_KEPT, outcome, startRound } from '../../src/core/round.js';
 import { AREAS, keyOf, STEPS, sumOf } from '../../src/core/steps.js';
 import { setLocale, t } from '../../src/i18n/index.js';
-import { SIGNS, stepName, sumText } from '../../src/i18n/sums.js';
+import { SIGNS, stepName, sumText, tipText } from '../../src/i18n/sums.js';
 import messages from '../../src/i18n/sums-messages.js';
 import { dice } from '../helpers/fakes.mjs';
 
@@ -58,6 +58,79 @@ test('the place says nothing about the answer', () => {
   }
 });
 
+/** A ten or a hundred is filled up, or gone back past. Whole tens count in hundreds, by the step they are in. */
+const bridged = ({ op, a, b }, unit) => {
+  const [x, y] = [(a / unit) % 10, (b / unit) % 10];
+  return op === 'plus' ? y > 0 && x + y >= 10 : x < y;
+};
+
+test('an easy step never has a bridge, and the hard one beside it always', () => {
+  // Up to twenty a ten may be reached, not passed: 13 + 7 and 20 - 6 are easy.
+  const passed = (sum) => (sum.op === 'plus' ? (sum.a % 10) + (sum.b % 10) > 10 : sum.answer < 10 && sum.a > 10);
+  const kinds = [
+    ['plus-20', passed], ['minus-20', passed],
+    ['plus-100', (sum) => bridged(sum, 1)], ['minus-100', (sum) => bridged(sum, 1)],
+    ['plus-1000', (sum) => bridged(sum, 10)], ['minus-1000', (sum) => bridged(sum, 10)],
+  ];
+  const stepOfId = (id) => STEPS.find((step) => step.id === id);
+  // In the easy steps up to a hundred and a thousand not even a ten is filled up: 43 + 7 is not there.
+  const places = (sum) => [1, 10, 100].some((unit) => {
+    const [x, y] = [Math.floor(sum.a / unit) % 10, Math.floor(sum.b / unit) % 10];
+    return sum.op === 'plus' ? x + y >= 10 : x < y;
+  });
+  for (const [id, hard] of kinds) {
+    const easy = id === 'plus-20' || id === 'minus-20' ? passed : places;
+    const roll = dice(13);
+    for (let i = 0; i < 20000; i++) {
+      const sum = stepOfId(id).sum(roll);
+      assert.ok(hard(sum), `${id} ${keyOf(sum)}`);
+      const soft = stepOfId(`${id}-easy`).sum(roll);
+      assert.ok(!easy(soft), `${id}-easy ${keyOf(soft)}`);
+    }
+  }
+});
+
+test('all tables are really all of them', () => {
+  for (const [id, table] of [['times-all', 'b'], ['divide-all', 'b']]) {
+    const roll = dice(17);
+    const seen = new Set();
+    for (let i = 0; i < 3000; i++) seen.add(STEPS.find((step) => step.id === id).sum(roll)[table]);
+    assert.deepEqual([...seen].sort((x, y) => x - y), [2, 3, 4, 5, 6, 7, 8, 9, 10], id);
+  }
+});
+
+test('dividing starts from the times table: its tip and its picture', () => {
+  setLocale('nl');
+  const sum = sumOf('divide 20 5');
+  assert.equal(tipText(hint(sum)), '? × 5 = 20. Hoeveel rijen van 5 zijn samen 20?');
+  // Four rows of five, the same things as 4 x 5.
+  assert.deepEqual(picture(sum), picture(sumOf('times 4 5')));
+  const left = picture(sumOf('rest 17 5'));
+  const [rows, rest] = ['left', 'other'].map((want) => left.things.filter((thing) => (thing.look === 'left') === (want === 'other')));
+  assert.equal(rows.length, 15);
+  assert.ok(rest.every((thing) => thing.y > Math.max(...rows.map((row) => row.y))), 'what is left stands under the rows');
+});
+
+test('dividing by 10 and 100 has blocks, and mistakes of ten times too much or too little', () => {
+  for (const [key, size] of [['divide 340 10', 'hundred'], ['divide 600 100', 'hundred']]) {
+    const sum = sumOf(key);
+    assert.ok(picture(sum).things.some((thing) => thing.size === size), key);
+    assert.match(hint(sum).key, /^hint\.(tensInHundred|hundredsIn)$/);
+  }
+  const roll = dice(19);
+  const seen = new Set();
+  for (let i = 0; i < 500; i++) choices(sumOf('divide 400 10'), roll).forEach((n) => seen.add(n));
+  assert.ok(seen.has(4) && seen.has(400), [...seen].join(' '));
+});
+
+test('a sum without a bridge gets no tip about filling up to ten', () => {
+  for (const key of ['plus 13 4', 'plus 10 6', 'plus 13 7', 'plus 12 8', 'minus 17 4', 'minus 20 6', 'minus 20 10']) {
+    const { key: tip, vars } = hint(sumOf(key));
+    assert.ok(tip === 'hint.countOn' || tip === 'hint.takeAway', `${key} ${tip}`);
+    assert.ok(Object.values(vars).every((n) => n > 0), key);
+  }
+});
+
 test('the picture holds as many as the sum says', () =>
   each((sum) => {
     const p = picture(sum);
@@ -87,7 +160,8 @@ test('every sum has a tip, in every language that has texts', () => {
     const { key, vars } = hint(sum);
     for (const lang of named) {
       setLocale(lang);
-      const text = t(`sums.${key}`, vars);
+      const text = tipText({ key, vars });
+      assert.ok(Object.values(vars).every((n) => n > 0), `${key} ${JSON.stringify(vars)}`);
       assert.ok(text !== `sums.${key}` && !/undefined|\{/.test(text), `${lang} ${key} ${text}`);
       assert.ok(sumText(sum).endsWith(sum.op === 'rest' ? t('sums.sum.rest') : '='));
     }

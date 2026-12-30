@@ -14,7 +14,7 @@ for (const size of SIZES) {
     await still(page);
     await page.tap(key('choose'));
     await page.waitForSelector(key('way-pick'));
-    // Nothing scrolls sideways, and all eighteen steps are there.
+    // Nothing scrolls sideways, and every step is there.
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
     for (const { id } of STEPS) assert.equal(await page.locator(key(`step-${id}`)).count(), 1, id);
     // The way of answering changes only which button is pressed; the dialog stays open.
@@ -37,6 +37,34 @@ for (const size of SIZES) {
     await page.close();
   });
 }
+
+test('Choose opens with the step of now in sight, on every size', async () => {
+  for (const size of SIZES) {
+    const { page, problems } = await open(size, 'plus-10');
+    await still(page);
+    for (const { id } of [STEPS[0], STEPS[Math.floor(STEPS.length / 2)], STEPS[STEPS.length - 1]]) {
+      await page.evaluate((hash) => { location.hash = hash; }, id);
+      await page.waitForFunction((step) => /** @type {any} */ (window).__pip.game.now().round.step === step, id);
+      await page.waitForTimeout(600);
+      await page.tap(key('choose'));
+      await page.waitForSelector(key(`step-${id}`));
+      // Wait for the card to stand still: it grows in.
+      await page.waitForTimeout(600);
+      const seen = await page.evaluate((k) => {
+        const button = document.querySelector(k);
+        const [box, head] = [button.getBoundingClientRect(), document.querySelector('.choose-head').getBoundingClientRect()];
+        const card = button.closest('.modal-card').getBoundingClientRect();
+        return box.top >= head.bottom - 1 && box.bottom <= card.bottom + 1;
+      }, key(`step-${id}`));
+      assert.ok(seen, `${id} at ${size.width}x${size.height}`);
+      await shot(page, `choose-now-${id}-${size.width}x${size.height}`);
+      await page.keyboard.press('Escape');
+      await page.waitForSelector(key('way-pick'), { state: 'detached' });
+    }
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
 
 test('while the dialog is open, the number keys do not type into the round behind it', async () => {
   const { page, problems } = await open(PHONE, 'plus-10/type');

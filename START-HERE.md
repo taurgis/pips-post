@@ -17,7 +17,7 @@ npm run verify        # must end with LICENSE CHECK OK
 
 | Is there | Is not there yet |
 | --- | --- |
-| All eighteen steps, with sums, three answers or typing | Reading aloud |
+| All twenty-nine steps, with sums, three answers or typing | Reading aloud |
 | A start screen, a harder question before the grown-ups corner | |
 | A screen to choose a step, with an example sum per step | |
 | Settings, the grown-ups corner, a daily limit and breaks | Fourteen more languages, the name and the real icon |

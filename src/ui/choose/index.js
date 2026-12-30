@@ -16,6 +16,22 @@ import messages from './messages.js';
 
 registerMessages('choose', messages);
 
+/** So much of the foot of the card lies under the sign that there is more. */
+const FOOT = 48;
+
+/**
+ * The step of now is in sight when Choose opens: under the title that stays at the top, not below the card.
+ * @param {HTMLElement} card
+ */
+function reveal(card) {
+  const now = card.querySelector('.choose-step[aria-current]');
+  if (!now) return;
+  const [whole, step] = [card.getBoundingClientRect(), now.getBoundingClientRect()];
+  if (step.bottom <= whole.bottom - FOOT) return;
+  const top = card.querySelector('.choose-head').getBoundingClientRect().bottom;
+  card.scrollTop += step.top - (top + (whole.bottom - top - step.height) / 2);
+}
+
 /**
  * The dialog in which a child or a parent picks a step and a way of answering.
  * @param {{ step: string, way: import('../../contracts.js').Way, stamps: string[],
@@ -91,6 +107,7 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
       el('div', { class: 'choose-steps' }, STEPS.filter((s) => s.area === area.id).map((s) => stepButton(s.id))),
     ])),
   );
+  reveal(card);
   unwatch = watchMore(card);
   return { close };
 }
