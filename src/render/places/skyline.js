@@ -43,7 +43,7 @@ export function front(levels, x, z, colour) {
 }
 
 /** A plain upright piece. */
-const piece = (x, y, wide, high, z, colour) => front([[y - high / 2, wide / 2], [y + high / 2, wide / 2]], x, z, colour);
+export const piece = (x, y, wide, high, z, colour) => front([[y - high / 2, wide / 2], [y + high / 2, wide / 2]], x, z, colour);
 
 /** The shapes of the gables, above the eaves at `h`, for a house `w` wide. */
 const GABLES = [

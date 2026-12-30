@@ -19,11 +19,12 @@ test('ten changes of area leave no new shapes behind', async () => {
     await page.evaluate(() => /** @type {any} */ (window).__pip.engine.render(true));
     return page.evaluate(() => /** @type {any} */ (window).__pip.engine.renderer.info.memory.geometries);
   };
-  await count('town');
-  await count('village');
-  const settled = await count('town');
+  const areas = ['village', 'town', 'city'];
+  for (const area of [...areas, 'village']) await count(area);
+  // With every area seen once, the count is as high as it gets.
+  const settled = Math.max(await count('town'), await count('city'));
   const after = [];
-  for (let i = 0; i < 10; i += 1) after.push(await count(i % 2 ? 'town' : 'village'));
+  for (let i = 0; i < 10; i += 1) after.push(await count(areas[i % 3]));
   assert.ok(Math.max(...after) <= settled, `${settled} became ${after.join(', ')}`);
   assert.deepEqual(problems, []);
   await page.close();
