@@ -3,7 +3,8 @@
 import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
-import { applyCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
+import { onSystemCalm } from 'pips-engine/ui/base/calm.js';
+import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
 import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
 import { guardGhostTaps } from 'pips-engine/ui/base/ghost-taps.js';
 import { countSlidTaps } from 'pips-engine/ui/base/slid-taps.js';
@@ -11,10 +12,10 @@ import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createGame } from './app/game.js';
 import { createAudio } from './audio/index.js';
 import { createLoop } from './app/loop.js';
+import { applyPreferences } from './app/preferences.js';
 import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
 import { stepOf } from './core/steps.js';
-import { detectLocale, setLocale } from './i18n/index.js';
 import { createEngine } from './render/engine/Engine.js';
 import { createStreet } from './render/scene/StreetScene.js';
 import { openChoose } from './ui/choose/index.js';
@@ -37,7 +38,6 @@ function wanted() {
 async function start() {
   guardGhostTaps();
   countSlidTaps();
-  setLocale(detectLocale());
   const font = document.fonts.load('800 98px "Bricolage Grotesque Variable"').catch(() => []);
   await Promise.race([font, new Promise((go) => { window.setTimeout(go, FONT_MS); })]);
 
@@ -47,15 +47,11 @@ async function start() {
   const street = createStreet(engine);
   const state = createState();
   const audio = createAudio();
-  let calm = applyCalm(false);
+  let calm = false;
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: () => calm });
 
   const onSound = () => {
     state.mute(!state.get().muted);
-    const muted = state.get().muted;
-    audio.setMuted(muted);
-    ui.setMuted(muted);
-    homeUi.setMuted(muted);
     audio.sfx('button', { keep: true });
   };
 
@@ -97,12 +93,6 @@ async function start() {
     onRoom: () => loop.redraw(),
   });
 
-  street.setCalm(calm);
-  onSystemCalm(() => {
-    calm = applyCalm(false);
-    street.setCalm(calm);
-  });
-
   const loop = createLoop({
     beat: () => engine.beat,
     motion: () => ({ lively: street.busy, calm }),
@@ -135,19 +125,27 @@ async function start() {
     else screens.showHome();
   });
 
+  // Every stored setting changes the game at once, at the start and on every change.
+  let previous = null;
+  const apply = () => {
+    const save = state.get();
+    calm = applyPreferences(save, { audio, engine, street, ui, homeUi }, previous);
+    previous = save;
+  };
+  apply();
+  state.onChange(apply);
+  onSystemCalm(apply);
+  onSystemContrast(apply);
+
   const first = wanted();
   if (first) screens.start(first.step, first.way);
   else screens.showHome();
   new window.ResizeObserver(() => screens.fit()).observe(root);
-  const muted = state.get().muted;
-  audio.setMuted(muted);
-  ui.setMuted(muted);
-  homeUi.setMuted(muted);
   for (const touch of ['pointerdown', 'keydown']) window.addEventListener(touch, () => audio.unlock(), { once: true });
   document.addEventListener('visibilitychange', () => (document.hidden ? audio.suspend() : audio.resume()));
   loop.start();
   document.getElementById('loading')?.classList.add('is-done');
-  hook?.attach?.({ game, street, engine, screens });
+  hook?.attach?.({ game, street, engine, screens, state });
 }
 
 // public/unsupported.js has already said that this browser is too old.

@@ -198,6 +198,8 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       const under = bar.getBoundingClientRect().bottom + GAP;
       // On its side the buttons stand beside the street (play.css), and it gets the whole height.
       if (card.left > wide * 0.35) return { left: GAP, top: under, right: card.left - GAP, bottom: high - GAP };
+      // Left-handed: the buttons stand at the left, the street at the right.
+      if (card.right < wide * 0.65) return { left: card.right + GAP, top: under, right: wide - GAP, bottom: high - GAP };
       return { left: GAP, top: under, right: wide - GAP, bottom: Math.max(card.top, high * LEAST) - GAP };
     },
   };

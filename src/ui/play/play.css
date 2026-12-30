@@ -118,3 +118,26 @@
   .play-sum.is-long .play-line { font-size: 22px; }
   .play-help { right: 4px; }
 }
+
+/* Left-handed: the buttons stand at the left and the street at the right.
+   The sum itself does not turn round: a sum runs from left to right in every language. */
+.left-handed .play-help { right: auto; left: 8px; }
+.left-handed .play-sum.is-long { padding-left: 50px; padding-right: 8px; }
+/* On the pad, wiping and Done change places. */
+.left-handed .play-wipe { grid-column: 4 / span 2; grid-row: 3; }
+.left-handed .play-ok { grid-column: 1 / span 3; grid-row: 3; }
+
+@media (min-aspect-ratio: 115/100) {
+  .left-handed .play-dock { left: calc(12px + var(--safe-left)); right: auto; }
+  .left-handed .play-end { left: calc(12px + var(--safe-left)); right: auto; }
+  .left-handed .play-sum.is-long { padding-left: 50px; padding-right: 8px; }
+}
+
+@media (max-height: 480px) and (min-aspect-ratio: 115/100) {
+  .left-handed .play-picture { right: auto; left: calc(100% + 10px); }
+}
+
+@media (max-width: 350px) {
+  .left-handed .play-sum { padding-left: 50px; padding-right: 8px; }
+  .left-handed .play-help { right: auto; left: 4px; }
+}
