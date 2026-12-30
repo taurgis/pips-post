@@ -70,9 +70,9 @@ const SCRATCHES = [[-5.2, 4.4, 1.3, 0.3], [-2.8, 5.1, 0.9, -0.2], [0.2, 4.3, 1.1
 
 const winter = townOf({
   walls: ['#c96f5a', '#6f8fb0', '#d9a15f', '#7a9c84', '#a87ca6', '#b85f66'],
-  roofs: ['#f4f8fb', '#eaf2f8', '#f4f8fb', '#eaf2f8', '#f4f8fb', '#eaf2f8'],
+  roofs: ['#8a3f35', '#3f5f80', '#9c6a2e', '#47705a', '#6f4a7a', '#7f3a45'],
   sky: '#b7cfe6',
-  top: { colour: '#ffffff', high: 0.09 },
+  top: { colour: '#eef6ff', high: 0.09, shade: '#6f97d0' },
   bank: ['#d5e0ea', '#ffffff'],
   ground: (way = WAYS.straight) => merge([
     ...land('#e9f0f6', '#9aa8b8', '#cdbb9d', way),

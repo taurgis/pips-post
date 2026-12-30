@@ -31,6 +31,7 @@ const pane = (x, y, wide, high) => [
 const step = (from, to, wide, wall, top) => [
   flat([0, (from + to) / 2 - 0.015, 0.55], [wide, to - from, 0.1], wall),
   flat([0, to - 0.015, 0.55], [wide + 0.05, top.high, 0.11], top.colour),
+  ...(top.shade ? [flat([0, to - 0.03 - top.high / 2, 0.552], [wide + 0.05, 0.045, 0.112], top.shade)] : []),
 ];
 
 /** How steep the roof behind the gable is, and how long each side of it. */
@@ -38,8 +39,22 @@ const PITCH = 0.367;
 const SIDE = 1.25;
 
 /**
+ * Snow on the two sides of the roof: a thick white layer with blue under it, from the ridge down to short of
+ * the eaves, so that a rim of tiles stays and the roof does not fade into the sky.
+ */
+const snowOn = ({ colour, shade }) => [-1, 1].flatMap((side) => [[0.08, -0.18, 1.14, shade], [0.15, -0.08, 1.1, colour]].map(([above, low, deep, paint]) => {
+  const [cos, sin] = [Math.cos(PITCH), Math.sin(PITCH)];
+  // Along the roof from its middle, towards the ridge: the higher a layer lies, the further it reaches.
+  // The blue one reaches lower and further forward: it shows round the white as its shadow.
+  const high = SIDE / 2 + (above + 0.035) * Math.tan(PITCH);
+  const along = (low + high) / 2;
+  const [x, y] = [side * (0.585 - along * cos + above * sin), 2.46 + along * sin + above * cos];
+  return flat([x, y, -0.1], [high - low, 0.075, deep], paint, [0, 0, -side * PITCH]);
+}));
+
+/**
  * House number `kind`, 0 to 5. Its front is at z = 0.6 and its step reaches 0.76; the plate goes between the windows.
- * `top` lies on each step of the gable.
+ * `top` lies on each step of the gable; with a `shade` it is snow, and lies on the roof too.
  */
 const houses = (paints, tiles, top = { colour: STONE, high: 0.035 }) => (kind) => {
   const wall = paints[kind];
@@ -48,6 +63,7 @@ const houses = (paints, tiles, top = { colour: STONE, high: 0.035 }) => (kind) =
     block([0, 1.12, 0], [2.33, 2.24, 1.2], 0.04, wall),
     flat([-0.585, 2.46, -0.1], [SIDE, 0.1, 1.06], roof, [0, 0, PITCH]),
     flat([0.585, 2.46, -0.1], [SIDE, 0.1, 1.06], roof, [0, 0, -PITCH]),
+    ...(top.shade ? snowOn(top) : []),
     ...step(2.2, 2.52, 1.74, wall, top),
     ...step(2.46, 2.72, 1.14, wall, top),
     ...step(2.68, 2.92, 0.58, wall, top),
@@ -133,7 +149,7 @@ const ground = (way = WAYS.straight) => merge([
 /**
  * One look of the Town: the same houses in its own colours, on its own ground.
  * @param {{ walls: string[], roofs: string[], sky: string, ground: (way?: import('./ways.js').Way) => import('three').BufferGeometry,
- *   top?: { colour: string, high: number }, bank?: [string, string] }} recipe
+ *   top?: { colour: string, high: number, shade?: string }, bank?: [string, string] }} recipe
  * @returns {import('./village.js').Place}
  */
 export const townOf = ({ walls: paint, roofs: tiles, sky, ground: lay, top, bank = ['#c4b69b', '#efe3cb'] }) => ({
