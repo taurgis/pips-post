@@ -30,8 +30,10 @@ const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('pi
 const houses = (page) => page.evaluate(() => {
   const { street } = /** @type {any} */ (window).__pip;
   const found = [];
-  for (let x = 0; x < window.innerWidth; x += 4) if (street.houseAt(x, window.innerHeight / 2) >= 0) found.push(x);
-  return found.length ? { left: found[0], right: found.at(-1) } : null;
+  for (let y = 40; y < window.innerHeight * 0.75; y += 16) {
+    for (let x = 0; x < window.innerWidth; x += 8) if (street.houseAt(x, y) >= 0) found.push(x);
+  }
+  return found.length ? { left: Math.min(...found), right: Math.max(...found) } : null;
 });
 
 /** New answers wait a moment before a tap counts. */

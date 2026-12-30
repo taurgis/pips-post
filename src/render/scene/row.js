@@ -144,6 +144,8 @@ export function createRow(shapes) {
       const spot = shapes.spots[at];
       return { home, lights, kind, alone: one, x, y: spot.y, z: HOUSE_Z + spot.z, turn: spot.turn, shape: shapes.houses[at][kind < PLACES.length ? 0 : 1] };
     },
+    /** What a finger can touch of each house: it, its number and its letter box. */
+    solid: () => (one ? [] : homes.map(({ house, plate, part }) => [house, plate.mesh, part])),
     /** The highest points of a house on the screen. @param {number} place @param {number} fov of the camera */
     peaks: (place, fov) => peaksOf(homes[place].house.geometry, homes[place].x, homes[place].home.position.z, fov),
     /** The letter box of a house. @param {number} place */

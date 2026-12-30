@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pinch, swipeUp, tapBeside } from 'pips-engine/testing/browser/fingers.mjs';
 import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
-import { key, letter, PHONE, serveGame, still } from './game.mjs';
+import { houseSpot, key, letter, PHONE, serveGame, still } from './game.mjs';
 
 const open = serveGame();
 const TABLET = { width: 768, height: 1024 };
@@ -99,14 +99,12 @@ test('a hand that rests on the street does not keep a finger on a house from ans
   await free(page);
   const { sum, options } = await letter(page);
   // The palm low on the street, between nothing: no house there. The finger on the right house.
-  const spots = await page.evaluate((wanted) => {
+  const house = await houseSpot(page, options.indexOf(sum.answer));
+  const spots = await page.evaluate((y) => {
     const { street } = /** @type {any} */ (window).__pip;
-    const found = (place) => {
-      for (let x = 4; x < window.innerWidth; x += 4) if (street.houseAt(x, 250) === place) return { x: x + 30, y: 250 };
-      return null;
-    };
-    return { palm: { x: 4, y: 250 }, under: street.houseAt(4, 250), house: found(wanted) };
-  }, options.indexOf(sum.answer));
+    return { palm: { x: 4, y }, under: street.houseAt(4, y) };
+  }, house.y);
+  spots.house = house;
   assert.equal(spots.under, -1, 'the palm lies beside the houses');
   await tapBeside(page, spots.palm, spots.house);
   await page.waitForFunction(() => /** @type {any} */ (window).__pip.game.now().round.at === 1, null, { timeout: 30_000 });

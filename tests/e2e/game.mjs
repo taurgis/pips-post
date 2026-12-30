@@ -91,6 +91,23 @@ export const letter = (page) => page.evaluate(() => {
 });
 
 /**
+ * A point in the middle of a house, or null. A finger on the sky or the ground beside it is on nothing.
+ * @param {import('playwright').Page} page @param {number} place 0, 1 or 2
+ * @returns {Promise<{ x: number, y: number } | null>}
+ */
+export const houseSpot = (page, place) => page.evaluate((wanted) => {
+  const { street } = /** @type {any} */ (window).__pip;
+  const found = [];
+  for (let y = 40; y < window.innerHeight * 0.75; y += 12) {
+    for (let x = 4; x < window.innerWidth; x += 12) if (street.houseAt(x, y) === wanted) found.push({ x, y });
+  }
+  const mean = (key) => found.reduce((sum, point) => sum + point[key], 0) / found.length;
+  const [x, y] = [mean('x'), mean('y')];
+  const near = (point) => Math.hypot(point.x - x, point.y - y);
+  return found.sort((a, b) => near(a) - near(b))[0] ?? null;
+}, place);
+
+/**
  * Close a dialog at a child's pace. The series drops a second tap at the same spot right after the one
  * before (`ghost-taps.js`), so a test waits on both sides of the close button.
  */

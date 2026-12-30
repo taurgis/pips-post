@@ -3,7 +3,7 @@
  * room that the buttons leave. It knows no rules: app/game.js says what happens.
  */
 
-import { Mesh, Raycaster, Plane, Vector2, Vector3 } from 'three';
+import { Mesh } from 'three';
 import { sceneryMaterial } from 'pips-engine/look/materials.js';
 import { createPip } from '../pip/Pip.js';
 import { framesOf, POSTINGS } from '../pip/posting.js';
@@ -13,6 +13,7 @@ import { createAhead, shapesIn, streetJob } from './ahead.js';
 import { createBag } from './bag.js';
 import { fitCamera } from './fit.js';
 import { createGreet } from './greet.js';
+import { createHit } from './hit.js';
 import { createHomeLife } from './home-life.js';
 import { createLetter } from './letter.js';
 import { createRow, PLACES, rowShapes, slitOf } from './row.js';
@@ -31,8 +32,6 @@ const corners = (wide, high) => [[-wide, 0, 2.7], [wide, 0, 2.7], [-wide, high, 
 const TURNED = 0.12;
 /** With one house there is no need to show the empty places on both sides. */
 const WIDE_ONE = 1.7;
-/** A tap within this far of the middle of a house is a tap on it. */
-const HALF = 1.17;
 const CHEER_S = 2.6;
 const SHAKE_S = 1.1;
 const CLOSE_S = 0.7;
@@ -91,10 +90,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
   /** @type {(import('./letter.js').Post & { way: ReturnType<typeof createTrip>, frames: any, place: number, done: () => void }) | null} */
   let trip = null;
   let room = { left: 0, top: 0, right: engine.width, bottom: engine.height };
-  const hitAt = new Vector3();
-  const ray = new Raycaster();
-  /** The fronts of the houses. */
-  const fronts = new Plane(new Vector3(0, 0, 1), 0);
+  const hit = createHit(camera, canvas);
 
   /** rows[0] is the street of now, rows[1] the one that goes. */
   function placeRows() {
@@ -220,10 +216,18 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
       trip?.way.hurry();
     },
     houseAt(x, y) {
-      const box = canvas.getBoundingClientRect();
-      ray.setFromCamera(new Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), camera);
-      const hit = ray.ray.intersectPlane(fronts, hitAt);
-      return hit && !rows[0].one && slide >= 1 ? PLACES.findIndex((place) => Math.abs(place - hit.x) < HALF) : -1;
+      if (slide < 1) return -1;
+      // He sits before the houses: a finger on him is on him.
+      const found = hit(x, y, [[pip.group], ...rows[0].solid()]);
+      return found > 0 ? found - 1 : -1;
+    },
+    pet(x, y) {
+      if (hit(x, y, [[pip.group]]) < 0) return false;
+      // Which side of him the finger is on.
+      const middle = canvas.getBoundingClientRect();
+      const at = pip.group.position.clone().project(camera);
+      pip.poke(x < middle.left + ((at.x + 1) / 2) * middle.width ? -1 : 1);
+      return true;
     },
     under: (x, y) => under(x, y)?.who ?? null,
     greet(x, y, onPosted) {

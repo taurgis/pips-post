@@ -42,7 +42,7 @@ src/app/                game (one round after another), screens (which one is op
                         input (what a finger and a key do), button-sound, recovery and startup-error
                         (pips-engine's, with what differs here)
 src/render/scene/       StreetScene, row, ahead (the next village), houses (what a house is drawn with), letter, plate, trip (Pip's walk), fit (the camera),
-                        bag (everything once before anything comes again), tap, tap-fx, bits (a picked house)
+                        bag (everything once before anything comes again), hit (what a finger is on), tap, tap-fx, bits (a picked house)
 src/render/boxes/       the letter boxes, each on its own; kit.js holds what they are made with
 src/render/places/      what each area looks like: village, town and city, each with what stands far off; index.js says which area gets which.
                         villages/ has fifteen more villages, shapes.js the shapes of their streets, pick.js chooses both for a round

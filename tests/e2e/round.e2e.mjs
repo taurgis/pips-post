@@ -1,7 +1,7 @@
 /** Whole rounds in a real browser, with real taps and keys. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { key, letter, PHONE, serveGame, shot, SMALL, still, TABLET } from './game.mjs';
+import { houseSpot, key, letter, PHONE, serveGame, shot, SMALL, still, TABLET } from './game.mjs';
 
 const open = serveGame();
 
@@ -48,14 +48,48 @@ test('a finger on a house is an answer', async () => {
   const { page } = await open(PHONE, 'plus-10');
   const { sum, options } = await letter(page);
   const place = options.indexOf(sum.answer);
-  const x = await page.evaluate((wanted) => {
-    const { street } = /** @type {any} */ (window).__pip;
-    for (let at = 0; at < window.innerWidth; at += 4) if (street.houseAt(at, 200) === wanted) return at + 30;
-    return -1;
-  }, place);
-  await page.touchscreen.tap(x, 200);
+  await still(page);
+  // New answers wait a moment before a finger counts, the houses with them.
+  await page.waitForFunction(() => !document.querySelector('[data-settling]'));
+  const spot = await houseSpot(page, place);
+  await page.touchscreen.tap(spot.x, spot.y);
   await page.waitForFunction(() => /** @type {any} */ (window).__pip.game.now().round.at === 1);
   await page.close();
+});
+
+test('the sky, the ground and Pip are no answer', async () => {
+  for (const size of [PHONE, TABLET]) {
+    const { page, problems } = await open(size, 'plus-10');
+    await still(page);
+    await page.waitForFunction(() => !document.querySelector('[data-settling]'));
+    // Above and under the middle house as far as the canvas is free, and on Pip.
+    const { x: middle } = await houseSpot(page, 1);
+    const spots = await page.evaluate((across) => {
+      const { street } = /** @type {any} */ (window).__pip;
+      const found = { sky: [], pip: [], ground: [] };
+      for (let y = 70; y < window.innerHeight * 0.9; y += 6) {
+        for (const x of [across - 12, across, across + 12]) {
+          if (document.elementFromPoint(x, y)?.id !== 'scene') continue;
+          if (street.pet(x, y)) found.pip.push({ x, y });
+          else if (street.houseAt(x, y) < 0) found[found.pip.length ? 'ground' : 'sky'].push({ x, y });
+        }
+      }
+      // The middle of each, away from the edges.
+      return Object.fromEntries(Object.entries(found).map(([what, all]) => [what, all[Math.floor(all.length / 2)]]));
+    }, middle);
+    // Looking at him made him move; he sits still again.
+    await page.waitForTimeout(2000);
+    for (const [what, spot] of Object.entries(spots)) {
+      assert.ok(spot, `${what} at ${size.width}`);
+      await page.touchscreen.tap(spot.x, spot.y);
+      await page.waitForTimeout(700);
+      const { round } = await page.evaluate(() => /** @type {any} */ (window).__pip.game.now());
+      assert.deepEqual([round.at, round.misses], [0, 0], `${what} at ${size.width}`);
+    }
+    await shot(page, `${size.width}-tap-on-pip`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
 });
 
 test('the sound is off at first, and the button remembers what was chosen', async () => {
