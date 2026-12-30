@@ -155,8 +155,25 @@ export const STEPS = [
 
 export const stepOf = (id) => STEPS.find((step) => step.id === id);
 
-/** The step after this one, or null after the last. @param {string} id */
-export const stepAfter = (id) => STEPS[STEPS.findIndex((step) => step.id === id) + 1]?.id ?? null;
+/**
+ * What one round practises: a step, or several mixed. A mix is written as its steps with a plus between them,
+ * in the order of STEPS: 'plus-20+times-5'. So the save, the address and a round hold one text, as for one step.
+ * @param {string[]} ids @returns {string} '' when none of them is a step
+ */
+export const practiceOf = (ids) => STEPS.map(({ id }) => id).filter((id) => ids.includes(id)).join('+');
+
+/** The steps of a practice, in order; none when it is not one. @param {unknown} practice @returns {Step[]} */
+export function stepsOf(practice) {
+  if (typeof practice !== 'string' || practice === '') return [];
+  const ids = practice.split('+');
+  return practiceOf(ids) === practice ? ids.map(stepOf) : [];
+}
+
+/** Where a round is: a mix goes to the area with the highest numbers. @param {string} practice */
+export const areaOf = (practice) => stepsOf(practice).reverse()[0]?.area ?? 'village';
+
+/** The step after this one, or null after the last and after a mix. @param {string} id */
+export const stepAfter = (id) => (stepOf(id) ? STEPS[STEPS.indexOf(stepOf(id)) + 1]?.id ?? null : null);
 
 /** A name for one sum, for the save and for comparing. */
 export const keyOf = ({ op, a, b }) => `${op} ${a} ${b}`;

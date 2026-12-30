@@ -124,3 +124,9 @@ test('a save of a newer version is not read: the copy from before is', () => {
   assert.equal(loadStore().step, 'times-5');
   assert.equal(importSave(storage.held.get(KEY)).status, 'invalid');
 });
+
+test('a mix is kept; a step that is gone falls out of it', () => {
+  assert.equal(sanitize({ step: 'plus-20+times-5' }).step, 'plus-20+times-5');
+  assert.equal(sanitize({ step: 'times-5+gone+plus-20' }).step, 'plus-20+times-5');
+  assert.equal(sanitize({ step: '+' }).step, '');
+});
