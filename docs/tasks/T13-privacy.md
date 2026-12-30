@@ -1,8 +1,8 @@
 # T13 The privacy page
 
 **Goal.** A page `privacy.html` that a parent can read, linked from the grown-ups corner.
-**Needs.** T11.
-**Ask the owner first, and wait:** "May the privacy page name the same person and address as in Pip's Penguins?" Write no name or address before the answer is yes.
+**Needs.** R02.
+**The owner said yes on 2026-12-30:** the page names the same person and address as in Pip's Penguins. They stand in `tools/privacy/page.html` and nowhere else.
 
 ## Steps
 1. Copy `tools/privacy/` from Penguins: `page.html`, `west.html`, `middle.html`, `asia.html`. `plugin.mjs` is a few lines around `pips-engine/check/privacy.mjs` there; here it needs no address for crash reports.
@@ -16,7 +16,7 @@
 - Do not put the name or the address of a person in any other file, comment, commit message or report.
 
 ## Done when
-- [ ] The owner said yes, and has seen the page.
+- [ ] The owner has seen the page.
 - [ ] `npm run verify` is green, and the link in the corner opens the page.
 
 **Commit message:** `T13: the privacy page`

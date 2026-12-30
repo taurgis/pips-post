@@ -36,7 +36,7 @@ While you wait, go on with a task that does not need the answer.
 | [T10](tasks/T10-gate.md) | A harder question before the grown-ups corner | another repository | says yes or no |
 | [T11](tasks/T11-settings.md) | Settings and the grown-ups corner | T09 | |
 | [T12](tasks/T12-breaks.md) | Play time and breaks | T11 | |
-| [T13](tasks/T13-privacy.md) | The privacy page | T11 | says yes first |
+| [T13](tasks/T13-privacy.md) | The privacy page | R02 | said yes, sees it |
 | [T14](tasks/T14-offline.md) | Offline, updates, installing | T11 | |
 | [R01](tasks/R01-play.md) | Leaving, choosing and stopping during a round | T14 | |
 | [R02](tasks/R02-save.md) | The save, two tabs and the menus from the engine | R01 | |
@@ -56,7 +56,7 @@ While you wait, go on with a task that does not need the answer.
 | [T26](tasks/T26-release.md) | Release to `main` | all | says that it may go |
 
 ## What is done
-T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over and are still open.** A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them and **come before T15**. T10 and T13 can be done beside them: T10 is in another repository, and T13 waits for the owner's yes.
+T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over and are still open.** A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them and **come before T15**. T10 and T13 can be done beside them: T10 is in another repository, and T13 comes after R02.
 
 Two agents can work side by side when their tasks touch other files. `src/main.js`, `src/contracts.js` and `src/app/` have one owner at a time.
 
