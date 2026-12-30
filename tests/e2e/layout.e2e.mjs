@@ -139,6 +139,43 @@ test('the widest sum of every step keeps clear of the sides and the buttons, 320
   }
 });
 
+test('on a low phone the help stays under the buttons of the bar, for every step', async () => {
+  const sums = STEPS.map((step) => ({ id: step.id, sum: widest(step) }));
+  // A small iPhone with the bars of its browser, and the narrowest one. The sound is on, so the sum card is highest.
+  for (const [width, height] of [[375, 553], [320, 460]]) {
+    const { page, problems } = await open({ width, height }, 'plus-10/type', { voice: 'nl-BE' });
+    await still(page);
+    await page.evaluate(() => document.fonts.ready);
+    await page.tap('.play [data-key="sound"]');
+    await page.waitForSelector(key('read-aloud'));
+    const wrong = await page.evaluate((list) => {
+      const { play } = /** @type {any} */ (window).__pip;
+      const box = (name) => document.querySelector(name).getBoundingClientRect();
+      const out = [];
+      for (const turns of [1, 5]) {
+        for (const way of ['pick', 'type']) {
+          for (const { id, sum } of list) {
+            const options = way === 'pick' ? [sum.answer, sum.answer + 1, sum.answer + 2] : null;
+            play.ask({ sum, options }, { at: 0, of: 8, turn: 1, turns });
+            play.help(sum);
+            const [picture, drawing, tip] = ['.play-picture', '.play-drawing svg', '.play-tip'].map(box);
+            const bar = Math.max(...['.play-home', '.play-step', '.play-sound'].map((name) => box(name).bottom));
+            const which = `${id} ${way} ${turns}`;
+            if (picture.top < bar) out.push(`${which}: ${Math.round(bar - picture.top)}px over the bar`);
+            if (tip.bottom > picture.bottom || drawing.top < picture.top) out.push(`${which}: falls out of its card`);
+            if (drawing.height < 60) out.push(`${which}: a drawing of ${Math.round(drawing.height)}px`);
+          }
+        }
+      }
+      return out;
+    }, sums);
+    assert.deepEqual(wrong, [], `${width}x${height}`);
+    await shot(page, `low-${width}-help`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
 test('no dot of a picture is smaller than 9 px, and no label of a number line touches another', async () => {
   const counted = [{ op: 'times', a: 9, b: 2, answer: 18 }, { op: 'divide', a: 80, b: 10, answer: 8 }];
   const lines = [{ op: 'minus', a: 84, b: 62, answer: 22 }, { op: 'plus', a: 47, b: 28, answer: 75 }, { op: 'minus', a: 100, b: 98, answer: 2 }];

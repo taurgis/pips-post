@@ -7,6 +7,7 @@ import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { onLocale, registerMessages, t } from '../../i18n/index.js';
 import { stepName, sumSpoken, sumText, tipSpoken, tipText, toldSpoken, wholeSum } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
+import { balance } from './balance.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
 import { createPad } from './pad.js';
@@ -102,7 +103,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
     while (line.scrollWidth > space && size > 20) line.style.fontSize = `${size -= 1}px`;
   }
   // The series' letters arrive after the first sum, and are wider.
-  document.fonts?.ready.then(fitLine);
+  document.fonts?.ready.then(() => {
+    fitLine();
+    balance(tip);
+  });
 
   /** What a screen reader says of an answer. */
   const said = el('p', { class: 'only-read', 'aria-live': 'polite' });
@@ -194,6 +198,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
     picCard.hidden = false;
     helpButton.hidden = true;
     fitLine();
+    balance(tip);
   }
 
   const tipOf = (sum) => tipText(hint(sum));
@@ -294,6 +299,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
     room() {
       // Asked again when the screen turns or changes size.
       fitLine();
+      balance(tip);
       const [wide, high] = [window.innerWidth, window.innerHeight];
       const card = (end.hidden ? sumCard : end).getBoundingClientRect();
       const under = bar.getBoundingClientRect().bottom + GAP;
