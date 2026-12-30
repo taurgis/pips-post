@@ -61,7 +61,10 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     const card = { ...result, ...all, turn, turns };
     state.finished(step, result.stamp);
     const rest = playTime?.done() ?? null;
+    // A child who goes home at once never reads the line about the break, so it is not counted as taken yet.
+    if (rest === 'break') state.breakOwed(true);
     return () => {
+      if (rest === 'break') state.breakOwed(false);
       // When today's time is used up, Pip is tired and does not cheer.
       street.cheer(rest === 'limit');
       sfx(result.stamp ? 'stamp' : 'done');

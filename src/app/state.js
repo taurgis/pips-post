@@ -41,6 +41,10 @@ export function createState(parts, { onApplied, onTakenOver }) {
       kept: { ...state.save.kept, [step]: keys },
       ...(atOnce !== null && { recent: { ...state.save.recent, [step]: addRecent(state.save.recent[step], atOnce) } }),
     })),
+    /** The line about a break waits to be read: until then the next round offers it again. @param {boolean} owed */
+    breakOwed: (owed) => onFresh(() => ({
+      playToday: { ...state.save.playToday, sinceBreak: owed ? state.save.parental.breakEvery : 0 },
+    })),
     /** A round is done. A mix counts for none of its steps. @param {string} step @param {boolean} stamp */
     finished(step, stamp) {
       if (!stepOf(step)) return;

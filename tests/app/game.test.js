@@ -339,3 +339,34 @@ test('only the first try of a letter counts for how a step goes', () => {
   play.arrive();
   assert.equal(play.state.save.recent['plus-10'], '01');
 });
+
+test('the line about a break is offered again when the child left before it was shown', () => {
+  // As limits.finish does: at the second round the break is due, and counting starts again.
+  const playTime = {
+    done() {
+      const sinceBreak = play.state.save.playToday.sinceBreak + 1;
+      const due = sinceBreak >= 2;
+      play.state.change({ playToday: { ...play.state.save.playToday, sinceBreak: due ? 0 : sinceBreak } });
+      return due ? 'break' : null;
+    },
+  };
+  const play = setUp(5, playTime);
+  play.state.change({ parental: { limitMin: 0, breakEvery: 2 } });
+  const ends = () => play.said.filter(([name]) => name === 'ui.end').map((call) => call.at(-1));
+  const round = (leave) => {
+    play.game.start('plus-10', 'pick');
+    for (let i = 0; i < 8; i += 1) {
+      right(play);
+      if (leave && i === 7) play.game.leave();
+      play.arrive();
+    }
+  };
+  round(false);
+  // Home at once after the last answer of the round with the break.
+  round(true);
+  assert.deepEqual(ends(), [null]);
+  round(false);
+  assert.deepEqual(ends(), [null, 'break']);
+  round(false);
+  assert.deepEqual(ends(), [null, 'break', null]);
+});
