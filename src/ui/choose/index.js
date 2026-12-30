@@ -7,6 +7,7 @@ import 'pips-engine/ui/base/more-below.css';
 import './choose.css';
 import { openDialog } from 'pips-engine/ui/base/dialog.js';
 import { watchMore } from 'pips-engine/ui/base/more-below.js';
+import { ROUND_CHOICES } from '../../core/round.js';
 import { AREAS, practiceOf, STEPS, stepsOf } from '../../core/steps.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { stepName } from '../../i18n/sums.js';
@@ -46,13 +47,15 @@ function showRow(card) {
 }
 
 /**
- * The dialog in which a child or a parent picks a step and a way of answering.
- * @param {{ step: string, way: import('../../contracts.js').Way, stamps: string[],
- *   onPick: (step: string, way: import('../../contracts.js').Way) => void, onClose?: () => void }} options
+ * The dialog in which a child or a parent picks a step, a way of answering and how many rounds in a row.
+ * @param {{ step: string, way: import('../../contracts.js').Way, inARow: import('../../contracts.js').InARow, stamps: string[],
+ *   onPick: (step: string, way: import('../../contracts.js').Way, inARow: import('../../contracts.js').InARow) => void,
+ *   onClose?: () => void }} options
  * @returns {{ close(): void }}
  */
-export function openChoose({ step, way, stamps, onPick, onClose }) {
+export function openChoose({ step, way, inARow, stamps, onPick, onClose }) {
   let current = way;
+  let many = inARow;
   let unwatch = () => {};
   const { card, close } = openDialog({
     label: t('choose.title'),
@@ -80,6 +83,22 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
     ways.push(button);
   }
 
+  /** @type {HTMLButtonElement[]} */
+  const counts = ROUND_CHOICES.map((n) => {
+    const button = el('button', {
+      class: 'btn choose-count',
+      'data-key': `rounds-${n}`,
+      'aria-pressed': String(many === n),
+      'aria-label': n === 1 ? t('choose.oneRound') : t('choose.nRounds', { n }),
+      text: String(n),
+      onClick: () => {
+        many = n;
+        for (const other of counts) other.setAttribute('aria-pressed', String(other === button));
+      },
+    });
+    return button;
+  });
+
   /** A name as it breaks well: a list of numbers stays whole, and no word stands alone on the last line. */
   const spaced = (name) => name
     .replace(/\d+,.*\d/, (list) => list.replace(/ /g, '\u00a0'))
@@ -93,7 +112,7 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
   const ticked = new Set(before.length > 1 ? before : []);
   const start = (practice) => {
     close();
-    onPick(practice, current);
+    onPick(practice, current, many);
   };
 
   /** @type {Map<string, HTMLButtonElement>} */
@@ -191,6 +210,10 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
     el('div', { class: 'choose-head' }, [
       el('h2', { text: t('choose.title') }),
       el('div', { class: 'choose-ways' }, ways),
+      el('div', { class: 'choose-many', role: 'group', 'aria-label': t('choose.manyLabel') }, [
+        el('span', { class: 'choose-many-name', 'aria-hidden': 'true', text: t('choose.rounds') }),
+        ...counts,
+      ]),
     ]),
     mix,
     help,

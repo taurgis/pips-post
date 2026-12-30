@@ -5,6 +5,8 @@
 import { choices } from './choices.js';
 import { keyOf, stepsOf, sumOf } from './steps.js';
 
+/** How many rounds in a row can be chosen. The first is what a new player gets: docs/research/session-length.md. */
+export const ROUND_CHOICES = /** @type {const} */ ([1, 3, 5]);
 // Only the tests take these from here.
 // fallow-ignore-next-line unused-export
 export const LETTERS = 8;

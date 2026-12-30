@@ -33,8 +33,8 @@ export function createState(parts, { onApplied, onTakenOver }) {
   };
 
   return Object.assign(state, {
-    /** @param {string} step @param {import('../contracts.js').Way} way */
-    chose: (step, way) => onFresh(() => ({ step, way })),
+    /** @param {string} step @param {import('../contracts.js').Way} way @param {import('../contracts.js').InARow} inARow */
+    chose: (step, way, inARow) => onFresh(() => ({ step, way, inARow })),
     /** The sums of this step to ask again. @param {string} step @param {string[]} keys */
     keepSums: (step, keys) => onFresh(() => ({ kept: { ...state.save.kept, [step]: keys } })),
     /** A round is done. A mix counts for none of its steps. @param {string} step @param {boolean} stamp */

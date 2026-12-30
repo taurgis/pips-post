@@ -247,3 +247,47 @@ test('a mix is played to the end: no next step, no stamp, and no step counts a r
   play.game.again();
   assert.equal(play.game.now().round.step, 'plus-20+times-5');
 });
+
+/** Plays the round that is on to its card. */
+function playOut(play) {
+  while (!play.game.now().round.over) {
+    right(play);
+    play.arrive();
+  }
+  return play.said.at(-1);
+}
+
+test('rounds in a row: one card after each, one button to go on, and the whole row on the last', () => {
+  const play = setUp();
+  play.state.change({ inARow: 3 });
+  play.game.start('plus-10', 'pick');
+  // A mistake in the first round, so that the count of the row is not just the most there can be.
+  const { sum, options } = play.letter();
+  const wrong = options.find((option) => option !== sum.answer);
+  play.game.answer(wrong, options.indexOf(wrong));
+  let [name, card, , following] = playOut(play);
+  assert.deepEqual([name, card.turn, card.turns, card.first, card.of, following], ['ui.end', 1, 3, 7, 8, null]);
+  play.game.further();
+  assert.deepEqual(play.said.findLast(([who]) => who === 'ui.ask')[2], { at: 0, of: 8, turn: 2, turns: 3 });
+  [, card, , following] = playOut(play);
+  assert.deepEqual([card.turn, card.first, card.of, following], [2, 8, 8, null]);
+  play.game.further();
+  [, card, , following] = playOut(play);
+  assert.deepEqual([card.turn, card.first, card.of, card.ready, following], [3, 23, 24, true, 'minus-10']);
+  assert.equal(play.state.save.rounds['plus-10'], 3);
+  // There is no fourth round, and "once more" is a new row.
+  const asked = play.said.length;
+  play.game.further();
+  assert.equal(play.said.length, asked);
+  play.game.again();
+  assert.deepEqual(play.said.findLast(([who]) => who === 'ui.ask')[2], { at: 0, of: 8, turn: 1, turns: 3 });
+});
+
+test('the number picked with the step is remembered, and going on does nothing during a round', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'pick', 5);
+  assert.equal(play.state.save.inARow, 5);
+  const asked = play.said.length;
+  play.game.further();
+  assert.equal(play.said.length, asked);
+});
