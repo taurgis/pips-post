@@ -41,3 +41,20 @@ test('kept is merged for each step apart, like a field', () => {
   assert.deepEqual(merged.kept['plus-10'], ['plus 1 2', 'plus 2 3'], 'this tab changed this step: its list goes');
   assert.deepEqual(merged.kept['times-5'], ['times 2 5'], 'this tab did not change this step: the other tab\'s goes');
 });
+
+test('starting again in the other tab is not undone', () => {
+  const base = save({ stamps: ['plus-10'], rounds: { 'plus-10': 4, 'times-5': 1 }, kept: { 'times-5': ['times 1 5'] } });
+  const theirs = save({});
+  const untouched = mergeSaves(base, base, theirs);
+  assert.deepEqual([untouched.stamps, untouched.rounds, untouched.kept], [[], {}, {}]);
+  // Played here since: that round and that stamp count, what was there before does not.
+  const ours = save({ stamps: ['plus-10', 'minus-10'], rounds: { 'plus-10': 5, 'times-5': 1 }, kept: { 'times-5': ['times 1 5'] } });
+  const merged = mergeSaves(base, ours, theirs);
+  assert.deepEqual([merged.stamps, merged.rounds, merged.kept], [['minus-10'], { 'plus-10': 1 }, {}]);
+});
+
+test('play time of two tabs adds up', () => {
+  const today = (seconds, levels) => ({ day: '2026-12-30', seconds, bonus: 0, levels, sinceBreak: levels });
+  const merged = mergeSaves(save({ playToday: today(100, 1) }), save({ playToday: today(160, 2) }), save({ playToday: today(130, 1) }));
+  assert.deepEqual(merged.playToday, today(190, 2));
+});

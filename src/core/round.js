@@ -5,8 +5,11 @@
 import { choices } from './choices.js';
 import { keyOf, stepOf, sumOf } from './steps.js';
 
+// Only the tests take these from here.
+// fallow-ignore-next-line unused-export
 export const LETTERS = 8;
 /** So many sums that went wrong come back at the end of the same round. */
+// fallow-ignore-next-line unused-export
 export const MOST_BACK = 3;
 /** So many sums of an earlier day are mixed in. */
 const FROM_BEFORE = 3;

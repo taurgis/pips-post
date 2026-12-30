@@ -1,85 +1,40 @@
-/** @file The settings and the grown-ups corner: the engine's screens, with this game's callbacks. */
+/** @file The settings, the grown-ups corner and the cards: pips-engine's `app/around.js`, with this game's parts. */
 
+import { createAround } from 'pips-engine/app/around.js';
 import { levelLimits } from 'pips-engine/platform/play-limits.js';
+import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
+
+/** Reading aloud comes with task T15. */
+const NO_VOICE = { speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} };
+
+/** The screens as they are; a test passes its own, so that it needs no page. */
+const SCREENS = { createPrompts, createSettings };
 
 /**
  * @param {Object} deps
  * @param {HTMLElement} deps.root
- * @param {ReturnType<typeof import('./state.js').createState>} deps.state
- * @param {ReturnType<typeof import('../audio/index.js').createAudio>} deps.audio
- * @param {ReturnType<typeof import('../platform/store.js').createStore>} deps.store
+ * @param {{ push(kind: string, onBack: () => void): () => void }} deps.back the device's back button
  * @param {ReturnType<typeof import('pips-engine/platform/shell.js').createInstall>} deps.install
- * @param {() => void} deps.onClose the start screen draws itself again
- * @param {typeof createSettings} [deps.createSettings] a test passes its own
- * @param {typeof createPrompts} [deps.createPrompts] a test passes its own
- * @returns {{ openSettings(name: string): void, moreTime(granted: () => void): void, tired(again: () => void): void }}
+ * @param {() => ReturnType<typeof import('./state.js').createState>} deps.state
+ * @param {() => boolean} deps.playing a round is on the screen
+ * @param {(name: any, detail?: any) => void} deps.sfx
+ * @param {() => void} deps.onClose the settings were closed
+ * @param {typeof SCREENS} [deps.screens]
  */
-export function createMenus({
-  root, state, audio, store, install, onClose,
-  createSettings: makeSettings = createSettings,
-  createPrompts: makePrompts = createPrompts,
-}) {
-  const onLayer = () => () => {};
-  const prompts = makePrompts({
-    onLayer,
-    onReadAloud: () => {},
-    canReadAloud: () => false,
-  });
-
-  /** More play time today, stored at once. */
-  function giveExtraTime() {
-    state.keep({ playToday: levelLimits.more(state.get()) });
-    state.store();
-  }
-
-  /** The sum, and then more time. @param {() => void} granted runs after the right answer only */
-  function moreTime(granted) {
-    prompts.askGrownUp(() => {
-      giveExtraTime();
-      granted();
-    });
-  }
-
-  /** Today's time is used up: say so, and a grown-up can add some right there.
-   *  @param {() => void} again what was asked for */
-  function tired(again) {
-    prompts.tired({ onMoreTime: () => moreTime(() => prompts.added({ onPlay: again })) });
-  }
-
-  const settings = makeSettings(root, {
-    getSave: () => state.get(),
-    onChange(patch) {
-      const next = { ...patch };
-      if ('muted' in next) next.soundChosen = true;
-      state.change(next);
-      if (patch.muted === false) audio.sfx('button', { keep: true });
-    },
-    onReset: () => {
-      state.reset();
-      onClose();
-    },
-    onExport: () => store.exportText(),
-    onImport: (text) => store.importText(text),
-    storageWorks: () => store.works(),
-    hasVoice: () => false,
-    onVoices: () => {},
-    onSfx: (name) => audio.sfx(name),
-    installWay: () => install.way(),
-    offlineReady: () => install.offlineReady(),
-    onInstall: () => install.ask(),
-    onInstallChange: (listener) => install.onChange(listener),
+export function createMenus({ root, back, install, state, playing, sfx, onClose, screens = SCREENS }) {
+  const around = createAround({
+    back, install, state, playing, sfx,
+    reader: NO_VOICE,
+    createPrompts: screens.createPrompts,
+    createSettings: (callbacks) => screens.createSettings(root, callbacks),
+    limits: levelLimits,
+    store: { exportSave, importSave, resetProgress, storageWorks },
+    // This game sends no crash reports.
     crashAvailable: () => false,
-    onExtraTime: giveExtraTime,
-    onLayer,
-    onClose,
+    onSettingsClosed: onClose,
   });
-
-  return {
-    /** @param {string} name 'settings' for the gear, 'language' for the globe */
-    openSettings: (name) => settings.open(name === 'language' ? 'language' : 'settings'),
-    moreTime,
-    tired,
-  };
+  around.mountSettings();
+  return around;
 }

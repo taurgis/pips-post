@@ -1,9 +1,14 @@
 /**
- * @file The save, kept in the browser under one key with a backup copy. The only file that touches
- * browser storage. The other Pip games live on the same origin: only the two keys below are ever read
- * or written, and storage is never cleared. A field that is not in `sanitize()` is not stored.
+ * @file The save: what this game keeps, and under which key. The storage itself, with its backup copy,
+ * export and restore, is the engine's (`pips-engine/platform/store.js`).
+ * The other Pip games live on the same origin: only the key below and its backup are ever read or
+ * written, and storage is never cleared.
+ *
+ * A field that is not listed in `sanitize()` is not stored.
  */
 
+import { createFields, isObject } from 'pips-engine/platform/save-fields.js';
+import { createStore } from 'pips-engine/platform/store.js';
 import { MOST_KEPT } from '../core/round.js';
 import { STEPS, stepOf, sumOf } from '../core/steps.js';
 import { LOCALE_IDS } from '../i18n/index.js';
@@ -11,11 +16,16 @@ import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
 import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
 
 const KEY = 'pip-post.v1';
-const BACKUP_KEY = 'pip-post.v1.backup';
 /** In every copy, and part of its checksum: a copy of another Pip game is refused here, and ours there. */
 const GAME = 'pips-post';
 /** Never raise it on its own: a new field needs no new version. */
 const VERSION = 1;
+
+/** The fields that every Pip game keeps in the same way. This game has no clever moments. */
+const fields = createFields({
+  volumes: DEFAULT_VOLUMES, locales: LOCALE_IDS, qualities: QUALITY_CHOICES, limits: LIMIT_CHOICES, breaks: BREAK_CHOICES,
+  feats: [],
+});
 
 /**
  * @typedef {Object} Save
@@ -36,12 +46,9 @@ const VERSION = 1;
  * @property {boolean} leftHanded buttons on the other side
  * @property {{ limitMin: number, breakEvery: number }} parental daily limit and break reminder, 0 = off
  * @property {{ day: string, seconds: number, bonus: number, levels: number, sinceBreak: number }} playToday today's counters
+ * @property {boolean} crashReports always false: this game reports nothing
+ * @property {boolean} crashPromptDismissed always false: nothing is asked
  */
-
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-/** A whole number from 0 to `max`, or 0. @param {unknown} value @param {number} max */
-const count = (value, max) => (Number.isFinite(value) ? Math.max(0, Math.min(max, Math.floor(/** @type {number} */ (value)))) : 0);
 
 /** Only steps that exist, each value checked by `read`, which gives undefined for "leave it out". */
 function perStep(input, read) {
@@ -54,137 +61,50 @@ const keptList = (value) => {
   return list.length ? [...new Set(list)].slice(-MOST_KEPT) : undefined;
 };
 
-/** The volume sliders, each from 0 to 1; a odd value falls back on its own default. */
-function mix(input) {
-  const raw = isObject(input) ? input : {};
-  return /** @type {{ master: number, music: number, sfx: number }} */ (Object.fromEntries(
-    Object.entries(DEFAULT_VOLUMES).map(([name, fallback]) => (
-      [name, Number.isFinite(raw[name]) ? Math.max(0, Math.min(1, raw[name])) : fallback])),
-  ));
-}
-
-/** The daily limit and the break reminder; a value that is not a choice falls back on 0 (off). */
-function parental(input) {
-  const raw = isObject(input) ? input : {};
-  return {
-    limitMin: LIMIT_CHOICES.includes(raw.limitMin) ? /** @type {number} */ (raw.limitMin) : 0,
-    breakEvery: BREAK_CHOICES.includes(raw.breakEvery) ? /** @type {number} */ (raw.breakEvery) : 0,
-  };
-}
-
-/** Today's counters; a day that is not YYYY-MM-DD and numbers that are not whole count for nothing. */
-function playToday(input) {
-  const raw = isObject(input) ? input : {};
-  return {
-    day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '',
-    seconds: count(raw.seconds, 86400),
-    bonus: count(raw.bonus, 1440),
-    levels: count(raw.levels, 9999),
-    sinceBreak: count(raw.sinceBreak, 9999),
-  };
-}
-
-/** Whatever was stored, as a save that the game can use. @returns {Save} */
+/**
+ * Any value in, a complete and safe save out. A bad field falls back on its own. The order of the fields
+ * is part of the checksum of a save: never sort them.
+ *
+ * @param {unknown} input
+ * @returns {Save}
+ */
+// Exported for the tests, which make saves with it.
+// fallow-ignore-next-line unused-export
 export function sanitize(input) {
-  const raw = isObject(input) ? input : {};
-  const localeChosen = raw.localeChosen === true && LOCALE_IDS.includes(raw.locale);
+  const outer = isObject(input) ? input : {};
+  // A save from before the engine's store arrives with its envelope: `isOld` has checked its seal.
+  const raw = 'seal' in outer ? (isObject(outer.data) ? outer.data : {}) : outer;
   return {
     step: stepOf(raw.step) ? raw.step : '',
     way: raw.way === 'type' ? 'type' : 'pick',
     kept: perStep(raw.kept, keptList),
     stamps: STEPS.map(({ id }) => id).filter((id) => Array.isArray(raw.stamps) && raw.stamps.includes(id)),
     rounds: perStep(raw.rounds, (n) => (Number.isInteger(n) && n > 0 ? Math.min(n, 99999) : undefined)),
-    muted: raw.muted !== false,
-    soundChosen: raw.soundChosen === true,
-    mix: mix(raw.mix),
-    locale: localeChosen ? /** @type {string} */ (raw.locale) : 'en',
-    localeChosen,
-    quality: /** @type {any} */ (QUALITY_CHOICES.includes(raw.quality) ? raw.quality : 'auto'),
-    calm: raw.calm === true,
-    extraClear: raw.extraClear === true,
-    readAloud: raw.readAloud !== false,
-    leftHanded: raw.leftHanded === true,
-    parental: parental(raw.parental),
-    playToday: playToday(raw.playToday),
+    // This game has always taken `muted: false` for sound on, with or without `soundChosen`.
+    ...fields.settings({ ...raw, muted: raw.muted !== false, soundChosen: raw.soundChosen === true || raw.muted === false }),
   };
 }
 
-function checksum(text) {
+/** The check of a save from before the engine's store: djb2 over the name of the game and the data. */
+function oldSeal(data) {
+  const text = `${GAME}${JSON.stringify(data)}`;
   let hash = 5381;
   for (let i = 0; i < text.length; i += 1) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
   return hash.toString(16);
 }
 
-const sealOf = (data) => checksum(`${GAME}${JSON.stringify(data)}`);
+/** Whether a text without the engine's check is a whole save of this game from before. */
+const isOld = (parsed) => parsed.game === GAME && parsed.version === VERSION && parsed.seal === oldSeal(parsed.data);
 
-/** The save as text. @param {Partial<Save>} save */
-export function pack(save) {
-  const data = sanitize(save);
-  return JSON.stringify({ game: GAME, version: VERSION, data, seal: sealOf(data) });
-}
-
-/** The save out of a text, or null when it is not a whole copy of this game. @param {string | null} text */
-export function unpack(text) {
-  try {
-    const copy = JSON.parse(text ?? '');
-    return copy.game === GAME && copy.seal === sealOf(copy.data) ? sanitize(copy.data) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** @param {Storage | undefined} [storage] tests hand in their own */
-export function createStore(storage = globalThis.localStorage) {
-  const read = (key) => {
-    try { return storage?.getItem(key) ?? null; } catch { return null; }
-  };
-  return {
-    /** @returns {Save} */
-    load: () => unpack(read(KEY)) ?? unpack(read(BACKUP_KEY)) ?? sanitize({}),
-    /** @param {Save} save @returns {boolean} whether it was stored: a full or closed storage never stops the game */
-    store(save) {
-      try {
-        const before = read(KEY);
-        // Only a whole copy replaces the backup.
-        if (unpack(before)) storage.setItem(BACKUP_KEY, before);
-        storage.setItem(KEY, pack(save));
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    /** The save of now as text, for an adult to keep. @returns {string} */
-    exportText: () => pack(unpack(read(KEY)) ?? unpack(read(BACKUP_KEY)) ?? sanitize({})),
-    /**
-     * A copy that an adult kept, put back. An import that is not whole changes nothing.
-     * @param {string} text @returns {'ok'|'invalid'|'storage_failed'}
-     */
-    importText(text) {
-      const save = unpack(text);
-      if (!save) return 'invalid';
-      try {
-        const before = read(KEY);
-        if (unpack(before)) storage.setItem(BACKUP_KEY, before);
-        storage.setItem(KEY, pack(save));
-        return 'ok';
-      } catch {
-        return 'storage_failed';
-      }
-    },
-    /** @returns {boolean} whether a store and a read back succeeded */
-    works() {
-      try {
-        const before = read(KEY);
-        storage.setItem(KEY, before ?? pack(sanitize({})));
-        return read(KEY) !== null;
-      } catch {
-        return false;
-      }
-    },
-    /**
-     * Starting again: the progress goes, the choices and today's play time stay.
-     * @param {Save} save @returns {Save}
-     */
-    reset: (save) => ({ ...save, step: '', kept: {}, stamps: [], rounds: {} }),
-  };
-}
+/** What the game does with its save: `pips-engine/platform/store.js` says what each does. */
+export const {
+  loadStore, readStored, watchStore, saveStore, storageWorks, exportSave, importSave, resetProgress,
+} = createStore({
+  key: KEY,
+  game: GAME,
+  version: VERSION,
+  sanitize,
+  beforeEnvelopes: isOld,
+  // What starting again empties; the grown-up's choices and today's play time stay.
+  fresh: () => ({ step: '', kept: {}, stamps: [], rounds: {} }),
+});

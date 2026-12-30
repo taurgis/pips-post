@@ -1,117 +1,74 @@
-/** What the game remembers, stored at once and read back by the next visit. */
+/**
+ * The state as this game wires it: its store, its preferences, what a round brings and its two tabs.
+ * The rules of the state itself are tested in pips-engine.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
 import { createState } from '../../src/app/state.js';
-import { createStore } from '../../src/platform/store.js';
-import { memory } from '../helpers/fakes.mjs';
+import { loadStore, resetProgress } from '../../src/platform/store.js';
 
-/** A window that can tell a tab that another one wrote. */
-function fakeWindow() {
-  const listeners = new Map();
-  return {
-    addEventListener: (name, listener) => listeners.set(name, listener),
-    tell: (key) => listeners.get('storage')?.({ key }),
+function openTab() {
+  const seen = { muted: [], calm: [], quality: [], applied: 0, takenOver: 0 };
+  const parts = {
+    audio: { setVolumes() {}, setMuted: (muted) => seen.muted.push(muted) },
+    board: { setCalm: (calm) => seen.calm.push(calm), setExtraClear() {}, setQuality: (quality) => seen.quality.push(quality) },
   };
+  const state = createState(parts, { onApplied: () => { seen.applied += 1; }, onTakenOver: () => { seen.takenOver += 1; } });
+  return { state, seen };
 }
 
-test('sound starts off, and a choice is there on the next visit', () => {
-  const storage = /** @type {any} */ (memory());
-  const state = createState(createStore(storage));
-  assert.equal(state.get().muted, true);
-  state.mute(false);
-  assert.equal(createState(createStore(storage)).get().muted, false);
+function setUp() {
+  const browser = installBrowser();
+  return { browser, ...openTab() };
+}
+
+const today = (seconds) => ({ day: '2026-12-30', seconds, bonus: 0, levels: 0, sinceBreak: 0 });
+
+test('change stores the fields and applies them at once', () => {
+  const { browser, state, seen } = setUp();
+  state.change({ muted: false, soundChosen: true, calm: true, leftHanded: true, quality: 'saver' });
+  assert.equal(loadStore().calm, true);
+  assert.deepEqual([seen.muted.at(-1), seen.calm.at(-1), seen.quality.at(-1), seen.applied], [false, true, 'saver', 1]);
+  assert.ok(browser.document.documentElement.classList.contains('calm'));
+  assert.ok(browser.document.documentElement.classList.contains('left-handed'));
 });
 
-test('change stores the settings, and onChange hears about it', () => {
-  const storage = /** @type {any} */ (memory());
-  const state = createState(createStore(storage));
-  const seen = [];
-  const stop = state.onChange((save) => seen.push(save));
-  state.change({ calm: true, leftHanded: true, quality: 'saver' });
-  assert.equal(state.get().calm, true);
-  assert.equal(state.get().leftHanded, true);
-  assert.equal(state.get().quality, 'saver');
-  assert.equal(seen.length, 1);
-  assert.equal(seen[0].calm, true);
-  assert.equal(createState(createStore(storage)).get().calm, true, 'stored for the next visit');
-  stop();
-  state.change({ calm: false });
-  assert.equal(seen.length, 1, 'after stop the listener hears nothing');
+test('a round counts, a stamp once', () => {
+  const { state } = setUp();
+  state.finished('plus-10', true);
+  state.finished('plus-10', true);
+  assert.equal(loadStore().rounds['plus-10'], 2);
+  assert.deepEqual(loadStore().stamps, ['plus-10']);
 });
 
-test('two tabs on one storage each earn a stamp, and both stamps stay', () => {
-  const storage = /** @type {any} */ (memory());
-  const here = createState(createStore(storage));
-  const there = createState(createStore(storage));
+test('two tabs: stamps of both stay, and the other tab hears of them', () => {
+  const { browser, state: here, seen } = setUp();
+  const { state: there } = openTab();
   here.finished('plus-10', true);
   there.finished('times-5', true);
-  assert.deepEqual(there.get().stamps.sort(), ['plus-10', 'times-5'], 'the second write merges the first');
-  assert.deepEqual(createState(createStore(storage)).get().stamps.sort(), ['plus-10', 'times-5']);
+  assert.deepEqual([...loadStore().stamps].sort(), ['plus-10', 'times-5']);
+  browser.window.dispatch('storage', { key: 'pip-post.v1' });
+  assert.deepEqual([...here.save.stamps].sort(), ['plus-10', 'times-5']);
+  assert.ok(seen.takenOver > 0);
 });
 
-test('two tabs count rounds, and the higher number stays', () => {
-  const storage = /** @type {any} */ (memory());
-  const here = createState(createStore(storage));
-  const there = createState(createStore(storage));
-  here.finished('plus-10', false);
-  here.finished('plus-10', false);
-  there.finished('plus-10', false);
-  assert.equal(createState(createStore(storage)).get().rounds['plus-10'], 2, 'the higher number, not the sum');
+test('two tabs: starting again in one stays so, and what is played in the other after counts', () => {
+  const { state: here } = setUp();
+  here.finished('plus-10', true);
+  const { state: there } = openTab();
+  there.replace(resetProgress(there.save));
+  here.keepSums('times-5', ['times 7 5']);
+  assert.deepEqual([loadStore().stamps, loadStore().rounds], [[], {}]);
+  assert.deepEqual(loadStore().kept, { 'times-5': ['times 7 5'] });
 });
 
-test('a storage event from another tab is caught up and told', () => {
-  const storage = /** @type {any} */ (memory());
-  const win = fakeWindow();
-  const here = createState(createStore(storage), /** @type {any} */ (win));
-  const there = createState(createStore(storage));
-  const seen = [];
-  here.onChange((save) => seen.push(save));
-  there.finished('plus-10', true);
-  assert.equal(here.get().stamps.length, 0, 'here has not heard yet');
-  win.tell('pip-post.v1');
-  assert.deepEqual(here.get().stamps, ['plus-10']);
-  assert.equal(seen.length, 1, 'the listener hears about the other tab');
-});
-
-test('a write here does not wipe what another tab stored', () => {
-  const storage = /** @type {any} */ (memory());
-  const here = createState(createStore(storage));
-  const there = createState(createStore(storage));
-  there.finished('plus-10', true);
-  here.change({ calm: true });
-  const save = createState(createStore(storage)).get();
-  assert.deepEqual(save.stamps, ['plus-10'], 'the other tab\'s stamp stays');
-  assert.equal(save.calm, true, 'and this tab\'s choice is stored too');
-});
-
-test('keep holds fields without writing or telling, and store writes them', () => {
-  const storage = /** @type {any} */ (memory());
-  const state = createState(createStore(storage));
-  const seen = [];
-  state.onChange((save) => seen.push(save));
-  state.keep({ playToday: { day: '2025-01-01', seconds: 42, bonus: 0, levels: 1, sinceBreak: 1 } });
-  assert.equal(state.get().playToday.seconds, 42, 'held in the save');
-  assert.equal(seen.length, 0, 'no listener hears about it');
-  assert.equal(createState(createStore(storage)).get().playToday.seconds, 0, 'not stored yet');
-  state.store();
-  assert.equal(seen.length, 0, 'store tells no listener either');
-  assert.equal(createState(createStore(storage)).get().playToday.seconds, 42, 'stored after store()');
-});
-
-test('a change after keep stores both', () => {
-  const storage = /** @type {any} */ (memory());
-  const state = createState(createStore(storage));
-  state.keep({ playToday: { day: '2025-01-01', seconds: 42, bonus: 0, levels: 1, sinceBreak: 1 } });
-  state.change({ calm: true });
-  const save = createState(createStore(storage)).get();
-  assert.equal(save.playToday.seconds, 42, 'the kept field is stored too');
-  assert.equal(save.calm, true);
-});
-
-test('store without keep writes nothing', () => {
-  const storage = /** @type {any} */ (memory());
-  const state = createState(createStore(storage));
-  const before = storage.held.size;
-  state.store();
-  assert.equal(storage.held.size, before, 'nothing to write');
+test('two tabs: the play time of both adds up', () => {
+  const { state: here } = setUp();
+  const { state: there } = openTab();
+  here.keep({ playToday: today(60) });
+  there.keep({ playToday: today(90) });
+  here.store();
+  there.store();
+  assert.equal(loadStore().playToday.seconds, 150);
 });

@@ -2,10 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createScreens } from '../../src/app/screens.js';
-import { createState } from '../../src/app/state.js';
 import { localDay } from '../../src/shared/play-time.js';
-import { createStore } from '../../src/platform/store.js';
-import { memory } from '../helpers/fakes.mjs';
+import { newState } from '../helpers/fakes.mjs';
 
 function setUp() {
   const calls = [];
@@ -18,7 +16,7 @@ function setUp() {
   const audio = { scene: (name) => calls.push(['audio.scene', name]) };
   let chooseCount = 0;
   const choose = () => { chooseCount += 1; calls.push(['choose']); };
-  const state = createState(createStore(memory()));
+  const state = newState();
   const started = [];
   const game = { start: (step, way) => { started.push([step, way]); calls.push(['game.start', step, way]); }, leave: () => calls.push(['game.leave']) };
   const tired = (again) => { asked.push(again); };
@@ -109,7 +107,7 @@ test('with the day used up no way leads to a round, until a grown-up gives time'
   screens.start('plus-20', 'pick');
   assert.deepEqual([started, choose(), asked.length], [[], 0, 3]);
   assert.equal(screens.open, 'home');
-  state.change({ playToday: { ...state.get().playToday, bonus: 15 } });
+  state.change({ playToday: { ...state.save.playToday, bonus: 15 } });
   asked[1]();
   assert.deepEqual(started, [['times-5', 'type']], 'the round that was asked for');
 });

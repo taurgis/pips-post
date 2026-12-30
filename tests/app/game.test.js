@@ -2,11 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame } from '../../src/app/game.js';
-import { createState } from '../../src/app/state.js';
 import { SOUNDS } from '../../src/audio/effects.js';
 import { STEPS } from '../../src/core/steps.js';
-import { createStore } from '../../src/platform/store.js';
-import { dice, memory } from '../helpers/fakes.mjs';
+import { dice, newState } from '../helpers/fakes.mjs';
 
 function setUp(seed = 5, playTime = undefined) {
   const said = [];
@@ -14,7 +12,7 @@ function setUp(seed = 5, playTime = undefined) {
   let arrive = null;
   const street = { ...note('street', ['next', 'type', 'shake', 'cheer', 'hurry']), bring(place, done) { said.push(['street.bring', place]); arrive = done; } };
   const ui = note('ui', ['ask', 'type', 'right', 'wrong', 'help', 'end', 'setStep']);
-  const state = createState(createStore(/** @type {any} */ (memory())));
+  const state = newState();
   const heard = [];
   const game = createGame(/** @type {any} */ ({ ui, street, state, playTime, dice: dice(seed), sfx: (name) => { heard.push(name); } }));
   return {
@@ -45,9 +43,9 @@ test('every step can be played to the end, both ways', () => {
       }
       assert.equal(play.said.at(-1)[0], 'ui.end', `${id} ${way}`);
       assert.equal(play.said.at(-1)[1].first, 8);
-      assert.equal(play.state.get().rounds[id], 1);
+      assert.equal(play.state.save.rounds[id], 1);
       // A stamp is only for typing.
-      assert.deepEqual(play.state.get().stamps, way === 'type' ? [id] : []);
+      assert.deepEqual(play.state.save.stamps, way === 'type' ? [id] : []);
     }
   }
 });
@@ -111,7 +109,7 @@ test('a mistake shows the picture, the second one tells, and the sum is kept', (
   play.game.answer(two[0], two[1]);
   assert.equal(play.said.at(-1)[3], true);
   assert.equal(play.game.now().round.letters.length, 9);
-  assert.equal(play.state.get().kept['times-5'].length, 1);
+  assert.equal(play.state.save.kept['times-5'].length, 1);
   assert.ok(!play.names().includes('street.bring'));
   right(play);
   assert.ok(play.names().includes('street.bring'));
@@ -217,8 +215,8 @@ test('a last letter that was right counts, also when the child leaves before Pip
   }
   play.game.leave();
   play.arrive();
-  assert.equal(play.state.get().rounds['plus-10'], 1);
-  assert.deepEqual(play.state.get().stamps, ['plus-10']);
+  assert.equal(play.state.save.rounds['plus-10'], 1);
+  assert.deepEqual(play.state.save.stamps, ['plus-10']);
   assert.ok(!play.names().includes('ui.end'));
 });
 

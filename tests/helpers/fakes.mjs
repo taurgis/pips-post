@@ -1,4 +1,12 @@
-/** @file What the tests share: dice that repeat, and a storage that is not the browser's. */
+/** @file What the tests share: dice that repeat, a storage that is not the browser's, and a state on it. */
+import { installBrowser } from 'pips-engine/testing/fake-browser.js';
+import { createState } from '../../src/app/state.js';
+
+/** The game's state on a device of its own. */
+export function newState() {
+  installBrowser();
+  return createState({ audio: { setVolumes() {}, setMuted() {} }, board: null }, { onApplied() {} });
+}
 
 /** The same numbers every time. @param {number} seed */
 export const dice = (seed) => () => {

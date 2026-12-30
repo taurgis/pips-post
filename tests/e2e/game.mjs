@@ -23,28 +23,39 @@ export function serveGame() {
     await browser?.close();
     await server?.close();
   });
-  /** @param {{ width: number, height: number }} viewport @param {string} [hash] such as `times-5/type` */
+  /**
+   * @param {{ width: number, height: number }} viewport @param {string} [hash] such as `times-5/type`
+   * @returns {Promise<{ page: import('playwright').Page, problems: string[], another(): Promise<import('playwright').Page> }>}
+   *   `another`: a second tab on the same device
+   */
   return async (viewport, hash = '') => {
     const url = server.resolvedUrls.local[0];
-    const page = await browser.newPage({ viewport, hasTouch: true, locale: 'nl-BE' });
+    const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-BE' });
     /** Anything that went wrong. */
     const problems = [];
-    page.on('pageerror', (error) => problems.push(error.message));
-    page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
-    page.on('request', (request) => {
-      if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(url).origin) problems.push(`request to ${request.url()}`);
-    });
-    await page.addInitScript(() => {
-      let seed = 7;
-      const dice = () => {
-        seed = (seed * 16807) % 2147483647;
-        return seed / 2147483647;
-      };
-      /** @type {any} */ (window).__PIP_TEST__ = { dice, attach: (parts) => { /** @type {any} */ (window).__pip = parts; } };
-    });
-    await page.goto(`${url}#${hash}`);
-    await page.waitForFunction(() => /** @type {any} */ (window).__pip);
-    return { page, problems };
+    const tab = async (address) => {
+      const page = await context.newPage();
+      page.on('pageerror', (error) => problems.push(error.message));
+      page.on('console', (message) => { if (message.type() === 'error') problems.push(message.text()); });
+      page.on('request', (request) => {
+        if (/^https?:/.test(request.url()) && new URL(request.url()).origin !== new URL(url).origin) problems.push(`request to ${request.url()}`);
+      });
+      await page.addInitScript(() => {
+        let seed = 7;
+        const dice = () => {
+          seed = (seed * 16807) % 2147483647;
+          return seed / 2147483647;
+        };
+        /** @type {any} */ (window).__PIP_TEST__ = { dice, attach: (parts) => { /** @type {any} */ (window).__pip = parts; } };
+      });
+      await page.goto(address);
+      await page.waitForFunction(() => /** @type {any} */ (window).__pip);
+      return page;
+    };
+    const page = await tab(`${url}#${hash}`);
+    // Closing the one tab a test knows closes its device too.
+    page.once('close', () => context.close().catch(() => {}));
+    return { page, problems, another: () => tab(url) };
   };
 }
 

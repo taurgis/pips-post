@@ -1,21 +1,81 @@
-/** The save: what is odd is left out, a broken copy costs nothing, and the other Pip games are left alone. */
+/**
+ * The save as this game keeps it. How it is stored, backed up, exported and restored is the engine's,
+ * with its tests; here: the key, the fields, starting again, and the saves from before.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, pack, sanitize, unpack } from '../../src/platform/store.js';
+import { readFileSync } from 'node:fs';
+import {
+  exportSave, importSave, loadStore, resetProgress, sanitize, saveStore, storageWorks,
+} from '../../src/platform/store.js';
 import { memory } from '../helpers/fakes.mjs';
 
 const KEY = 'pip-post.v1';
-const SAVE = {
-  step: 'times-5', way: 'type', kept: { 'times-5': ['times 7 5'] }, stamps: ['plus-10'], rounds: { 'plus-10': 3 }, muted: false,
-};
-/** What a save that was never written looks like: every field at its default. */
-const DEFAULT = sanitize({});
+/** A fresh device, or one that holds these texts. @param {Record<string, string>} [start] */
+function device(start) {
+  const storage = memory(start);
+  globalThis.window = /** @type {any} */ ({ localStorage: storage });
+  return storage;
+}
 
-test('a save comes back as it was', () => {
-  const store = createStore(memory());
-  assert.equal(store.load().step, '');
-  assert.equal(store.store(SAVE), true);
-  assert.deepEqual(store.load(), { ...DEFAULT, ...SAVE });
+/** Written by the game as it was before the engine's store, never to be written again. */
+const OLD = JSON.parse(readFileSync(new URL('./old-saves.json', import.meta.url), 'utf8'));
+/** What a device held in an old save, with the two fields that came with the engine. */
+const held = (text) => ({ ...JSON.parse(text).data, crashReports: false, crashPromptDismissed: false });
+
+test('saves from before are read, every field as it was', () => {
+  for (const name of ['empty', 'half', 'full']) {
+    device({ [KEY]: OLD[name] });
+    const { step, way, kept, stamps, rounds, ...settings } = held(OLD[name]);
+    assert.deepEqual(loadStore(), { step, way, kept, stamps, rounds, ...settings }, name);
+  }
+  device({ [KEY]: OLD.full });
+  assert.equal(loadStore().playToday.seconds, 754);
+  assert.equal(loadStore().stamps.length, 18);
+});
+
+test('a damaged save from before is not believed, and the backup is read', () => {
+  device({ [KEY]: OLD.wrongSeal });
+  assert.deepEqual(loadStore(), sanitize({}));
+  device({ [KEY]: OLD.wrongSeal, [`${KEY}.backup`]: OLD.full });
+  assert.equal(loadStore().step, 'times-5');
+});
+
+test('a child hears what they heard before, however sound and its choice stood', () => {
+  assert.equal(OLD.sound.length, 4);
+  for (const { muted, soundChosen, text, heardMuted } of OLD.sound) {
+    device({ [KEY]: text });
+    assert.equal(loadStore().muted, heardMuted, `muted ${muted}, chosen ${soundChosen}`);
+    // And it stays so once it is written again.
+    saveStore(loadStore());
+    assert.equal(loadStore().muted, heardMuted, `written again: muted ${muted}, chosen ${soundChosen}`);
+  }
+});
+
+test('the first write keeps the old save as the backup', () => {
+  const storage = device({ [KEY]: OLD.full });
+  saveStore({ ...loadStore(), step: 'plus-10' });
+  assert.equal(storage.held.get(`${KEY}.backup`), OLD.full);
+  assert.equal(loadStore().step, 'plus-10');
+});
+
+test('a copy that was kept before can still be put back', () => {
+  device();
+  assert.equal(importSave(OLD.full).status, 'ok');
+  assert.equal(loadStore().stamps.length, 18);
+  assert.equal(importSave(OLD.wrongSeal).status, 'invalid');
+  assert.equal(importSave(OLD.full.replace('pips-post', 'pips-penguins')).status, 'invalid');
+});
+
+test('a save comes back as it was, under our two keys only', () => {
+  const storage = device({ 'pip-penguins.v1': 'theirs' });
+  const save = sanitize({ step: 'times-5', way: 'type', kept: { 'times-5': ['times 7 5'] }, stamps: ['plus-10'], rounds: { 'plus-10': 3 } });
+  assert.equal(saveStore(save), true);
+  assert.equal(saveStore(save), true);
+  assert.deepEqual(loadStore(), save);
+  assert.deepEqual([...storage.held.keys()].sort(), ['pip-penguins.v1', KEY, `${KEY}.backup`]);
+  assert.equal(storage.held.get('pip-penguins.v1'), 'theirs');
+  assert.equal(storageWorks(), true);
 });
 
 test('odd things are left out, and the rest stays', () => {
@@ -24,134 +84,43 @@ test('odd things are left out, and the rest stays', () => {
     kept: { 'plus-10': ['plus 1 2', 'plus 1 2', 'boo', 4], 'x': ['plus 1 2'], 'minus-10': 'text' }, rounds: { 'plus-10': -1, 'minus-10': 2 },
   });
   assert.deepEqual(save, {
-    ...DEFAULT, step: '', way: 'pick', kept: { 'plus-10': ['plus 1 2'] }, stamps: ['plus-10'], rounds: { 'minus-10': 2 }, muted: true,
+    ...sanitize({}), step: '', way: 'pick', kept: { 'plus-10': ['plus 1 2'] }, stamps: ['plus-10'], rounds: { 'minus-10': 2 }, muted: true,
   });
-  for (const odd of [null, 3, 'x', []]) assert.deepEqual(sanitize(odd), DEFAULT);
+  for (const odd of [null, 3, 'x', [], { seal: 'x' }, { seal: 'x', data: 4 }]) assert.deepEqual(sanitize(odd), sanitize({}));
 });
 
-test('every new field falls back on its own when its value is odd', () => {
-  const odd = sanitize({
-    soundChosen: 'yes',
-    mix: { master: 9, music: -1, sfx: 'loud' },
-    localeChosen: true,
-    locale: 'xx',
-    quality: 'ultra',
-    calm: 'yes',
-    extraClear: 1,
-    readAloud: 0,
-    leftHanded: 'true',
-    parental: { limitMin: 7, breakEvery: 3 },
-    playToday: { day: 'today', seconds: -5, bonus: 1e9, levels: 2.7, sinceBreak: 'x' },
+test('starting again takes the progress and leaves the choices and the play time', () => {
+  device();
+  const save = sanitize({
+    step: 'times-5', kept: { 'times-5': ['times 7 5'] }, stamps: ['plus-10'], rounds: { 'plus-10': 3 }, leftHanded: true,
+    parental: { limitMin: 15, breakEvery: 0 }, playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
   });
-  assert.equal(odd.soundChosen, false);
-  assert.deepEqual(odd.mix, { master: 1, music: 0, sfx: 0.8 });
-  assert.equal(odd.localeChosen, false, 'a locale that is not known does not count as chosen');
-  assert.equal(odd.locale, 'en');
-  assert.equal(odd.quality, 'auto');
-  assert.equal(odd.calm, false);
-  assert.equal(odd.extraClear, false);
-  assert.equal(odd.readAloud, true, 'read-aloud is on unless someone switched it off');
-  assert.equal(odd.leftHanded, false);
-  assert.deepEqual(odd.parental, { limitMin: 0, breakEvery: 3 }, 'each choice falls back on its own');
-  assert.deepEqual(odd.playToday, { day: '', seconds: 0, bonus: 1440, levels: 2, sinceBreak: 0 });
-});
-
-test('a locale only counts as chosen when it is known', () => {
-  assert.equal(sanitize({ localeChosen: true, locale: 'nl' }).locale, 'nl');
-  assert.equal(sanitize({ localeChosen: true, locale: 'nl' }).localeChosen, true);
-  assert.equal(sanitize({ localeChosen: false, locale: 'nl' }).locale, 'en');
-  assert.equal(sanitize({ localeChosen: true, locale: 'xx' }).localeChosen, false);
-  assert.equal(sanitize({ localeChosen: 'yes', locale: 'nl' }).localeChosen, false);
-});
-
-test('a damaged save falls back on the copy, and does not replace it', () => {
-  const storage = memory();
-  const store = createStore(storage);
-  store.store(SAVE);
-  store.store({ ...SAVE, step: 'times-10' });
-  storage.held.set(KEY, storage.held.get(KEY).slice(0, 40));
-  assert.equal(store.load().step, 'times-5');
-  store.store({ ...SAVE, step: 'times-2' });
-  assert.equal(unpack(storage.held.get(`${KEY}.backup`)).step, 'times-5');
-});
-
-test('a copy of another game is refused', () => {
-  assert.equal(unpack(pack(SAVE).replace('pips-post', 'pips-penguins')), null);
-  assert.equal(unpack('{}'), null);
-});
-
-test('only our own two keys are written, and nothing is ever removed', () => {
-  const storage = memory({ 'pip-penguins.v1': 'theirs' });
-  const store = createStore(storage);
-  store.store(SAVE);
-  store.store(SAVE);
-  assert.deepEqual([...storage.held.keys()].sort(), ['pip-penguins.v1', KEY, `${KEY}.backup`]);
-  assert.equal(storage.held.get('pip-penguins.v1'), 'theirs');
-});
-
-test('a storage that is full or closed never stops the game', () => {
-  const closed = { getItem() { throw new Error('closed'); }, setItem() { throw new Error('closed'); } };
-  const store = createStore(closed);
-  assert.equal(store.load().way, 'pick');
-  assert.equal(store.store(SAVE), false);
-  assert.equal(createStore(undefined).load().muted, true);
-});
-
-test('export and import make a round trip, and other text changes nothing', () => {
-  const storage = memory();
-  const store = createStore(storage);
-  store.store({ ...SAVE, calm: true, locale: 'nl', localeChosen: true });
-  const text = store.exportText();
-  const fresh = createStore(memory());
-  for (const wrong of ['', 'not json', '{"step":', pack(SAVE).replace('pips-post', 'pips-penguins')]) {
-    assert.equal(fresh.importText(wrong), 'invalid', wrong);
-  }
-  assert.equal(fresh.load().step, '', 'an invalid import changes nothing');
-  assert.equal(fresh.importText(`  ${text}\n`), 'ok');
-  assert.equal(fresh.load().step, 'times-5');
-  assert.equal(fresh.load().calm, true);
-  assert.equal(fresh.load().locale, 'nl');
-});
-
-test('an import that the browser will not store says so, and changes nothing', () => {
-  const store = createStore(memory());
-  store.store(SAVE);
-  const text = store.exportText();
-  const full = { getItem: () => null, setItem() { throw new Error('full'); } };
-  const refused = createStore(full);
-  assert.equal(refused.importText(text), 'storage_failed');
-  assert.equal(refused.load().step, '');
-});
-
-test('works says whether a store and a read back succeed', () => {
-  const storage = memory();
-  const store = createStore(storage);
-  assert.equal(store.works(), true);
-  const kept = storage.held.get(KEY);
-  assert.equal(store.works(), true);
-  assert.equal(storage.held.get(KEY), kept, 'asking changes nothing');
-  const closed = { getItem() { throw new Error('closed'); }, setItem() { throw new Error('closed'); } };
-  assert.equal(createStore(closed).works(), false);
-});
-
-test('reset takes the progress and leaves the choices and the play time', () => {
-  const store = createStore(memory());
-  const save = {
-    ...store.load(),
-    step: 'times-5',
-    kept: { 'times-5': ['times 7 5'] },
-    stamps: ['plus-10'],
-    rounds: { 'plus-10': 3 },
-    leftHanded: true,
-    parental: { limitMin: 15, breakEvery: 0 },
-    playToday: { day: '2026-12-21', seconds: 600, bonus: 0, levels: 3, sinceBreak: 3 },
-  };
-  const next = store.reset(save);
-  assert.equal(next.step, '');
-  assert.deepEqual(next.kept, {});
-  assert.deepEqual(next.stamps, []);
-  assert.deepEqual(next.rounds, {});
+  const next = resetProgress(save);
+  assert.deepEqual([next.step, next.kept, next.stamps, next.rounds], ['', {}, [], {}]);
   assert.equal(next.leftHanded, true);
   assert.deepEqual(next.parental, { limitMin: 15, breakEvery: 0 });
   assert.equal(next.playToday.seconds, 600);
+  assert.deepEqual(loadStore(), next, 'and it is stored');
+});
+
+test('a copy can be taken and put back, and other text changes nothing', () => {
+  device();
+  saveStore(sanitize({ step: 'times-5', calm: true, locale: 'nl', localeChosen: true }));
+  const text = exportSave();
+  device();
+  for (const wrong of ['', 'not json', '{"step":', text.replace('pips-post', 'pips-penguins')]) {
+    assert.equal(importSave(wrong).status, 'invalid', wrong);
+  }
+  assert.equal(loadStore().step, '');
+  assert.equal(importSave(`  ${text}\n`).status, 'ok');
+  assert.deepEqual([loadStore().step, loadStore().calm, loadStore().locale], ['times-5', true, 'nl']);
+});
+
+test('a save of a newer version is not read: the copy from before is', () => {
+  const storage = device({
+    [KEY]: JSON.stringify({ game: 'pips-post', version: 2, checksum: 'x', data: {} }),
+    [`${KEY}.backup`]: OLD.full,
+  });
+  assert.equal(loadStore().step, 'times-5');
+  assert.equal(importSave(storage.held.get(KEY)).status, 'invalid');
 });

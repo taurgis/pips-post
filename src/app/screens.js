@@ -56,7 +56,7 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
 
   /** The one door to a round. When a grown-up gives time, what was asked for happens. @param {() => void} asked */
   function enter(asked) {
-    if (!limitReached(state.get())) {
+    if (!limitReached(state.save)) {
       asked();
       return;
     }
@@ -70,7 +70,7 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
     /** Play: first visit opens Choose, later visits start the last step. */
     play() {
       enter(() => {
-        const save = state.get();
+        const save = state.save;
         if (save.step === '') choose();
         else playRound(save.step, save.way);
       });

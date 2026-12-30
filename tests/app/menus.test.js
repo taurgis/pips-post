@@ -1,39 +1,36 @@
-/** The settings and the grown-ups corner as this game wires them: the callbacks do what the task says. */
+/**
+ * The settings and the grown-ups corner as this game wires them. What each button does is pips-engine's
+ * (`app/around.js`, with its tests); here: this game's save, and what a grown-up's copy brings back.
+ */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMenus } from '../../src/app/menus.js';
-import { createState } from '../../src/app/state.js';
-import { createStore } from '../../src/platform/store.js';
-import { memory } from '../helpers/fakes.mjs';
+import { loadStore } from '../../src/platform/store.js';
+import { newState } from '../helpers/fakes.mjs';
 
 function setUp() {
-  const calls = [];
-  const store = createStore(memory());
-  const state = createState(store);
-  const audio = { sfx: (name, detail) => calls.push(['sfx', name, detail]) };
-  const install = {
-    way: () => 'browser',
-    offlineReady: () => false,
-    ask: async () => {},
-    onChange: () => {},
-  };
-  let callbacks = null;
+  const state = newState();
   const opened = [];
   const closed = { count: 0 };
+  const asked = [];
+  let callbacks = null;
   const menus = createMenus({
-    root: null,
-    state,
-    audio,
-    store,
-    install,
+    root: /** @type {any} */ (null),
+    back: { push: () => () => {} },
+    install: /** @type {any} */ ({ way: () => 'browser', offlineReady: () => false, ask() {}, onChange() {} }),
+    state: () => state,
+    playing: () => false,
+    sfx: (name) => asked.push(name),
     onClose: () => { closed.count += 1; },
-    createSettings: (_root, cb) => {
-      callbacks = cb;
-      return { open: (name) => opened.push(name), close() {} };
+    screens: {
+      createPrompts: /** @type {any} */ (() => ({ askGrownUp: (pass) => pass(), tired: ({ onMoreTime }) => onMoreTime(), added: ({ onPlay }) => onPlay(), crash() {} })),
+      createSettings: /** @type {any} */ ((_root, given) => {
+        callbacks = given;
+        return { open: (name) => opened.push(name), close() {} };
+      }),
     },
-    createPrompts: () => ({ askGrownUp() {}, tired() {}, added() {}, crash() {} }),
   });
-  return { menus, calls, state, store, callbacks: () => callbacks, opened, closed };
+  return { menus, state, opened, closed, asked, settings: () => callbacks };
 }
 
 test('the gear opens the settings, the globe the language picker', () => {
@@ -43,127 +40,44 @@ test('the gear opens the settings, the globe the language picker', () => {
   assert.deepEqual(opened, ['settings', 'language']);
 });
 
-test('getSave reads the state', () => {
-  const { callbacks, state } = setUp();
-  state.change({ muted: false });
-  assert.equal(callbacks().getSave().muted, false);
+test('a copy that is put back is there at once, and only what was in it', () => {
+  const { state, settings } = setUp();
+  state.change({ locale: 'nl', localeChosen: true });
+  state.finished('plus-10', true);
+  const copy = settings().onExport();
+  settings().onReset();
+  state.change({ calm: true, locale: 'en' });
+  state.finished('times-5', true);
+  assert.equal(settings().onImport(copy), 'ok');
+  for (const save of [state.save, loadStore()]) {
+    assert.deepEqual([save.locale, save.calm, save.stamps], ['nl', false, ['plus-10']]);
+  }
+  // The next change does not mix the two.
+  state.change({ leftHanded: true });
+  assert.deepEqual(loadStore().stamps, ['plus-10']);
+  assert.equal(settings().onImport('not a save'), 'invalid');
 });
 
-test('onChange stores the patch and sets soundChosen when muted is in it', () => {
-  const { callbacks, state } = setUp();
-  callbacks().onChange({ muted: false });
-  assert.equal(state.get().muted, false);
-  assert.equal(state.get().soundChosen, true);
-});
-
-test('onChange with muted false also plays the button sound', () => {
-  const { callbacks, calls } = setUp();
-  callbacks().onChange({ muted: false });
-  assert.deepEqual(calls, [['sfx', 'button', { keep: true }]]);
-});
-
-test('onChange with muted true does not play a sound', () => {
-  const { callbacks, calls } = setUp();
-  callbacks().onChange({ muted: true });
-  assert.deepEqual(calls, []);
-});
-
-test('onChange without muted does not set soundChosen', () => {
-  const { callbacks, state } = setUp();
-  callbacks().onChange({ calm: true });
-  assert.equal(state.get().calm, true);
-  assert.equal(state.get().soundChosen, false);
-});
-
-test('onReset clears the progress and closes to the start screen', () => {
-  const { callbacks, state, closed } = setUp();
+test('starting again clears the progress and keeps the settings', () => {
+  const { state, settings } = setUp();
+  state.change({ calm: true });
   state.chose('plus-10', 'pick');
   state.finished('plus-10', true);
-  callbacks().onReset();
-  assert.equal(state.get().step, '');
-  assert.deepEqual(state.get().stamps, []);
-  assert.equal(closed.count, 1);
+  settings().onReset();
+  assert.deepEqual([state.save.step, state.save.stamps, state.save.rounds, state.save.calm], ['', [], {}, true]);
 });
 
-test('onReset keeps the settings', () => {
-  const { callbacks, state } = setUp();
-  state.change({ calm: true, locale: 'nl', localeChosen: true });
-  callbacks().onReset();
-  assert.equal(state.get().calm, true);
-  assert.equal(state.get().locale, 'nl');
-});
-
-test('onExport and onImport use the store', () => {
-  const { callbacks, store } = setUp();
-  const text = callbacks().onExport();
-  assert.equal(callbacks().onImport(text), 'ok');
-  assert.equal(callbacks().onImport('not a save'), 'invalid');
-  assert.equal(typeof store.works(), 'boolean');
-  assert.equal(callbacks().storageWorks(), store.works());
-});
-
-test('the callbacks that wait for a later task are inert', () => {
-  const { callbacks } = setUp();
-  const cb = callbacks();
-  assert.equal(cb.hasVoice(), false);
-  assert.equal(cb.crashAvailable(), false);
-  assert.equal(cb.privacyPage, undefined);
-  cb.onVoices(() => {});
-  assert.equal(typeof cb.onLayer('settings-page', () => {}), 'function');
-});
-
-test('the install callbacks come from createInstall', async () => {
-  const calls = [];
-  const store = createStore(memory());
-  const state = createState(store);
-  const audio = { sfx: () => {} };
-  const install = {
-    way: () => 'prompt',
-    offlineReady: () => true,
-    ask: async () => { calls.push('ask'); },
-    onChange: (listener) => { calls.push(['onChange', typeof listener]); },
-  };
-  let callbacks = null;
-  createMenus({
-    root: null,
-    state,
-    audio,
-    store,
-    install,
-    onClose: () => {},
-    createSettings: (_root, cb) => {
-      callbacks = cb;
-      return { open() {}, close() {} };
-    },
-    createPrompts: () => ({ askGrownUp() {}, tired() {}, added() {}, crash() {} }),
-  });
-  const cb = callbacks;
-  assert.equal(cb.installWay(), 'prompt');
-  assert.equal(cb.offlineReady(), true);
-  await cb.onInstall();
-  assert.deepEqual(calls, ['ask']);
-  cb.onInstallChange(() => {});
-  assert.deepEqual(calls, ['ask', ['onChange', 'function']]);
-});
-
-test('onExtraTime gives fifteen minutes more, stored at once', () => {
-  const { callbacks, state, store } = setUp();
+test('with the day used up, a grown-up gives time and what was asked for happens', () => {
+  const { menus, state } = setUp();
   state.change({ parental: { limitMin: 15, breakEvery: 0 } });
-  state.keep({ playToday: { day: '2025-01-01', seconds: 15 * 60, bonus: 0, levels: 1, sinceBreak: 1 } });
-  state.store();
-  callbacks().onExtraTime();
-  const saved = createState(store).get();
-  assert.equal(saved.playToday.bonus, 15, 'fifteen minutes added');
+  let played = false;
+  menus.tired(() => { played = true; });
+  assert.equal(played, true);
+  assert.equal(loadStore().playToday.bonus, 15);
 });
 
-test('onSfx plays a sound', () => {
-  const { callbacks, calls } = setUp();
-  callbacks().onSfx('tick');
-  assert.deepEqual(calls, [['sfx', 'tick', undefined]]);
-});
-
-test('onClose draws the start screen again', () => {
-  const { callbacks, closed } = setUp();
-  callbacks().onClose();
+test('closing the settings says so', () => {
+  const { closed, settings } = setUp();
+  settings().onClose();
   assert.equal(closed.count, 1);
 });

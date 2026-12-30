@@ -1,34 +1,27 @@
 /**
- * @file Two tabs, one save. What another tab stored is taken over whole; only what this tab changed
- * and has not stored yet is laid on top of it. Stamps are put together, rounds takes the higher
- * number, and kept is merged for each step apart.
+ * @file Two tabs, one save: the fields that both tabs may add to. Every other field goes to the tab
+ * that changed it (pips-engine's `app/merge.js`).
  */
 
-import { STEPS } from '../core/steps.js';
-
-/** Whether two values of a save are the same. */
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+import { createMerge, mergeList, same } from 'pips-engine/app/merge.js';
 
 /**
- * @param {import('../platform/store.js').Save} base what this tab last read or wrote
- * @param {import('../platform/store.js').Save} ours the save as it is here
- * @param {import('../platform/store.js').Save} theirs what another tab stored
- * @returns {import('../platform/store.js').Save}
+ * Lays a field of one value for each step together, step by step: what this tab did not change goes to
+ * the other tab, also when it is gone there because somebody started again.
+ * @param {(base: any, ours: any, theirs: any) => any} changed what stands when this tab changed the step
  */
-export function mergeSaves(base, ours, theirs) {
-  const merged = { ...theirs };
-  for (const [field, value] of Object.entries(ours)) {
-    if (!same(value, base[field])) merged[field] = value;
-  }
-  // Stamps are put together: a stamp neither tab earned is not lost.
-  merged.stamps = [...new Set([...theirs.stamps, ...ours.stamps])];
-  // Rounds takes the higher number for each step.
-  merged.rounds = Object.fromEntries(STEPS.map(({ id }) => (
-    [id, Math.max(ours.rounds[id] ?? 0, theirs.rounds[id] ?? 0)]
-  )).filter(([, n]) => n > 0));
-  // Kept is merged for each step apart, in the same way as a field.
-  merged.kept = Object.fromEntries(STEPS.map(({ id }) => (
-    [id, same(ours.kept[id], base.kept[id]) ? theirs.kept[id] : ours.kept[id]]
-  )).filter(([, list]) => list !== undefined));
-  return merged;
-}
+const byStep = (changed) => (base = {}, ours = {}, theirs = {}) => Object.fromEntries(
+  Object.keys({ ...theirs, ...ours })
+    .map((step) => [step, same(ours[step], base[step]) ? theirs[step] : changed(base[step], ours[step], theirs[step])])
+    .filter(([, value]) => value !== undefined),
+);
+
+export const mergeSaves = createMerge({
+  counts: 'levels',
+  fields: {
+    stamps: mergeList,
+    // The higher number. After starting again in the other tab, only what was played here since.
+    rounds: byStep((base = 0, ours = 0, theirs = 0) => (theirs < base ? theirs + ours - base : Math.max(ours, theirs))),
+    kept: byStep((_base, ours) => ours),
+  },
+});

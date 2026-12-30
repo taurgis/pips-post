@@ -15,7 +15,7 @@ const DIGITS = 4;
  * @param {import('../contracts.js').Street} parts.street
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
  * @param {() => number} parts.dice a number from 0 up to 1
- * @param {ReturnType<typeof import('./play-time.js').createPlayTime>} [parts.playTime] counts the time a round is open
+ * @param {ReturnType<typeof import('pips-engine/app/play-time.js').createPlayTime>} [parts.playTime] counts the time a round is open
  * @param {(name: string) => void} [parts.sfx] plays a sound of audio/effects.js
  * @param {() => void} [parts.onRoom] the buttons left another part of the screen free
  */
@@ -96,7 +96,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     start(step, way) {
       visit += 1;
       state.chose(step, way);
-      round = startRound(step, { way, dice, kept: state.get().kept[step] });
+      round = startRound(step, { way, dice, kept: state.save.kept[step] });
       ui.setStep(step);
       ask();
     },

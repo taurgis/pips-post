@@ -11,7 +11,7 @@ const RULES = { core: [], shared: [], i18n: ['contracts.js'], render: SHARED, au
 /** Which packages. */
 const PACKAGES = {
   i18n: ['pips-engine/i18n/'], shared: ['pips-engine/platform/', 'pips-engine/look/pace.js', 'pips-engine/ui/settings/choices.js'],
-  render: ['three', 'pips-engine/'], audio: ['pips-engine/audio/'], platform: ['virtual:pwa-register', '@sentry/'], ui: ['pips-engine/ui/'],
+  render: ['three', 'pips-engine/'], audio: ['pips-engine/audio/'], platform: ['virtual:pwa-register', '@sentry/', 'pips-engine/platform/'], ui: ['pips-engine/ui/'],
 };
 
 const source = (file) => readFileSync(join(root, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/[^\n]*/g, '$1');
@@ -50,7 +50,9 @@ test('core/ and shared/ use no page and no chance of their own', () => {
 
 test('only the store touches browser storage, and nobody clears it', () => {
   const files = filesIn('src', ['.js']);
-  assert.deepEqual(files.filter((file) => /localStorage/.test(source(file))), ['src/platform/store.js']);
+  // The engine's store reads and writes it, and only platform/store.js takes that in.
+  assert.deepEqual(files.filter((file) => /localStorage/.test(source(file))), []);
+  assert.deepEqual(files.filter((file) => importsOf(source(file)).includes('pips-engine/platform/store.js')), ['src/platform/store.js']);
   assert.deepEqual(files.filter((file) => /torage\??\.(clear|removeItem)\s*\(/.test(source(file))), []);
 });
 

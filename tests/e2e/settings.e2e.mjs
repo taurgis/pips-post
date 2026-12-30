@@ -6,10 +6,12 @@ import { PHONE, SIDEWAYS, SMALL, TABLET, serveGame, shot, still } from './game.m
 
 const open = serveGame();
 
-/** Write these settings, reload, and hand back the page. */
+/** Write these settings, load the page anew, and hand it back. */
 async function withSettings(page, patch, hash = 'plus-10') {
   await page.evaluate((settings) => /** @type {any} */ (window).__pip.state.change(settings), patch);
-  await page.goto(`${page.url().split('#')[0]}#${hash}`);
+  // To the same address with a `#` the browser loads nothing: set the address, then load anew.
+  await page.evaluate((step) => { window.history.replaceState(null, '', `#${step}`); }, hash);
+  await page.reload();
   await page.waitForFunction(() => /** @type {any} */ (window).__pip);
   await still(page);
   return page;
@@ -191,31 +193,4 @@ test('start again keeps the settings and clears the stamps, after the question',
   assert.equal(save.calm, true, 'the settings stay');
   assert.deepEqual(problems, []);
   await page.close();
-});
-
-test('a copy exported on one device can be put back on a fresh one', async () => {
-  const first = await open(PHONE);
-  await first.page.evaluate(() => {
-    const { state } = /** @type {any} */ (window).__pip;
-    state.finished('plus-10', true);
-    state.change({ calm: true, locale: 'nl', localeChosen: true });
-  });
-  const text = await first.page.evaluate(() => {
-    const { state } = /** @type {any} */ (window).__pip;
-    return JSON.stringify(state.get());
-  });
-  await first.page.close();
-
-  // A fresh device: empty storage, then import the copy.
-  const second = await open(PHONE);
-  const imported = await second.page.evaluate((savedText) => {
-    const { state } = /** @type {any} */ (window).__pip;
-    state.change(JSON.parse(savedText));
-    return state.get();
-  }, text);
-  assert.deepEqual(imported.stamps, ['plus-10']);
-  assert.equal(imported.calm, true);
-  assert.equal(imported.locale, 'nl');
-  assert.deepEqual(second.problems, []);
-  await second.page.close();
 });
