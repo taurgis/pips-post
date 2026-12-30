@@ -7,6 +7,13 @@ import { newState } from '../helpers/fakes.mjs';
 
 function setUp() {
   const calls = [];
+  /** What lies on the device's back button, the top one last. */
+  const layers = [];
+  const onLayer = (kind, onBack) => {
+    const entry = { kind, onBack };
+    layers.push(entry);
+    return () => { if (layers.includes(entry)) layers.splice(layers.indexOf(entry), 1); };
+  };
   const note = (who, names) => Object.fromEntries(names.map((name) => [name, (...args) => { calls.push([`${who}.${name}`, ...args]); }]));
   const home = { ...note('home', ['show', 'hide']), room: () => ({ left: 0, top: 0, right: 100, bottom: 100 }) };
   const play = { ...note('play', ['show', 'hide']), room: () => ({ left: 0, top: 0, right: 100, bottom: 100 }) };
@@ -20,13 +27,13 @@ function setUp() {
   const started = [];
   const game = { start: (step, way) => { started.push([step, way]); calls.push(['game.start', step, way]); }, leave: () => calls.push(['game.leave']) };
   const tired = (again) => { asked.push(again); };
-  const screens = createScreens({ home, play, choose, game, street, state, audio, tired, onRoom: () => calls.push(['onRoom']) });
+  const screens = createScreens({ home, play, choose, game, street, state, audio, tired, onLayer, onRoom: () => calls.push(['onRoom']) });
   /** Fifteen minutes a day, and they are used. */
   const useUp = () => state.change({
     parental: { limitMin: 15, breakEvery: 0 },
     playToday: { day: localDay(), seconds: 900, bonus: 0, levels: 0, sinceBreak: 0 },
   });
-  return { screens, calls, started, asked, useUp, choose: () => chooseCount, state };
+  return { screens, calls, layers, started, asked, useUp, choose: () => chooseCount, state };
 }
 
 test('the start screen opens with no valid step in the address', () => {
@@ -126,4 +133,25 @@ test('the start screen that is open already is not drawn anew', () => {
   calls.length = 0;
   screens.showHome();
   assert.deepEqual(calls.map(([name]) => name), ['street.fit', 'onRoom']);
+});
+
+test('a round lies on the back button once, and going home takes it off', () => {
+  const { screens, layers } = setUp();
+  screens.showHome();
+  assert.equal(layers.length, 0, 'the start screen is not on it: back leaves the app');
+  screens.picked('plus-10', 'pick');
+  screens.picked('minus-10', 'type');
+  assert.deepEqual(layers.map((each) => each.kind), ['round']);
+  screens.showHome();
+  assert.equal(layers.length, 0);
+});
+
+test('back in a round opens the start screen, and the next round is on the button again', () => {
+  const { screens, layers, calls } = setUp();
+  screens.picked('plus-10', 'pick');
+  layers.pop().onBack();
+  assert.equal(screens.open, 'home');
+  assert.ok(calls.some(([name]) => name === 'game.leave'));
+  screens.picked('plus-10', 'pick');
+  assert.equal(layers.length, 1);
 });

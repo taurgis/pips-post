@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pinch, swipeUp, tapBeside } from 'pips-engine/testing/browser/fingers.mjs';
+import { answerGate } from 'pips-engine/testing/browser/gate.mjs';
 import { key, letter, PHONE, serveGame, still } from './game.mjs';
 
 const open = serveGame();
@@ -40,6 +41,21 @@ for (const viewport of [PHONE, TABLET]) {
     await page.close();
   });
 }
+
+test('the grown-ups corner zooms as any page does', async () => {
+  const { page, problems } = await open(PHONE);
+  await still(page);
+  await page.click(key('settings'));
+  await page.click('.modal [data-key="grownups"]');
+  await answerGate(page, { locale: 'nl' });
+  await page.waitForSelector('.settings--grownups');
+  const card = await page.locator('.modal-card').boundingBox();
+  const x = card.x + card.width / 2;
+  await apart(page, [{ x, y: card.y + card.height * 0.4 }, { x, y: card.y + card.height * 0.6 }]);
+  assert.ok((await scale(page)) > 1.05, 'the corner is zoomed');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
 
 test('the settings still scroll with a finger', async () => {
   const { page, problems } = await open({ width: 320, height: 460 });

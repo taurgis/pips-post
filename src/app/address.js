@@ -12,3 +12,15 @@ export function wanted(hash) {
   if (step) return { step, way: /** @type {import('../contracts.js').Way} */ (way === 'type' ? 'type' : 'pick') };
   return null;
 }
+
+/**
+ * Read what the address asks for and take it off the address: the step is started once, and going back
+ * through the history never starts it again (the device's back button goes through it).
+ * @param {{ location: { hash: string, pathname: string, search: string },
+ *   history: { state: any, replaceState(state: any, title: string, url: string): void } }} win
+ */
+export function takeWanted({ location, history }) {
+  const found = wanted(location.hash);
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+  return found;
+}

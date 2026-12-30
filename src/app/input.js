@@ -1,7 +1,7 @@
 /** @file What reaches the game without a button: a finger on the street, the keyboard and the address. */
 
 import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
-import { wanted } from './address.js';
+import { takeWanted } from './address.js';
 
 /**
  * @param {object} parts
@@ -32,7 +32,7 @@ export function listen({ canvas, marks, street, ui, game, screens }) {
     else if (event.key === 'Enter' && !(event.target instanceof window.HTMLButtonElement)) game.key('ok');
   });
   window.addEventListener('hashchange', () => {
-    const next = wanted(window.location.hash);
+    const next = takeWanted(window);
     if (next) screens.start(next.step, next.way);
     else screens.showHome();
   });

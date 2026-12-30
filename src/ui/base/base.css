@@ -6,3 +6,6 @@
 
 /* Calm motion: nothing hops or sways. The ring under a finger and the wave only fade, so they keep that. */
 .calm *:where(:not(.pip-ring, .pip-wave)), .calm *::before, .calm *::after { animation: none !important; transition: none !important; }
+
+/* Pip above the words of a message that stops the game (notice.js). */
+.notice .brand-pip { flex: none; width: 130px; height: 130px; }

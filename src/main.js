@@ -4,22 +4,24 @@ import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
 import { createLoop } from 'pips-engine/app/loop.js';
-import { watchContext } from 'pips-engine/app/recovery.js';
-import { showStartupError } from 'pips-engine/app/startup-error.js';
 import { createPlayTime } from 'pips-engine/app/play-time.js';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { isCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
 import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
 import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
+import { openLayer } from 'pips-engine/ui/base/layer.js';
 import { guardGhostTaps } from 'pips-engine/ui/base/ghost-taps.js';
 import { keepStill } from 'pips-engine/input/still.js';
 import { guardZoom } from 'pips-engine/ui/base/zoom.js';
 import { countSlidTaps } from 'pips-engine/ui/base/slid-taps.js';
 import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
-import { wanted } from './app/address.js';
+import { takeWanted } from './app/address.js';
+import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { listen } from './app/input.js';
+import { watchContext } from './app/recovery.js';
+import { showStartupError } from './app/startup-error.js';
 import { createAudio } from './audio/index.js';
 import { createMenus } from './app/menus.js';
 import { registerPwa } from './platform/pwa.js';
@@ -68,22 +70,24 @@ async function start() {
     },
   });
   const playTime = createPlayTime(() => state);
+  const back = createBackNavigation();
 
   const onSound = () => {
     state.change({ muted: !state.save.muted, soundChosen: true });
     audio.sfx('button', { keep: true });
   };
 
-  const openChooseScreen = () => openChoose({
+  const openChooseScreen = () => openLayer(back.push, 'choose', (leave) => openChoose({
     step: state.save.step,
     way: state.save.way,
     stamps: state.save.stamps,
     onPick: (step, way) => screens.picked(step, way),
-  });
+    onClose: leave,
+  }));
 
   const menus = createMenus({
     root,
-    back: createBackNavigation(),
+    back,
     install,
     state: () => state,
     playing: () => screens.open === 'play',
@@ -109,11 +113,7 @@ async function start() {
     onOtherWay: () => game.otherWay(),
     onChoose: openChooseScreen,
     onSound,
-    onHome: () => {
-      // The address goes too; `hashchange` then finds the start screen open already.
-      window.location.hash = '';
-      screens.showHome();
-    },
+    onHome: () => screens.showHome(),
     onMoreTime: (granted) => menus.moreTime(granted),
   });
 
@@ -131,6 +131,7 @@ async function start() {
     audio,
     tired: (again) => menus.tired(again),
     onRound: () => menus.noIfUnasked(),
+    onLayer: back.push,
     // The street's room changed: the next picture is drawn, also when nothing moves.
     onRoom: () => {
       loop.cover('room', true);
@@ -154,6 +155,8 @@ async function start() {
   });
 
   listen({ canvas, marks, street, ui, game, screens });
+  // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
+  watchButtons(document, () => audio.sfx('button', { keep: true }));
   // The browser may take the picture away and give it back; a refused shader is said to a grown-up.
   watchContext(canvas, { onLost: () => loop.cover('lost', true), onRestored: () => loop.cover('lost', false) });
 
@@ -162,7 +165,7 @@ async function start() {
   // Every stored setting changes the game at once, from the start on.
   state.apply();
 
-  const first = wanted(window.location.hash);
+  const first = takeWanted(window);
   if (first) screens.start(first.step, first.way);
   else screens.showHome();
   new window.ResizeObserver(() => screens.fit()).observe(root);
@@ -185,4 +188,4 @@ async function start() {
 }
 
 // unsupported.js has already said that this browser is too old.
-if (!(/** @type {any} */ (window).__PIP_UNSUPPORTED__)) start().catch((error) => showStartupError(error, 'Pip’s Post'));
+if (!(/** @type {any} */ (window).__PIP_UNSUPPORTED__)) start().catch(showStartupError);
