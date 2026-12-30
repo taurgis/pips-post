@@ -31,7 +31,7 @@ const b = int(dice, 11, 18); return fill(int(dice, b - 9, 9), b);
 - `sumText(sum)` gives only what stands before the answer. Let it give both sides, `{ before, after }`: `7 +` and `= 10`, `17 : 5 =` and `rest 2`. `ui/play/index.js` puts the yellow place between them. `after` is empty for the other sums.
 - **Everything that speaks a sum needs the whole of it:** "7 + 3 = 10" after a right answer, not "7 + = 10 3". That is `play.right`, `play.told` and the text for a screen reader. Make one function that gives the whole sum with something in the open place.
 - `fitLine` measures the line. `17 : 5 = ? rest 2` must stay on one line at 320 px, also while `10` is typed.
-- `ui/choose/examples.js` cuts a sum at its `=`. For `fill` the example is the whole of it: `7 + ? = 10`.
+- `ui/base/examples.js` cuts a sum at its `=`. For `fill` the example is the whole of it: `7 + ? = 10`.
 
 ## Pictures, tips and mistakes
 

@@ -6,10 +6,12 @@ const own = {
   en: {
     name: 'Pip’s Post',
     choose: 'Choose sums',
+    stamps: 'Stamps: {n}',
   },
   nl: {
     name: 'Pip’s Post',
     choose: 'Kies sommen',
+    stamps: 'Stempels: {n}',
   },
 };
 

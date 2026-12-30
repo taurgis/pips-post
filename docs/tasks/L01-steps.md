@@ -73,7 +73,7 @@ dice() < 0.5 ? divide(int(dice, 2, 10), 100) : divide(int(dice, 11, 60), 10)
 
 ## Steps
 1. `core/steps.js` with its tests. Then `core/choices.js`, `core/hint.js`, `core/picture.js`.
-2. `i18n/sums-messages.js` and `ui/choose/examples.js`. An example of an easy step has no bridge, one of a hard step has.
+2. `i18n/sums-messages.js` and `ui/base/examples.js`. An example of an easy step has no bridge, one of a hard step has.
 3. The Choose screen grows from 18 buttons to 29. It keeps its look, and **opens with the step of now in sight**. Look at the names on two lines at 320 px.
 4. Documents: `docs/design.md` sections 2, 4, 6 and 9 ("eighteen"), `START-HERE.md`, the table of `docs/research/arithmetic.md`, the verdicts and proposals of `docs/research/belgium.md`, and the words "all eighteen" in the tests.
 

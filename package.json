@@ -19,6 +19,7 @@
     "lint:compat": "node tools/compat-lint.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
     "screens": "npm run build && node tools/screens.mjs",
+    "images": "node --import pips-engine/testing/register.mjs tools/brand/make-images.mjs",
     "pictures": "node --import pips-engine/testing/register.mjs tools/pictures.mjs",
     "e2e": "npm run build && node --import pips-engine/testing/register.mjs --test tests/e2e/*.e2e.mjs",
     "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses",

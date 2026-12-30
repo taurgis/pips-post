@@ -4,6 +4,8 @@
 **Needs.** T07. **The owner chooses.**
 **Read first.** `../pips-penguins/tools/brand/` (all four files) and `index.html` there.
 
+**What the owner chose (2026-12-30):** the T of POST is a letter box with a face, and on the icon Pip looks out of an envelope with a wax seal. The steps below are the proposal of before. What was made: [`../progress/T20.md`](../progress/T20.md).
+
 ## Steps
 1. **Icon first.** Make three drawings as SVG and show them beside each other to the owner, at 180, 96 and 48 px, next to the icons of the other games:
    - A: the one of now, `public/favicon.svg` (Pip holds an envelope before him);

@@ -1,0 +1,5 @@
+/* The drawn name is as high as its heading's size asks, so that each screen's sizes hold for it too.
+   It is a name: it reads from left to right everywhere. */
+.wordmark { display: block; width: 5.13em; max-width: 100%; height: 2.5em; margin: 0 auto; direction: ltr; }
+/* For a screen reader only. */
+.brand-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }

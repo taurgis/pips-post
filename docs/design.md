@@ -72,11 +72,13 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 ## 6. The screens
 | Screen | What is on it |
 | --- | --- |
-| **Start** | Pip beside a letter box with an envelope, the name, one large Play that goes on with the last step, and a button to choose. Above: language, sound, the gear, at the places of the other games |
+| **Start** | Pip with an envelope before a house with its letter box, the drawn name, one large Play that goes on with the last step and shows a sum of it, and a button to choose with the number of stamps on it. Above: language, sound, the gear, at the places of the other games. See below |
 | **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering and how many rounds in a row. The step of now is marked, and it is in sight when the screen opens. A step with a stamp shows it. Under the steps of each area a wide button "Mixed" starts a ready-made mix; "Make your own mix" turns every step into a box to tick, with "All" per area and Play in sight below. The rounds scroll with the steps. On a phone on its side the parts above the steps are lower, so that a whole row of steps shows while mixing |
 | **The round** | The street above, the sum below it, then the buttons. Above: home, the step (opens Choose), sound. On its side the buttons stand beside the street, so that it gets the height |
 | **The end card** | See section 1 |
 | **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |
+
+**What lives on the start screen.** It stands in the area of the last step, and in the Village in another village each time the game opens, and always beside another letter box. A tap on Pip: he looks at the finger, and in turn leaps, waves or posts his letter in one of his six ways, after which he has a new one. A tap on the box sends him there at once; a tap on the house wakes the house, as in a round. Beside these a tap only rings and ticks. In the villages where they belong two butterflies fly about and a snail crosses the path; none of it in a round, where nothing may draw the eye from the sum. With calm motion the butterflies and the snail are still, and Pip only turns to the finger or walks to the box.
 
 **The ready-made mixes** (`mix` in `AREAS`, `core/steps.js`): in the Village plus and minus, the six steps up to 10 and 20; in the Town the tables of 2, 10 and 5 with dividing by 2, 5 and 10; in the City all times tables, all division tables and plus and minus to 1000 with a bridge. The sums with the open place elsewhere are in none. Nothing starts mixed by itself and the game never proposes a mix; that it helps at this age is not well shown, so parents are not promised it.
 
@@ -90,12 +92,14 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 
 ## 7. Look
 - The soft toy world of the series: rounded shapes, a dark line round things, cream cards with a hard shadow, ink `#173f45`, the letters Bricolage Grotesque for headings and numbers.
-- **Village:** small houses on a green lawn with daisies and round trees; soft hills, a windmill and a few cottages far off. **Town:** taller row houses with stepped gables, against each other, along a canal; narrow canal houses with other gables far off. **City:** higher houses with flat roofs and three rows of windows, a shop here and there; a wide road with a tram waiting on its rails and a crossing; coloured buildings far off. Nothing that stands behind or before the street moves.
+- **Village:** small houses on a green lawn with daisies and round trees; soft hills, a windmill and a few cottages far off. **Town:** taller row houses with stepped gables, against each other, along a canal; narrow canal houses with other gables far off. **City:** higher houses with flat roofs and three rows of windows, a shop here and there; a wide road with a tram waiting on its rails and a crossing; coloured buildings far off. Nothing that stands behind or before the street moves in a round.
 - **Many villages:** each round in the Village takes one of sixteen villages (meadow, ghost, farm, Christmas, beach, mountains, igloos, desert, tree huts, mushrooms, sweets, castle, pirates, moon, circus, lantern feast) and one of eight shapes of street (straight, square, bend, winding, slant, slope, hill, zigzag), neither the same as the round before. See `docs/tasks/T27-villages.md`.
 - House numbers are large, on a cream plate, and turned to the child.
 - Pip walks with his own steps from the engine, carries the letter in his mouth, stops to the left of the box and posts it, in one of six ways that each begin with what a real fox does: a push with the nose, up on his hind legs, the leap after a mouse, a throw, a pat with a paw, a look into the slit. With calm motion he only pushes.
 - **Many letter boxes:** each round takes six of the 24, in every area (red box, street pillar, birdhouse, toadstool, frog, owl, robot, rocket, treasure chest, pumpkin, teapot, boot, beehive, fish, castle tower, tree stump, present, snail, cactus, milk churn, apple, lighthouse, snowman, cat). Each answers in its own way when the letter is in. That is a pleasure, not a signal: the card says what is right. All come by before one comes back. No box hides the number of its house. See `docs/tasks/T28-letter-boxes.md`.
-- **Icon:** Pip with an envelope. The ground colour must differ from the others of the series: `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d` are taken. Proposal: a soft rose, `#f5b5c4`. The owner sees it first.
+- **Name:** `PIP’S` small over `POST` large, cream letters with an ink edge and a yellow line, as in the whole series. The T is a red letter box with a face and a letter in its mouth. It stands on the start screen and the loading screen.
+- **Icon:** Pip looks out of an envelope with a wax seal, with the print of his paw. The ground is a soft rose, `#f5b5c4`, which must differ from the others of the series: `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d`. The owner chose name and icon out of three proposals.
+- Name and icon are drawn in `tools/brand/art.mjs`; `npm run images` makes everything that shows them.
 - Calm motion: no sliding street, Pip steps to the house without bouncing, no confetti; a touched house only lights its windows.
 
 ## 8. Languages
@@ -132,5 +136,4 @@ Build it as written, and show it with pictures when it is there.
 | The number line instead of blocks above 20 | The blocks of the first sketch |
 | Mistakes come back in a later round | Only within the round |
 | A stamp for eight right at once, typed | No reward at all |
-| Rose as the colour of the icon | Any colour that is not taken |
 | Three looks of the street | One street everywhere |
