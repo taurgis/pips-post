@@ -91,6 +91,7 @@ export function createRow(shapes) {
     const home = new Group();
     const house = figure(shapes.houses[i][0]);
     const plate = createPlate();
+    plate.mesh.name = 'plate';
     // Turned up to the child a little, as the camera looks down.
     plate.mesh.rotation.x = -0.3;
     const part = figure(shapes.parts[i][0]);
@@ -141,7 +142,7 @@ export function createRow(shapes) {
       const at = one ? 1 : place;
       const { x, home, lights, kind } = homes[at];
       const spot = shapes.spots[at];
-      return { home, lights, kind, x, y: spot.y, z: HOUSE_Z + spot.z, turn: spot.turn, shape: shapes.houses[at][kind < PLACES.length ? 0 : 1] };
+      return { home, lights, kind, alone: one, x, y: spot.y, z: HOUSE_Z + spot.z, turn: spot.turn, shape: shapes.houses[at][kind < PLACES.length ? 0 : 1] };
     },
     /** The highest points of a house on the screen. @param {number} place @param {number} fov of the camera */
     peaks: (place, fov) => peaksOf(homes[place].house.geometry, homes[place].x, homes[place].home.position.z, fov),

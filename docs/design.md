@@ -5,7 +5,7 @@
 
 ## 1. One round
 1. The street slides in. On the card stands a sum with an empty place: `8 + 6 = ?`, or `7 + ? = 10`.
-2. **Choose:** three houses, three numbers, and three large buttons with the same numbers. A tap on a house does the same as its button. A touched house answers at once, in its own way for each village: it moves, its windows light up and small things fly up. The same for right and wrong. When the answer is typed, the one house does it at OK (`docs/research/touch.md`). **Type:** one house without a number and a number pad.
+2. **Choose:** three houses, three numbers, and three large buttons with the same numbers. A tap on a house does the same as its button. The picked house answers at once. The right one cheers, in one of three ways that each village has of its own: it moves, its windows light up and small things fly up. A wrong one thinks "hmm" (three dots by the roof) and shakes its head or shrugs, and nothing else. When the answer is typed, the one house does it at OK (`docs/research/touch.md`). **Type:** one house without a number and a number pad.
 3. **Right:** the button and the card turn green, Pip walks to the house, posts the letter, and the letter box answers: a flag goes up, a frog swallows. The number stays in the sum, so that the whole sum can be read once more. Then the next street. Three to nearly five seconds, depending on the house and on how he posts it; a tap makes it go faster, it never cuts it off.
 4. **Wrong, the first time:** Pip shakes his head, that button greys out, and a picture to count comes up with a short tip. The child tries again. The same sum comes back at the end of the round.
 5. **Wrong, the second time:** Pip says the answer. The child still taps or types it, so the right one is always the last thing done.
@@ -78,7 +78,7 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 | **The end card** | See section 1 |
 | **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |
 
-**What lives on the start screen.** It stands in the area of the last step, and in the Village in another village each time the game opens, and always beside another letter box. A tap on Pip: he looks at the finger, and in turn leaps, waves or posts his letter in one of his six ways, after which he has a new one. A tap on the box sends him there at once; a tap on the house wakes the house, as in a round. Beside these a tap only rings and ticks. In the villages where they belong two butterflies fly about and a snail crosses the path; none of it in a round, where nothing may draw the eye from the sum. The camera keeps the whole roof under the name, for every house. With calm motion the butterflies and the snail are still, and Pip only turns to the finger or walks to the box.
+**What lives on the start screen.** It stands in the area of the last step, and in the Village in another village each time the game opens, and always beside another letter box. A tap on Pip: he looks at the finger, and in turn leaps, waves or posts his letter in one of his six ways, after which he has a new one. A tap on the box sends him there at once; a tap on the house makes it cheer, as a right one does in a round. Beside these a tap only rings and ticks. In the villages where they belong two butterflies fly about and a snail crosses the path; none of it in a round, where nothing may draw the eye from the sum. The camera keeps the whole roof under the name, for every house. With calm motion the butterflies and the snail are still, and Pip only turns to the finger or walks to the box.
 
 **The ready-made mixes** (`mix` in `AREAS`, `core/steps.js`): in the Village plus and minus, the six steps up to 10 and 20; in the Town the tables of 2, 10 and 5 with dividing by 2, 5 and 10; in the City all times tables, all division tables and plus and minus to 1000 with a bridge. The sums with the open place elsewhere are in none. Nothing starts mixed by itself and the game never proposes a mix; that it helps at this age is not well shown, so parents are not promised it.
 
@@ -100,7 +100,7 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 - **Name:** `PIP’S` small over `POST` large, cream letters with an ink edge and a yellow line, as in the whole series. The T is a red letter box with a face and a letter in its mouth. It stands on the start screen and the loading screen.
 - **Icon:** Pip looks out of an envelope with a wax seal, with the print of his paw. The ground is a soft rose, `#f5b5c4`, which must differ from the others of the series: `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d`. The owner chose name and icon out of three proposals.
 - Name and icon are drawn in `tools/brand/art.mjs`; `npm run images` makes everything that shows them.
-- Calm motion: no sliding street, Pip steps to the house without bouncing, no confetti; a touched house only lights its windows.
+- Calm motion: no sliding street, Pip steps to the house without bouncing, no confetti; a right house only lights its windows, a wrong one only shows its three dots.
 
 ## 8. Languages
 The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish, Russian, Arabic, Hindi, Chinese, Japanese, Korean.

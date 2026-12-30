@@ -76,6 +76,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     const out = answer(round, value, dice);
     round = out.round;
     state.keepSums(step, round.kept[step]);
+    street.poke(place, out.what === 'right');
     if (out.what === 'right') {
       waiting = true;
       sfx('right');
@@ -133,9 +134,9 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     answer(value, place) {
       if (waiting) street.hurry();
       else if (round.way === 'pick') {
-        // Also a house that was tried before answers the finger.
-        street.poke(place);
-        if (!tried.has(place)) give(value, place);
+        // A house that was tried before still answers the finger: it was not the one.
+        if (tried.has(place)) street.poke(place, false);
+        else give(value, place);
       }
     },
     /** A key of the pad or the keyboard. @param {string} key '0' to '9', 'wipe' or 'ok' */
@@ -153,10 +154,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
         return;
       }
       if (key === 'ok') {
-        if (typed) {
-          street.poke(0);
-          give(Number(typed), 0);
-        }
+        if (typed) give(Number(typed), 0);
         return;
       }
       if (key === 'wipe') typed = typed.slice(0, -1);

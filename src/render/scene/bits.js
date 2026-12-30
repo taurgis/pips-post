@@ -1,4 +1,4 @@
-/** @file The shapes of what flies up from a tapped house, each about one unit across. The star and the leaf are the engine's. */
+/** @file The shapes of what flies up from a right house, each about one unit across. The star, leaf and drop are the engine's. */
 
 const { cos, sin, PI } = Math;
 
@@ -102,5 +102,29 @@ export const BITS = {
     face.absarc(0, 0, 0.31, 0, PI * 2);
     face.holes.push(star(new shape.constructor(), 0.2));
     return [shape, face];
+  },
+  butterfly(shape) {
+    shape.moveTo(0, 0.1);
+    shape.bezierCurveTo(0.3, 0.62, 0.66, 0.42, 0.44, 0.06);
+    shape.bezierCurveTo(0.62, -0.28, 0.24, -0.52, 0, -0.14);
+    shape.bezierCurveTo(-0.24, -0.52, -0.62, -0.28, -0.44, 0.06);
+    shape.bezierCurveTo(-0.66, 0.42, -0.3, 0.62, 0, 0.1);
+    return shape;
+  },
+  bat: (shape) => along(shape, [[0, 0.12], [0.08, 0.26], [0.14, 0.12], [0.34, 0.26], [0.6, 0.18], [0.5, -0.14], [0.38, 0.02], [0.24, -0.16], [0.12, -0.04], [0, -0.22], [-0.12, -0.04], [-0.24, -0.16], [-0.38, 0.02], [-0.5, -0.14], [-0.6, 0.18], [-0.34, 0.26], [-0.14, 0.12], [-0.08, 0.26]]),
+  fish(shape) {
+    shape.moveTo(-0.24, 0);
+    shape.quadraticCurveTo(0.14, 0.46, 0.54, 0);
+    shape.quadraticCurveTo(0.14, -0.46, -0.24, 0);
+    for (const [x, y] of [[-0.54, -0.26], [-0.54, 0.26], [-0.24, 0]]) shape.lineTo(x, y);
+    const eye = new shape.constructor();
+    eye.absarc(0.3, 0.07, 0.07, 0, PI * 2);
+    shape.holes.push(eye);
+    return shape;
+  },
+  moon(shape) {
+    shape.absarc(0, 0, 0.5, PI * 0.35, PI * 1.65, false);
+    shape.absarc(0.3, 0, 0.42, PI * 1.55, PI * 0.45, true);
+    return shape;
   },
 };
