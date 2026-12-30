@@ -1,6 +1,7 @@
 /** @file The ghost village, at dusk: crooked houses with pointed roofs, a big moon, pumpkins and friendly ghosts. */
 
 import { merge } from 'pips-engine/look/geo.js';
+import { banked } from '../layouts.js';
 import { FAR, blob, block, cyl, disc, flat, front, hill, land, prism, soft, villageOf } from './parts.js';
 
 const walls = ['#c3bce3', '#aecdd0', '#d6bcd6', '#bfccae', '#d3c7b4', '#b2bbe0'];
@@ -61,8 +62,8 @@ const bat = (x, y, z) => [
   ...[-1, 1].map((side) => front([[y - 0.02, 0.14], [y + 0.1, 0.02]], x + side * 0.2, z, INK)),
 ];
 
-const ground = () => merge([
-  ...land('#9d95c4', '#8a80b0', '#d5cde6'),
+const ground = (way) => merge([
+  ...land('#9d95c4', '#8a80b0', '#d5cde6', way),
   // The moon and bats, then dark hills.
   disc(2.3, 2.3, FAR - 0.9, 0.95, '#fff2bd'),
   disc(2.6, 2.55, FAR - 0.85, 0.16, '#f2dfa0'),
@@ -71,8 +72,8 @@ const ground = () => merge([
   ...[[-9, 5, 1.9], [-2.6, 4.2, 1.7], [4, 5.2, 1.5], [10.5, 5, 2]].map(([x, wide, high]) => hill(x, FAR - 0.5, wide, high, '#4c4584')),
   ...[[-6, 4.4, 1], [1, 4.6, 0.85], [7.4, 4.2, 1.15]].map(([x, wide, high]) => hill(x, FAR - 0.2, wide, high, '#635c99')),
   ...[[-3.3, -2.4, 1.1], [0.4, -3.4, 0.95], [3.4, -2.8, 1.15], [-6.4, -2.6, 1], [6.6, -2.4, 1], [-9, -3.4, 1.1], [9, -3.4, 1.1], [5.2, 4.4, 0.8]].flatMap(tree),
-  ...[[-1.6, -2.2, 1], [1.7, -2.4, 0.8], [-2.5, 4.2, 0.9], [-1.9, 4.7, 0.65], [2.6, 5.2, 0.85], [-5.4, 3.6, 0.9], [7.4, 4.4, 1]].flatMap(pumpkin),
+  ...[[-1.6, -2.2, 1], [1.7, -2.4, 0.8], [-2.5, 4.2, 0.9], [-1.9, 4.7, 0.65], [2.6, 5.2, 0.85], [-5.4, 4.4, 0.9], [7.4, 4.4, 1]].flatMap(pumpkin),
   ...[[0.9, 4.6, 0.9], [-3.6, 5.6, 0.75], [5.4, -2.2, 1]].flatMap(ghost),
 ]);
 
-export const ghostVillage = villageOf({ walls, roofs, house, ground, sky: '#8d92cc' });
+export const ghostVillage = villageOf({ walls, roofs, house, ground, sky: '#8d92cc', base: banked('#4c4584', '#635c99') });

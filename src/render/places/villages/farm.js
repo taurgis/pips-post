@@ -1,6 +1,7 @@
 /** @file The farm: barns with a bent roof and crossed doors, a silo, fields, a tractor, hay and sunflowers. */
 
 import { merge } from 'pips-engine/look/geo.js';
+import { banked } from '../layouts.js';
 import { FAR, blob, block, cyl, disc, flat, front, hill, land, prism, soft, villageOf } from './parts.js';
 
 const walls = ['#cf5a4c', '#f3e2bd', '#b9584a', '#dfa45c', '#7fa6b8', '#a97658'];
@@ -65,8 +66,8 @@ const faraway = (z) => [
   front([[0, 0.24], [0.5, 0.24]], -1.6, z + 0.04, TRIM),
 ];
 
-const ground = () => merge([
-  ...land('#aacb72', '#b98a58', '#e2bd85'),
+const ground = (way) => merge([
+  ...land('#aacb72', '#b98a58', '#e2bd85', way),
   // Fields in strips: ripe wheat, green and ploughed earth.
   ...[['#e9cd66', -5.6, 1.3], ['#8fbe5a', -4.3, 1.3], ['#c79a6a', -3.1, 0.9]].map(([colour, z, deep]) => flat([0, 0.004, z], [90, 0.008, deep], colour)),
   disc(4.2, 2.8, FAR - 0.9, 0.5, '#ffe27a'),
@@ -78,4 +79,4 @@ const ground = () => merge([
   ...[[1.9, 3.8], [2.45, 4.2], [3, 3.7], [-0.2, 4.2], [6.4, 4.2], [7, 4.7], [-4.2, 3.9]].flatMap(sunflower),
 ]);
 
-export const farm = villageOf({ walls, roofs, house, ground, sky: '#bfe9f8' });
+export const farm = villageOf({ walls, roofs, house, ground, sky: '#bfe9f8', base: banked('#b98a58', '#aacb72') });

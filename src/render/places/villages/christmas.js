@@ -1,6 +1,7 @@
 /** @file The Christmas village: thick snow on steep roofs, lights and wreaths, pines, a snowman and presents. */
 
 import { ring, merge } from 'pips-engine/look/geo.js';
+import { banked } from '../layouts.js';
 import { FAR, blob, block, cyl, flat, front, hill, land, prism, soft, villageOf } from './parts.js';
 
 const walls = ['#d9695a', '#5f9d7a', '#e9b155', '#6f91c6', '#bb6f8c', '#c98a5a'];
@@ -23,11 +24,11 @@ const house = (kind) => merge([
   }),
   blob({ c: [0, 2.24, 0], r: [0.16, 0.12, 0.68], seg: [8, 6] }, soft(SNOW)),
   // Lights under the roof.
-  ...Array.from({ length: 9 }, (_, i) => blob({ c: [-0.84 + i * 0.21, 1.36 - (i % 2) * 0.05, 0.69], r: [0.055, 0.07, 0.055], seg: [6, 4] }, soft(LIGHTS[i % 4]))),
-  block([-0.4, 0.42, 0.6], [0.48, 0.82, 0.1], 0.05, roofs[kind]),
+  ...Array.from({ length: 9 }, (_, i) => blob({ c: [-0.84 + i * 0.21, 1.36 - (i % 2) * 0.05, 0.69], r: [0.055, 0.07, 0.055], seg: [5, 3] }, soft(LIGHTS[i % 4]))),
+  flat([-0.4, 0.42, 0.6], [0.48, 0.82, 0.1], roofs[kind]),
   ring({ c: [-0.4, 0.6, 0.68], radius: 0.12, tube: 0.045, seg: [5, 12] }, soft(PINE)),
   blob({ c: [-0.4, 0.49, 0.72], r: [0.05, 0.04, 0.03], seg: [6, 4] }, soft('#ff5a4a')),
-  block([0.38, 0.62, 0.6], [0.5, 0.46, 0.08], 0.04, SNOW),
+  flat([0.38, 0.62, 0.6], [0.5, 0.46, 0.08], SNOW),
   flat([0.38, 0.62, 0.645], [0.4, 0.36, 0.01], GLOW),
   flat([0.38, 0.62, 0.655], [0.035, 0.36, 0.01], SNOW),
   blob({ c: [0.38, 0.38, 0.62], r: [0.33, 0.07, 0.1], seg: [8, 5] }, soft(SNOW)),
@@ -70,8 +71,8 @@ const cottage = (x, z, wall) => [
 
 const star = (x, y, z, r) => [front([[y - r, 0], [y, r * 0.55], [y + r, 0]], x, z, '#fff6c2'), front([[y - r * 0.22, r * 0.3], [y, r], [y + r * 0.22, r * 0.3]], x, z + 0.01, '#fff6c2')];
 
-const ground = () => merge([
-  ...land('#e9f0fb', '#c3cfe6', '#d5deef'),
+const ground = (way) => merge([
+  ...land('#e9f0fb', '#c3cfe6', '#d5deef', way),
   ...[[-6.2, 2.9, 0.1], [-4.4, 2.2, 0.07], [-1.7, 2.75, 0.09], [0.6, 2.3, 0.06], [3.9, 2.55, 0.08], [5.8, 3, 0.11], [8, 2.3, 0.07], [-9, 2.4, 0.08], [2, 3.2, 0.07]].flatMap(([x, y, r]) => star(x, y, FAR - 0.9, r)),
   ...star(2.6, 2.55, FAR - 0.9, 0.34),
   ...[[-10, 5, 1.8], [-3.6, 4.6, 2], [3.4, 5, 1.7], [10.2, 5, 2.1]].map(([x, wide, high]) => hill(x, FAR - 0.5, wide, high, '#aebfe0')),
@@ -83,4 +84,4 @@ const ground = () => merge([
   ...[[1.3, 4.4, 1, '#d9483a'], [1.9, 4.9, 0.75, '#4f8fd0'], [2.35, 4.3, 0.85, '#5f9d5a'], [-3.3, 5.4, 0.8, '#b06fc0'], [-1.6, -2.5, 0.9, '#d9483a'], [7.2, 4.6, 0.9, '#4f8fd0']].flatMap(present),
 ]);
 
-export const christmas = villageOf({ walls, roofs, house, ground, sky: '#4a5d9c' });
+export const christmas = villageOf({ walls, roofs, house, ground, sky: '#4a5d9c', base: banked('#c3cfe6', '#e9f0fb') });
