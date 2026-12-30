@@ -41,10 +41,12 @@ src/app/                game (one round after another), screens (which one is op
                         menus (settings and cards), merge-saves (two tabs), address (a step in the link),
                         input (what a finger and a key do), button-sound, recovery and startup-error
                         (pips-engine's, with what differs here)
-src/render/scene/       StreetScene, row, ahead (the next village), houses (letter box, flag, letter), plate, trip (Pip's walk), fit (the camera), tap, tap-fx, bits (a touched house)
+src/render/scene/       StreetScene, row, ahead (the next village), houses (what a house is drawn with), letter, plate, trip (Pip's walk), fit (the camera),
+                        bag (everything once before anything comes again), tap, tap-fx, bits (a touched house)
+src/render/boxes/       the letter boxes, each on its own; kit.js holds what they are made with
 src/render/places/      what each area looks like: village, town and city, each with what stands far off; index.js says which area gets which.
                         villages/ has fifteen more villages, shapes.js the shapes of their streets, pick.js chooses both for a round
-src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine
+src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine; pip/posting.js has the ways Pip posts a letter
 src/ui/play/            sum card, three answers, pad, picture as SVG, end card
 src/ui/base/            colours, buttons, helpers; mostly pips-engine's
 src/audio/              the sounds and the music
@@ -88,11 +90,11 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.41.0, `13608ce7d43227b96ad28b70c0a4e9ff831ffdb2` (moved in T11, T10 and R04). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.44.0, `65c7e77d71d9182f1db73c81aadd0940607b7f33` (moved in T11, T10, R04 and T28). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |
-| Pip, his poses and steps | A game takes the engine |
+| Pip, his poses and steps, and movements of this game's own (`travelWith`) | A game takes the engine |
 | Renderer, light, quality, warm-up | A game takes its board from the engine; A game holds a steady pace |
 | Extra clear | A game lets its board stand out; A game offers Extra clear |
 | Trees, houses far off, painted land | A game takes what its places are made with |
@@ -122,6 +124,7 @@ The floor is Safari/iOS 15 on an iPad Air 2. This picture is small, so it stays 
 - Counted with shadow and line passes, during the slide, when two streets are seen. Pip alone takes up to about 50,000 triangles on High.
 - The three places (T17, T18), at 1024x768: 23,700 to 36,100 triangles at rest, and during the slide at most 44,800 on Balanced and 31,300 on Battery saver, both in the Village.
 - Many villages (T27), all 128 streets on Battery saver at 1024x768: at most 30 calls and 34,800 triangles during the slide. The shapes of a village take about 0.4 s (at most 0.6 s) on a machine slowed six times; since T19 they are made ahead (`scene/ahead.js`). Only the street that is shown is kept, and the next one (17 to 19 shapes each). The download grew by about 21 kB compressed. Not measured on a real iPad.
+- Many letter boxes (T28): a letter box is one drawing with its house, and what moves of it is one more, as the flag was: at most 600 triangles together (`tests/render/boxes.test.js`). With the six heaviest boxes in every village: at most 30 calls and 35,900 triangles during the slide on Battery saver, so there is next to no room left there: a heavier house or box needs a lighter one elsewhere.
 - The six houses of an area share their shapes. In the Village the next one is made ahead, the ground and then a house at a time: behind the start screen, and from the end of a round while Pip cheers. What is not ready when a round starts is made then. A number plate is a small canvas that is drawn again only when its number changes; no plate and no shape is made between the first sum and the end card.
 - Measured for T19 (`docs/progress/T19.md`): long steps and programs, on a slowed machine, not on an iPad.
 - No step over 50 ms on the page; prepare behind the start screen. No shader program is made between the first answer and the end card.

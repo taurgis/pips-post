@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Shape } from 'three';
 import { BURST_SHAPES } from 'pips-engine/feel/burst.js';
+import { BOXES } from '../../src/render/boxes/index.js';
 import { city } from '../../src/render/places/city.js';
 import { VILLAGES } from '../../src/render/places/index.js';
 import { TAPS, tapOf } from '../../src/render/places/taps.js';
@@ -16,6 +17,10 @@ import { streetJob } from '../../src/render/scene/ahead.js';
 import { PLACES } from '../../src/render/scene/row.js';
 import { MOVES, poseAt, ROOM, within } from '../../src/render/scene/tap.js';
 import { lightShape, sizeOf } from '../../src/render/scene/tap-fx.js';
+
+/** Six letter boxes for each street, so that all of them have their turn beside a house that moves. */
+let next = 0;
+const take6 = () => Array.from({ length: 6 }, () => Object.keys(BOXES)[next++ % 24]);
 
 const places = { ...VILLAGES, town, city };
 
@@ -62,7 +67,7 @@ test('no house comes nearer to its neighbour than it stands, however it moves', 
     const forms = name === 'town' || name === 'city' ? [SHAPES.row] : Object.values(SHAPES);
     const tap = tapOf(place);
     for (const { spots, way } of forms) {
-      const { houses, ground } = streetJob(place, { spots, way }).finish();
+      const { houses, ground } = streetJob(place, { spots, way }, take6()).finish();
       ground.dispose();
       spots.forEach(({ y: floor, turn }, i) => houses[i].forEach((shape) => {
         const size = sizeOf(shape, floor);

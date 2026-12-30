@@ -9,7 +9,10 @@ import { VILLAGES } from '../../src/render/places/index.js';
 import { SHAPES } from '../../src/render/places/shapes.js';
 import { town } from '../../src/render/places/town.js';
 import { streetJob } from '../../src/render/scene/ahead.js';
-import { atBox, PLACES } from '../../src/render/scene/row.js';
+import { BOXES } from '../../src/render/boxes/index.js';
+import { POSTINGS } from '../../src/render/pip/posting.js';
+import { PLACES, slitOf } from '../../src/render/scene/row.js';
+import { HOME, standAt } from '../../src/render/scene/trip.js';
 
 const triangles = (geometry) => (geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3;
 const sound = (geometry) => geometry.attributes.position.array.every(Number.isFinite);
@@ -20,8 +23,12 @@ const FRONT = 0.85;
 const APART = 2.35;
 /** What is higher than this stands on the ground, and may not do so on the path. */
 const FLAT = 0.03;
+/** The path has an edge of its own colour, so wide (`land` of villages/parts.js). */
+const EDGE = 0.15;
 /** Town and City have their canal and their tram: their street is straight. */
 const STRAIGHT = { town, city };
+
+const boxes = Object.keys(BOXES);
 
 /** Every place with every shape it can have. */
 const streets = [
@@ -67,31 +74,34 @@ for (const { name, place, forms } of streets) {
   });
 
   test(`${name}: in every shape each house with its box is one cheap drawing`, () => {
-    for (const [form, shape] of Object.entries(forms)) {
-      for (const kinds of streetJob(place, shape).finish().houses) {
-        for (const one of kinds) {
-          assert.ok(sound(one), form);
-          assert.ok(triangles(one) <= 2600, `${form}: ${triangles(one)} triangles`);
-        }
-      }
-    }
+    Object.entries(forms).forEach(([form, shape], n) => {
+      // Each shape with six other letter boxes, so that all of them have their turn.
+      const { houses, parts } = streetJob(place, shape, Array.from({ length: 6 }, (_, i) => boxes[(n * 6 + i) % boxes.length])).finish();
+      houses.flat().forEach((one, i) => {
+        assert.ok(sound(one), form);
+        assert.ok(triangles(one) <= 2600, `${form}: ${triangles(one)} triangles`);
+        assert.ok(sound(parts.flat()[i]), form);
+      });
+    });
   });
 }
 
 test('in every shape Pip walks on the path, from his place to each letter box', () => {
   for (const [form, { spots, way }] of Object.entries(SHAPES)) {
     spots.forEach((spot, i) => {
-      const box = atBox(spot, PLACES[i]);
-      // As StreetScene walks him: from where he sits to a place left of the box.
-      const [fromX, fromZ, toX, toZ] = [0, 2.1, box.x - 0.74, box.z + 0.74];
-      for (let k = 0; k <= 20; k += 1) {
-        const [x, z] = [fromX + ((toX - fromX) * k) / 20, fromZ + ((toZ - fromZ) * k) / 20];
-        const [back, face] = way(x);
-        assert.ok(z >= back && z <= face, `${form}, to house ${i}: ${x.toFixed(2)}, ${z.toFixed(2)} is off the path`);
+      for (const posting of Object.values(POSTINGS)) {
+        for (const box of Object.values(BOXES)) {
+          const { stop } = standAt(slitOf(spot, PLACES[i], box), spot.turn, posting);
+          for (let k = 0; k <= 20; k += 1) {
+            const [x, z] = [HOME.x + ((stop.x - HOME.x) * k) / 20, HOME.z + ((stop.z - HOME.z) * k) / 20];
+            const [back, face] = way(x);
+            assert.ok(z >= back - EDGE && z <= face, `${form}, to house ${i}: ${x.toFixed(2)}, ${z.toFixed(2)} is off the path`);
+          }
+          // And he stops well before the house and its bank.
+          const [across, ahead] = [stop.x - PLACES[i], stop.z - (-0.6 + spot.z)];
+          assert.ok(across * Math.sin(spot.turn) + ahead * Math.cos(spot.turn) > 1.3, `${form}: too near house ${i}`);
+        }
       }
-      // And he stops well before the house and its bank.
-      const [across, ahead] = [toX - PLACES[i], toZ - (-0.6 + spot.z)];
-      assert.ok(across * Math.sin(spot.turn) + ahead * Math.cos(spot.turn) > 1.3, `${form}: too near house ${i}`);
     });
   }
 });
