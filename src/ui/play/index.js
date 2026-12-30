@@ -84,7 +84,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     sumCard.classList.toggle('is-wide', !bare);
     const space = room();
     if (line.scrollWidth <= space) return;
-    line.style.fontSize = `${Math.floor(parseFloat(window.getComputedStyle(line).fontSize) * space / line.scrollWidth)}px`;
+    let size = Math.floor(parseFloat(window.getComputedStyle(line).fontSize) * space / line.scrollWidth);
+    line.style.fontSize = `${size}px`;
+    // Letters do not shrink evenly on every device (the box keeps its border): a step more until it fits.
+    while (line.scrollWidth > space && size > 20) line.style.fontSize = `${size -= 1}px`;
   }
   // The series' letters arrive after the first sum, and are wider.
   document.fonts?.ready.then(fitLine);
