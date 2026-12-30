@@ -2,6 +2,7 @@
 
 import { blob, cyl, merge, slab, soft } from 'pips-engine/look/geo.js';
 import { block } from './block.js';
+import { faraway } from './village-far.js';
 
 const LEAVES = [12, 8];
 const walls = ['#ffd9a0', '#bfe3f2', '#ffc3b5', '#d9efb4', '#f3d0ee', '#fff0c2'];
@@ -32,12 +33,26 @@ const tree = ([x, z, s], i) => [
   blob({ c: [x + 0.32 * s, 1.5 * s, z], r: [0.42 * s, 0.4 * s, 0.42 * s], seg: LEAVES }, soft(GREENS[(i + 1) % 3])),
 ];
 
-/** Grass, the path and the trees: one drawing, and it never moves. */
+/** Where the hills and the far houses stand. The lawn runs on a little behind them. */
+const END = -7;
+/** Little bunches of flowers on the lawn before the path: x and z. */
+const FLOWERS = [[-3.1, 4], [-1.9, 5.4], [-0.4, 4.3], [0.9, 6], [1.9, 4.6], [3.2, 5.5], [-6.4, 4.4], [7.4, 4.2]];
+const PETALS = ['#fff7e6', '#ffd34d', '#f49ab4'];
+
+/** Three daisies, seen from above: three crossed petals and a heart each. */
+const flowers = ([x, z], i) => [[0, 0], [0.34, 0.16], [-0.18, 0.32]].flatMap(([dx, dz]) => [
+  ...[0, 1.05, 2.1].map((turn) => slab({ c: [x + dx, 0.05, z + dz], size: [0.26, 0.02, 0.085], rot: [0, turn, 0] }, soft(PETALS[i % 3]))),
+  slab({ c: [x + dx, 0.07, z + dz], size: [0.085, 0.02, 0.085], rot: [0, 0.8, 0] }, soft('#e8862a')),
+]);
+
+/** Grass, the path, the flowers, the trees and what is far off: one drawing, and it never moves. */
 const ground = () => merge([
-  slab({ c: [0, -0.05, 0], size: [90, 0.1, 60] }, '#a9d08e'),
+  slab({ c: [0, -0.05, 11], size: [90, 0.1, 38] }, '#a9d08e'),
   slab({ c: [0, 0.004, 1.75], size: [90, 0.01, 1.9] }, '#d9b98a'),
   slab({ c: [0, 0.01, 1.75], size: [90, 0.01, 1.6] }, '#fbe9c8'),
   ...TREES.flatMap(tree),
+  ...FLOWERS.flatMap(flowers),
+  ...faraway(END),
 ]);
 
 /**
