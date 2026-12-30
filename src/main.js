@@ -55,7 +55,7 @@ async function start() {
   const state = createState(parts, {
     onApplied(save) {
       ui.setMuted(save.muted);
-      homeUi.setMuted(save.muted);
+      homeUi.sync();
       // A change can move a button (the other hand, thicker lines, another language): the street makes room.
       screens.fit();
     },
@@ -85,9 +85,11 @@ async function start() {
   });
 
   homeUi = createHomeUi(root, {
+    getState: () => state.save,
+    onSound: (muted) => state.change({ muted, soundChosen: true }),
+    onSfx: (sound) => audio.sfx(sound, { keep: true }),
     onPlay: () => screens.play(),
     onChoose: openChooseScreen,
-    onSound,
     onLanguage: () => menus.openSettings('language'),
     onSettings: () => menus.openSettings('settings'),
   });
@@ -121,6 +123,7 @@ async function start() {
     state,
     audio,
     tired: (again) => menus.tired(again),
+    onRound: () => menus.noIfUnasked(),
     // The street's room changed: the next picture is drawn, also when nothing moves.
     onRoom: () => {
       loop.cover('room', true);
@@ -179,16 +182,20 @@ async function start() {
   for (const touch of ['pointerdown', 'keydown']) window.addEventListener(touch, () => audio.unlock(), { once: true });
   loop.start();
   document.getElementById('loading')?.classList.add('is-done');
-  hook?.attach?.({ game, street, engine, screens, state, home: homeUi });
+  hook?.attach?.({ game, street, engine, screens, state, home: homeUi, play: ui });
 
   // A reload would lose the round, or what a grown-up is typing in a dialog.
   registerPwa({
     canApply: () => screens.open !== 'play' && !isDialogOpen(),
-    onUpdateReady: () => homeUi.updateReady(() => pwa?.applyUpdate()),
+    onUpdateReady: () => {
+      homeUi.updateReady(() => pwa?.applyUpdate());
+      // The bar may take a row of its own, so the street has less room.
+      screens.fit();
+    },
   })
     .then((registered) => { pwa = registered; })
     .catch((error) => console.warn('No offline support this time', error));
 }
 
-// public/unsupported.js has already said that this browser is too old.
+// unsupported.js has already said that this browser is too old.
 if (!(/** @type {any} */ (window).__PIP_UNSUPPORTED__)) void start();

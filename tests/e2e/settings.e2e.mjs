@@ -88,7 +88,7 @@ test('locale: a chosen language is used after a reload', async () => {
 test('muted: the sound button shows what was stored, after a reload', async () => {
   const { page, problems } = await open(PHONE, 'plus-10');
   await withSettings(page, { muted: false, soundChosen: true });
-  const label = await page.evaluate(() => document.querySelector('[data-key="sound"]').getAttribute('aria-label'));
+  const label = await page.evaluate(() => document.querySelector('.play [data-key="sound"]').getAttribute('aria-label'));
   assert.ok(label, 'the sound button has a label');
   // The save says unmuted, and the button offers to mute.
   const muted = await page.evaluate(() => JSON.parse(localStorage.getItem('pip-post.v1')).data.muted);

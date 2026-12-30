@@ -18,8 +18,9 @@ import { limitReached } from '../shared/play-time.js';
  * @param {{ scene(name: string): void }} parts.audio the music
  * @param {(again: () => void) => void} parts.tired says that today's time is used up; `again` is what was asked for
  * @param {() => void} parts.onRoom the open screen left another part free
+ * @param {() => void} [parts.onRound] a round starts: playing without answering the question about sound is a no
  */
-export function createScreens({ home, play, choose, game, street, state, audio, tired, onRoom }) {
+export function createScreens({ home, play, choose, game, street, state, audio, tired, onRoom, onRound = () => {} }) {
   let open = 'home';
   /** Whether a screen was drawn yet: the first time there is a street to make. */
   let drawn = false;
@@ -47,6 +48,7 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
   function playRound(step, way) {
     drawn = true;
     open = 'play';
+    onRound();
     home.hide();
     play.show();
     audio.scene(stepOf(step)?.area ?? 'city');

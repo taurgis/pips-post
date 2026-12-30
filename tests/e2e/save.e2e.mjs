@@ -31,6 +31,8 @@ async function press(page, name) {
 }
 
 async function chooseLanguage(page, id) {
+  // At a child's pace: the home button of a round stands where the globe is.
+  await page.waitForTimeout(600);
   await page.click('.home [data-key="language"]');
   await page.click(`.modal [data-key="lang-${id}"]`);
   await page.waitForFunction((lang) => document.documentElement.lang === lang, id);

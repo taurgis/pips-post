@@ -62,7 +62,7 @@ test('the sound is off at first, and the button remembers what was chosen', asyn
   const { page, problems } = await open(SMALL, 'divide-2-5-10');
   const muted = () => page.evaluate(() => JSON.parse(localStorage.getItem('pip-post.v1')).data.muted);
   assert.equal(await muted(), true);
-  await page.tap(key('sound'));
+  await page.tap('.play [data-key="sound"]');
   assert.equal(await muted(), false);
   // The music is made and plays for a moment.
   await page.waitForTimeout(3000);
