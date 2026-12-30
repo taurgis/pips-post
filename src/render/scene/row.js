@@ -4,7 +4,7 @@
  */
 
 import { Group } from 'three';
-import { boxShape, figure, flagShape, houseShape, KINDS } from './houses.js';
+import { boxShape, figure, flagShape } from './houses.js';
 import { createPlate } from './plate.js';
 
 /** Where the houses stand, from left to right. */
@@ -15,10 +15,11 @@ export const BOX = { x: 0.62, z: 0.62 };
 const HINGE = [0.24, 0.72, 0];
 const DOWN = Math.PI / 2;
 
-/** The shapes that both rows share. */
-export function rowShapes() {
-  return { houses: Array.from({ length: KINDS }, (_, kind) => houseShape(kind)), box: boxShape(), flag: flagShape() };
-}
+/** The houses of a place, one of each kind. @param {import('../places/village.js').Place} place */
+export const houseShapes = (place) => place.walls.map((_, kind) => place.house(kind));
+
+/** The shapes that both rows share. @param {import('three').BufferGeometry[]} houses of the place that is shown first */
+export const rowShapes = (houses) => ({ houses, box: boxShape(), flag: flagShape() });
 
 /** @param {ReturnType<typeof rowShapes>} shapes */
 export function createRow(shapes) {
@@ -51,7 +52,7 @@ export function createRow(shapes) {
       one = texts.length === 1;
       homes.forEach(({ home, house, plate, flag }, i) => {
         home.visible = !one || i === 1;
-        const shape = shapes.houses[(from + i) % KINDS];
+        const shape = shapes.houses[(from + i) % shapes.houses.length];
         house.geometry = shape;
         for (const line of house.children) /** @type {any} */ (line).geometry = shape;
         if (home.visible) plate.write(texts[one ? 0 : i]);

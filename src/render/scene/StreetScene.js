@@ -3,14 +3,15 @@
  * room that the buttons leave. It knows no rules: app/game.js says what happens.
  */
 
-import { Raycaster, Plane, Vector2, Vector3 } from 'three';
+import { Mesh, Raycaster, Plane, Vector2, Vector3 } from 'three';
+import { sceneryMaterial } from 'pips-engine/look/materials.js';
 import { createPip } from '../pip/Pip.js';
+import { PLACE_OF } from '../places/index.js';
 import { fitCamera } from './fit.js';
-import { createGround, figure, letterShape } from './houses.js';
-import { BOX, createRow, PLACES, rowShapes } from './row.js';
+import { figure, letterShape } from './houses.js';
+import { BOX, createRow, houseShapes, PLACES, rowShapes } from './row.js';
 import { createTrip } from './trip.js';
 
-const SKY = '#bfe9f8';
 const HOME = { x: 0, z: 2.1, turn: 0.22 };
 /** Where Pip stands, seen from the box: to its left, so that the child sees his face. He looks at the slit. */
 const AT_BOX = { x: -0.74, z: 0.74 };
@@ -19,10 +20,10 @@ const TO_BOX = 2.2;
 const AWAY = 12;
 const SLIDE = 0.9;
 const HURRY = 2.6;
-/** What must always be seen. */
-const CORNERS = [[-3.45, 0, 2.7], [3.45, 0, 2.7], [-3.45, 2.3, -0.6], [3.45, 2.3, -0.6]];
+/** What must always be seen: so far to each side, and the roofs of the place. */
+const corners = (wide, high) => [[-wide, 0, 2.7], [wide, 0, 2.7], [-wide, high, -0.6], [wide, high, -0.6]];
 /** With one house there is no need to show the empty places on both sides. */
-const CORNERS_ONE = [[-1.7, 0, 2.7], [1.7, 0, 2.7], [-1.7, 2.3, -0.6], [1.7, 2.3, -0.6]];
+const WIDE_ONE = 1.7;
 /** A tap within this far of the middle of a house is a tap on it. */
 const HALF = 1.17;
 /** Where the letter hangs, seen from Pip's head: a little before and under his nose. */
@@ -39,12 +40,20 @@ const smooth = (k) => k * k * (3 - 2 * k);
  */
 export function createStreet(engine) {
   const { scene, camera, canvas } = engine;
-  const shapes = rowShapes();
+  const place = PLACE_OF.village;
+  /** The shapes of each place that has been shown: made when it is first opened, and kept. */
+  const made = new Map();
+  const shapesOf = (of) => {
+    if (!made.has(of)) made.set(of, { houses: houseShapes(of), ground: of.ground() });
+    return made.get(of);
+  };
+  const shapes = rowShapes(shapesOf(place).houses);
   const rows = [createRow(shapes), createRow(shapes)];
-  const ground = createGround();
+  const ground = new Mesh(shapesOf(place).ground, sceneryMaterial);
+  ground.receiveShadow = true;
   const letter = figure(letterShape());
   const pip = createPip({ preset: engine.preset });
-  engine.setBackground(SKY);
+  engine.setBackground(place.sky);
   scene.add(ground, rows[0].group, rows[1].group, letter, pip.group);
   pip.group.position.set(HOME.x, 0, HOME.z);
   pip.group.rotation.y = HOME.turn;
@@ -77,7 +86,7 @@ export function createStreet(engine) {
 
   function fit() {
     engine.resize();
-    fitCamera(camera, rows[0].one ? CORNERS_ONE : CORNERS, room, engine.width, engine.height);
+    fitCamera(camera, corners(rows[0].one ? WIDE_ONE : place.wide, place.high), room, engine.width, engine.height);
   }
 
   function pose(name, seconds) {
@@ -192,7 +201,8 @@ export function createStreet(engine) {
     },
     dispose() {
       for (const row of rows) row.dispose();
-      for (const shape of [...shapes.houses, shapes.box, shapes.flag, ground.geometry, letter.geometry]) shape.dispose();
+      for (const of of made.values()) for (const shape of [...of.houses, of.ground]) shape.dispose();
+      for (const shape of [shapes.box, shapes.flag, letter.geometry]) shape.dispose();
       pip.dispose();
       scene.remove(ground, rows[0].group, rows[1].group, letter, pip.group);
     },
