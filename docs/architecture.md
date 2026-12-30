@@ -77,7 +77,7 @@ Key `pip-post.v1`, with `pip-post.v1.backup`; the text of a copy names the game 
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.25.0, `0dbbe9c12c3a856a28b8ef6fd244d6acc79c1ef8`. Task T10 moves the pin once; otherwise leave it. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.39.1, `886d0039c66edfba802881332e7f0ddc0fee3129` (moved in T11). Task T10 moves the pin once more; otherwise leave it. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |

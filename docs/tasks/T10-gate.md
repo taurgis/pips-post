@@ -15,6 +15,7 @@ The corner of the engine asks 6 to 9 times 6 to 9, or a plus sum up to 116, in w
    npm run types      # types/ is kept in git there
    npm run verify
    ```
+   The diff was made for an older version of the engine: read it against `origin/main` before you use it. **It misses one thing:** `answerGate` in `testing/browser/gate.mjs` knows only the sums of now, so the browser tests of this game could no longer open the corner. Let it know the hard ones too (13 to 29 times 6 to 9), with a test.
    The diff adds `hardChallenge`, `setChallenge` and `nextChallenge` to `src/ui/base/parental-gate.js`, uses the last one in `gate.js`, and adds a test. For every other game nothing changes.
 3. Raise the version and write a line in `CHANGELOG.md`, as "A new version" in its `docs/how-to.md` says. Open the pull request to `main`. The owner decides who merges it.
 4. After the merge: take the **full commit** (40 signs) of `main` there and put it in this game's `package.json` behind `pips-engine#`. Run `npm install`, then `npm run verify`.

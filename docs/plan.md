@@ -1,9 +1,9 @@
-# Plan: twenty-six small tasks
+# Plan: twenty-six small tasks and four repairs
 
 The app plays already (see [`START-HERE.md`](../START-HERE.md)). These tasks make a finished game of it. Each task has a file of its own in [`tasks/`](tasks/) that says what to read, which files to touch, what to do step by step, what not to do, and how to see that it is done. **You need only that one file and what it tells you to read.**
 
 ## How to work
-1. **One task at a time, in the order of the table.** Do not begin the next one before every box under "Done when" is ticked, or your report says why one is not.
+1. **One task at a time, in the order of the table.** Do not begin the next one before every box under "Done when" is ticked, or your report says why one is not. A task that is skipped gets a report too, with the reason.
 2. Read the task file whole before you change anything.
 3. Do what it says and nothing more. No extra features, no renaming, no "improvements" beside it. When you see something else that is wrong, write it in your report.
 4. Small steps: after every step run `npm run lint && npm run typecheck && npm test` (about ten seconds).
@@ -38,8 +38,12 @@ While you wait, go on with a task that does not need the answer.
 | [T12](tasks/T12-breaks.md) | Play time and breaks | T11 | |
 | [T13](tasks/T13-privacy.md) | The privacy page | T11 | says yes first |
 | [T14](tasks/T14-offline.md) | Offline, updates, installing | T11 | |
-| [T15](tasks/T15-read-aloud.md) | Reading aloud | T11 | |
-| [T16](tasks/T16-solid.md) | Back, zoom, a lost picture, an error at the start | T11 | |
+| [R01](tasks/R01-play.md) | Leaving, choosing and stopping during a round | T14 | |
+| [R02](tasks/R02-save.md) | The save, two tabs and the menus from the engine | R01 | |
+| [R03](tasks/R03-screens.md) | The screens at the level of the series | R02 | sees it |
+| [R04](tasks/R04-checks.md) | The checks that the other games have | R03 | |
+| [T15](tasks/T15-read-aloud.md) | Reading aloud | R03 | |
+| [T16](tasks/T16-solid.md) | Back, zoom, a lost picture, an error at the start | R02 | |
 | [T17](tasks/T17-town.md) | The street of the Town | T03 | sees it first |
 | [T18](tasks/T18-city.md) | The street of the City | T17 | sees it first |
 | [T19](tasks/T19-speed.md) | Smooth on an old iPad | T18 | |
@@ -50,6 +54,9 @@ While you wait, go on with a task that does not need the answer.
 | [T24](tasks/T24-languages-asia.md) | Hindi, Chinese, Japanese, Korean | T23 | |
 | [T25](tasks/T25-child-test.md) | What the child test shows | the owner's notes | tests |
 | [T26](tasks/T26-release.md) | Release to `main` | all | says that it may go |
+
+## What is done
+T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over and are still open.** A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them and **come before T15**. T10 and T13 can be done beside them: T10 is in another repository, and T13 waits for the owner's yes.
 
 Two agents can work side by side when their tasks touch other files. `src/main.js`, `src/contracts.js` and `src/app/` have one owner at a time.
 

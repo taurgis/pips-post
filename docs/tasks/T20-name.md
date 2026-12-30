@@ -12,7 +12,7 @@
    Ground colour `#f5b5c4`. It must differ from the seven colours that `docs/design.md` section 7 names. Wait for the choice.
 2. **The name.** `PIP’S` small above `POST` large, as outlines of Bricolage Grotesque 800, so that it looks the same on every device. The `O` of POST may be the seal of an envelope, when it still reads as an O at 200 px wide. The letters `PIP’S` are ready in `tools/brand/name.mjs` of Penguins (`TOP`).
    For `POST`: get the outlines out of the font file in `node_modules/@fontsource-variable/bricolage-grotesque` with a tool such as `opentype.js`, which you use once outside this project and do not add to `package.json`.
-3. Copy `tools/brand/make-images.mjs`, `art.mjs` and `screenshots.mjs`, take the penguins out, and add the script `"images": "node tools/brand/make-images.mjs"`. It writes the icons, the launch images for iOS, and the pictures for the install window and the README.
+3. `tools/brand/` as in pips-engine `docs/how-to.md`, "A game takes the page and the pictures": `makeImages` and the picture helpers come from the engine, `art.mjs` and the list of pictures are this game's own. Take nothing of the penguins, and add the script `"images": "node tools/brand/make-images.mjs"`. It writes the icons, the launch images for iOS, and the pictures for the install window and the README.
 4. Put the name on the start screen as an SVG in the `h1`, with the text `Pip’s Post` for a screen reader.
 5. `README.md`: the name, one picture, what it is, that there are no ads and no tracking, the licence, and how to run it. No names of people, no claims about schools.
 

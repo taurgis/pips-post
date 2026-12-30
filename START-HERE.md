@@ -17,10 +17,12 @@ npm run verify        # must end with LICENSE CHECK OK
 
 | Is there | Is not there yet |
 | --- | --- |
-| All eighteen steps, with sums, three answers or typing | Settings, grown-ups corner, privacy page |
-| A start screen | Working offline, a bar for updates |
-| A screen to choose a step, with an example sum per step | The looks of the Town and the City |
-| Pictures and tips after a mistake, the answer after two | Fourteen more languages, the name and the real icon |
+| All eighteen steps, with sums, three answers or typing | The repairs R01 to R04 |
+| A start screen | A harder question before the grown-ups corner, the privacy page |
+| A screen to choose a step, with an example sum per step | Reading aloud |
+| Settings, the grown-ups corner, a daily limit and breaks | The looks of the Town and the City |
+| Working offline, a bar for updates | Fourteen more languages, the name and the real icon |
+| Pictures and tips after a mistake, the answer after two | |
 | Mistakes that come back, the end card, stamps, the next step | |
 | The street with Pip's real steps, on every size of screen | |
 | Sounds and music, made by code, off at first | |
@@ -29,8 +31,8 @@ npm run verify        # must end with LICENSE CHECK OK
 
 ## Read, in this order
 1. [`AGENTS.md`](AGENTS.md): the rules. Ten minutes, and they hold always.
-2. [`docs/plan.md`](docs/plan.md): how to work, and the 26 tasks.
-3. [`docs/tasks/T01-start.md`](docs/tasks/T01-start.md): **your first task.** Do it now.
+2. [`docs/plan.md`](docs/plan.md): how to work, the tasks, and which are done.
+3. The first task there that is still open: **that one is yours.** [`docs/tasks/T01-start.md`](docs/tasks/T01-start.md) says how to set up your machine.
 
 Read these when a task sends you there, not before:
 - [`docs/design.md`](docs/design.md): what the game is and how it behaves
@@ -39,4 +41,4 @@ Read these when a task sends you there, not before:
 - [`docs/research/arithmetic.md`](docs/research/arithmetic.md): why these sums in this order
 
 ## Where your work goes
-Push to `develop` here, without pull requests, until the game is finished (`AGENTS.md`, "Which branch"). GitHub Pages was not on yet when the project was put here: until the owner turns it on (Settings, Pages, Source: GitHub Actions), a push runs the checks and publishes nothing.
+Push to `develop` here, without pull requests, until the game is finished (`AGENTS.md`, "Which branch"). A push that changes more than documents runs the checks and publishes the game.

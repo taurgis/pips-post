@@ -5,7 +5,7 @@
 **What is there.** `src/audio/`: eight sounds and four themes: `menu`, `village` and `town` play a written tune (`tunes.js`), `street` is the City and is made up by the engine. They were checked by tests, **but nobody has heard them in the game yet**. At their `level` in `themes.js` all four measure between −23.6 and −22.1 LUFS.
 
 ## Steps
-1. Copy `tools/sound-levels.mjs` from Penguins and fit it to this game: the four themes, the sounds of `src/audio/effects.js`. Put the targets beside the sounds as `target`, in LUFS:
+1. `tools/sound-levels.mjs` calls `soundLevels` of `pips-engine/sound/levels.mjs` with the four themes and the sounds of `src/audio/effects.js`. Measured once already: `wrong` is nearly silent on the speaker of a phone (−36 LUFS there) and a little too loud on the whole (−23). Put the targets beside the sounds as `target`, in LUFS:
 
    | Sound | `target` |
    | --- | --- |
@@ -16,7 +16,7 @@
    | `tick` | −33 |
 
    The music lies between −25 and −21. Change `trim` of a sound, and the weights in `LAYERS`, until the tool finds nothing more. Never change the targets to get there.
-2. Make a page `tools/sounds.html` with one button for each sound and each theme, only for `npm run dev`. It does not go into the build.
+2. Make a page `tools/sounds.html` with `soundBoard` of `pips-engine/sound/board.js`: one button for each sound and each theme, only for `npm run dev`. It does not go into the build.
 3. Ask the owner to listen to it on a phone or tablet: is a mistake kind enough, is the key of the pad pleasant the twentieth time, is the music calm. Work in what they say.
 
 ## Do not
