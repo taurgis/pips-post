@@ -16,7 +16,8 @@ export function createPad(onKey) {
     node: el('div', { class: 'play-pad', dir: 'ltr' }, [...digits, wipe, ok]),
     /** @param {boolean} can whether there is something to hand in */
     ready(can) {
-      ok.toggleAttribute('disabled', !can);
+      // Not `disabled`: Enter on Done must not throw the focus away. Without a number it does nothing.
+      ok.setAttribute('aria-disabled', String(!can));
     },
     texts() {
       wipe.setAttribute('aria-label', t('play.wipe'));

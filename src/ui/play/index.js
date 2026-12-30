@@ -3,6 +3,7 @@
 import './play.css';
 import { hint } from '../../core/hint.js';
 import { picture } from '../../core/picture.js';
+import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { onLocale, registerMessages, t } from '../../i18n/index.js';
 import { stepName, sumText } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
@@ -10,7 +11,6 @@ import { icon } from '../base/icons.js';
 import messages from './messages.js';
 import { createPad } from './pad.js';
 import { drawPicture } from './picture.js';
-import { createSettle } from './settle.js';
 
 registerMessages('play', messages);
 
@@ -50,6 +50,8 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   const three = el('div', { class: 'play-three', dir: 'ltr' });
   const options = [0, 1, 2].map((place) => {
     const button = el('button', { class: 'btn play-option', 'data-key': `answer-${place}`, onClick: () => onAnswer(Number(button.textContent), place) });
+    // The game writes `aria-disabled` itself, so the wait of `settle` leaves it alone.
+    button.setAttribute('aria-disabled', 'false');
     three.append(button);
     return button;
   });
@@ -59,12 +61,13 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   const doneTitle = el('h2');
   const doneText = el('p');
   const stamp = el('p', { class: 'play-stamp' });
-  const breakLine = el('p', { class: 'play-break', hidden: '' });
+  const restLine = el('p', { class: 'play-break', hidden: '' });
   const again = el('button', { class: 'btn', 'data-key': 'again', onClick: onAgain });
   const next = el('button', { class: 'btn', 'data-key': 'next-step', onClick: onNext });
   const other = el('button', { class: 'btn', 'data-key': 'other-way', onClick: onOtherWay });
   const grownUp = el('button', { class: 'btn', 'data-key': 'grown-up', hidden: '' });
-  const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, breakLine, next, again, other, grownUp]);
+  const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, restLine, next, again, other, grownUp]);
+  settle.guard(dock);
   settle.guard(end);
 
   /** What a screen reader says of an answer. */
@@ -78,57 +81,36 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   /** @type {{ outcome: import('../../contracts.js').Outcome, way: import('../../contracts.js').Way, following: string | null } | null} the last end card, to show again after more time */
   let lastEnd = null;
 
-  /** The end card as it is shown after a round: the outcome, and a break line when a break is due. */
+  /** The end card after a round: the outcome, then a line about a break, or that today's time is used up. */
   function renderEnd(outcome, way, following, rest) {
     const { first, of, stamp: earned, ready } = outcome;
     lastEnd = { outcome, way, following };
-    if (rest === 'limit') {
-      endTexts = () => {
-        doneTitle.textContent = t('play.tired');
-        doneText.textContent = '';
-        stamp.textContent = '';
-        grownUp.textContent = t('play.grownUp');
-        end.setAttribute('aria-label', t('play.tired'));
-      };
-      endTexts();
-      said.textContent = t('play.tired');
-      stamp.hidden = true;
-      breakLine.hidden = true;
-      next.hidden = true;
-      again.hidden = true;
-      other.hidden = true;
-      grownUp.hidden = false;
-      dock.hidden = true;
-      end.hidden = false;
-      grownUp.focus({ preventScroll: true });
-      settle.wait([grownUp], { card: true });
-      return;
-    }
+    const tired = rest === 'limit';
     endTexts = () => {
       doneTitle.textContent = t('play.done');
       doneText.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
       stamp.textContent = t('play.stamp');
-      breakLine.textContent = t('play.breakLine');
+      restLine.textContent = tired ? t('play.tired') : t('play.breakLine');
       again.textContent = t('play.again');
       next.textContent = following ? t('play.next', { step: stepName(following) }) : '';
       other.textContent = t(way === 'type' ? 'play.toPick' : 'play.toType');
+      grownUp.replaceChildren(icon('lock', 'play'), el('span', { text: t('base.rest.more') }));
       end.setAttribute('aria-label', t('play.done'));
     };
     endTexts();
-    said.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
+    said.textContent = `${t('play.all')} ${t('play.first', { first, of })}${tired ? ` ${t('play.tired')}` : ''}`;
     stamp.hidden = !earned;
-    breakLine.hidden = rest !== 'break';
-    next.hidden = !following;
-    again.hidden = false;
-    other.hidden = false;
-    grownUp.hidden = true;
+    restLine.hidden = !rest;
+    next.hidden = tired || !following;
+    again.hidden = other.hidden = tired;
+    grownUp.hidden = !tired;
     // One button is yellow: what fits best after this round.
-    const best = ready && way === 'pick' ? other : following ? next : again;
+    const best = tired ? grownUp : ready && way === 'pick' ? other : following ? next : again;
     for (const button of [again, next, other]) button.classList.toggle('btn--primary', button === best);
     dock.hidden = true;
     end.hidden = false;
     best.focus({ preventScroll: true });
-    settle.wait([next, again, other], { card: true });
+    settle.wait([next, again, other, grownUp], { card: true });
   }
 
   // A grown-up gives more time: the sum, and then the end card as it would have been.
@@ -185,9 +167,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       pad.ready(false);
       options.forEach((button, i) => {
         button.className = 'btn play-option';
-        button.removeAttribute('disabled');
+        button.setAttribute('aria-disabled', 'false');
         button.textContent = numbers ? String(numbers[i]) : '';
       });
+      if (numbers) settle.wait(options);
       drawDots(howFar);
       said.textContent = `${t('play.letter', { n: howFar.at + 1, of: howFar.of })}. ${question.textContent} ?`;
       // After each sum, the focus goes to the first answer only when it was on an answer or on nothing.
@@ -212,8 +195,13 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     },
     wrong(place, sum, told, howFar) {
       if (!three.hidden) {
+        // `aria-disabled` and not `disabled`: a button that loses the focus leaves a keyboard nowhere.
+        const held = document.activeElement;
         options[place].classList.add('is-off');
-        options[place].setAttribute('disabled', '');
+        options[place].setAttribute('aria-disabled', 'true');
+        if (held === options[place] || held === document.body) {
+          options.find((button) => !button.classList.contains('is-off'))?.focus({ preventScroll: true });
+        }
       }
       drawDots(howFar);
       const words = told ? t('play.told', { sum: sumText(sum), answer: sum.answer }) : tipOf(sum);
@@ -235,6 +223,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     },
     show() { screen.hidden = false; },
     hide() { screen.hidden = true; },
+    settling: () => options.some((button) => button.hasAttribute('data-settling')),
     room() {
       const [wide, high] = [window.innerWidth, window.innerHeight];
       const card = (end.hidden ? sumCard : end).getBoundingClientRect();

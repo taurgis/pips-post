@@ -25,8 +25,10 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
   let typed = '';
   /** Pip is on his way, or the round is over: an answer means nothing now. */
   let waiting = true;
-  /** The places (0, 1, 2) already tried at this letter, so a key does not take the same answer twice. */
+  /** The places (0, 1, 2) already tried at this letter: one is not taken twice. */
   let tried = new Set();
+  /** Counts the rounds started and left, so that what Pip brings for an earlier one is ignored. */
+  let visit = 0;
 
   const letter = () => round.letters[round.at];
   const dots = () => ({ at: round.at, of: round.letters.length });
@@ -41,18 +43,22 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     street.next(now.options);
   }
 
-  function brought() {
-    if (!round.over) {
-      ask();
-      return;
-    }
+  /**
+   * The last answer was right: the round counts, also when the child leaves before Pip is there.
+   * @returns {() => void} shows the end card
+   */
+  function close() {
     const result = outcome(round);
-    state.finished(round.step, result.stamp);
-    street.cheer();
-    sfx(result.stamp ? 'stamp' : 'done');
+    const { step, way } = round;
+    state.finished(step, result.stamp);
     const rest = playTime?.done() ?? null;
-    ui.end(result, round.way, result.ready ? stepAfter(round.step) : null, rest);
-    onRoom();
+    return () => {
+      // When today's time is used up, Pip is tired and does not cheer.
+      street.cheer(rest === 'limit');
+      sfx(result.stamp ? 'stamp' : 'done');
+      ui.end(result, way, result.ready ? stepAfter(step) : null, rest);
+      onRoom();
+    };
   }
 
   /** @param {number} value @param {number} place which house, 0 when it was typed */
@@ -66,9 +72,12 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
       waiting = true;
       sfx('right');
       ui.right(place, sum);
+      const then = round.over ? close() : ask;
+      const mine = visit;
       street.bring(place, () => {
+        if (mine !== visit) return;
         sfx('letter');
-        brought();
+        then();
       });
       return;
     }
@@ -85,15 +94,21 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
   const game = {
     /** A new round. @param {string} step @param {import('../contracts.js').Way} way */
     start(step, way) {
+      visit += 1;
       state.chose(step, way);
       round = startRound(step, { way, dice, kept: state.get().kept[step] });
       ui.setStep(step);
       ask();
     },
+    /** The child went away from the round: nothing of it happens any more. */
+    leave() {
+      visit += 1;
+      waiting = true;
+    },
     /** One of the three. While something moves, a tap makes it go quicker. @param {number} value @param {number} place */
     answer(value, place) {
       if (waiting) street.hurry();
-      else if (round.way === 'pick') give(value, place);
+      else if (round.way === 'pick' && !tried.has(place)) give(value, place);
     },
     /** A key of the pad or the keyboard. @param {string} key '0' to '9', 'wipe' or 'ok' */
     key(key) {
@@ -105,7 +120,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
         // Keys 1 to 3 pick the first, second and third answer, but not one already tried.
         if (key >= '1' && key <= '3') {
           const place = Number(key) - 1;
-          if (!tried.has(place)) give(letter().options[place], place);
+          game.answer(letter().options[place], place);
         }
         return;
       }
@@ -122,7 +137,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     /** A finger on the street. @param {number} place 0, 1, 2 or -1 */
     house(place) {
       if (waiting) street.hurry();
-      else if (round.way === 'pick' && place >= 0) give(letter().options[place], place);
+      else if (round.way === 'pick' && place >= 0) game.answer(letter().options[place], place);
     },
     help() {
       if (!waiting) ui.help(letter().sum);

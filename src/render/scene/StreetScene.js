@@ -101,8 +101,19 @@ export function createStreet(engine) {
     letter.scale.setScalar(1 - 0.5 * give * give);
   }
 
+  /** Whatever Pip was doing for the sum before, it is over: he is in his place, without a word of it. */
+  function toPlace() {
+    trip = null;
+    mood = 0;
+    pip.act(null);
+    pip.setPose(null);
+    pip.group.position.set(HOME.x, 0, HOME.z);
+    pip.group.rotation.y = HOME.turn;
+  }
+
   /** The next street slides in; null gives one house with a `?`. @param {number[] | null} numbers */
   function showNext(numbers) {
+    toPlace();
     count += 1;
     empty = false;
     rows.reverse();
@@ -130,9 +141,9 @@ export function createStreet(engine) {
       trip = { way: createTrip(HOME, stop, TO_BOX), place: house, done: onDone };
     },
     shake: () => pose('shake', SHAKE_S),
-    cheer() {
+    cheer(tired) {
       empty = true;
-      pose('cheer', CHEER_S);
+      if (!tired) pose('cheer', CHEER_S);
     },
     hurry() {
       pace = HURRY;

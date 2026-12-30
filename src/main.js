@@ -23,7 +23,6 @@ import { stepOf } from './core/steps.js';
 import { createStore } from './platform/store.js';
 import { createEngine } from './render/engine/Engine.js';
 import { createStreet } from './render/scene/StreetScene.js';
-import { limitReached } from './shared/play-time.js';
 import { openChoose } from './ui/choose/index.js';
 import { createHomeUi } from './ui/home/index.js';
 import { createPlayUi } from './ui/play/index.js';
@@ -83,13 +82,7 @@ async function start() {
   });
 
   const homeUi = createHomeUi(root, {
-    onPlay: () => {
-      if (limitReached(state.get())) {
-        menus.tired(() => screens.play());
-        return;
-      }
-      screens.play();
-    },
+    onPlay: () => screens.play(),
     onChoose: openChooseScreen,
     onSound,
     onLanguage: () => menus.openSettings('language'),
@@ -105,6 +98,7 @@ async function start() {
     onChoose: openChooseScreen,
     onSound,
     onHome: () => {
+      // The address goes too; `hashchange` then finds the start screen open already.
       window.location.hash = '';
       screens.showHome();
     },
@@ -123,6 +117,7 @@ async function start() {
     street,
     state,
     audio,
+    tired: (again) => menus.tired(again),
     onRoom: () => loop.redraw(),
   });
 
@@ -138,7 +133,8 @@ async function start() {
   });
 
   canvas.addEventListener('pointerdown', (event) => {
-    const place = street.moving ? -1 : street.houseAt(event.clientX, event.clientY);
+    // A house waits as the answers do: a finger that was tapping does not pick a sum it has not seen.
+    const place = street.moving || ui.settling() ? -1 : street.houseAt(event.clientX, event.clientY);
     if (place < 0) {
       marks.ring(event.clientX, event.clientY);
       marks.tick();
@@ -146,8 +142,8 @@ async function start() {
     game.house(place);
   });
   window.addEventListener('keydown', (event) => {
-    // While a dialog is open, the number keys must not type into the round behind it.
-    if (isDialogOpen()) return;
+    // Keys belong to a round, and not while a dialog is open over it.
+    if (isDialogOpen() || screens.open !== 'play') return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (/^\d$/.test(event.key)) game.key(event.key);
     else if (event.key === 'Backspace') game.key('wipe');
@@ -168,9 +164,14 @@ async function start() {
     previous = save;
   };
   apply();
-  state.onChange(apply);
-  onSystemCalm(apply);
-  onSystemContrast(apply);
+  // A change can move a button (the other hand, thicker lines, another language): the street makes room.
+  const changed = () => {
+    apply();
+    screens.fit();
+  };
+  state.onChange(changed);
+  onSystemCalm(changed);
+  onSystemContrast(changed);
 
   const first = wanted();
   if (first) screens.start(first.step, first.way);

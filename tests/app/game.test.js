@@ -8,7 +8,7 @@ import { STEPS } from '../../src/core/steps.js';
 import { createStore } from '../../src/platform/store.js';
 import { dice, memory } from '../helpers/fakes.mjs';
 
-function setUp(seed = 5) {
+function setUp(seed = 5, playTime = undefined) {
   const said = [];
   const note = (who, names) => Object.fromEntries(names.map((name) => [name, (...args) => { said.push([`${who}.${name}`, ...args]); }]));
   let arrive = null;
@@ -16,12 +16,14 @@ function setUp(seed = 5) {
   const ui = note('ui', ['ask', 'type', 'right', 'wrong', 'help', 'end', 'setStep']);
   const state = createState(createStore(/** @type {any} */ (memory())));
   const heard = [];
-  const game = createGame(/** @type {any} */ ({ ui, street, state, dice: dice(seed), sfx: (name) => { heard.push(name); } }));
+  const game = createGame(/** @type {any} */ ({ ui, street, state, playTime, dice: dice(seed), sfx: (name) => { heard.push(name); } }));
   return {
     game, heard, said, state,
     letter: () => { const { round } = game.now(); return round.letters[round.at]; },
     /** Pip is back. */
     arrive() { const done = arrive; arrive = null; done(); },
+    /** The way Pip is on, to let him arrive later. */
+    hold: () => arrive,
     names: () => said.map(([name]) => name),
   };
 }
@@ -184,4 +186,51 @@ test('a tried answer is not taken twice by a number key', () => {
   const otherPlace = [0, 1, 2].find((p) => p !== wrongPlace);
   play.game.key(String(otherPlace + 1));
   assert.equal(play.said.at(-1)[1], otherPlace, 'the other place was given');
+});
+
+test('what Pip brings for a round that was left is ignored', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'type');
+  right(play);
+  play.game.leave();
+  play.said.length = 0;
+  play.arrive();
+  assert.deepEqual(play.names(), []);
+  // Also when another round was started in between.
+  play.game.start('plus-10', 'type');
+  right(play);
+  const old = play.hold();
+  play.game.start('minus-10', 'type');
+  play.game.key('4');
+  play.said.length = 0;
+  old();
+  assert.deepEqual(play.names(), []);
+  assert.equal(play.game.now().typed, '4');
+});
+
+test('a last letter that was right counts, also when the child leaves before Pip is there', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'type');
+  for (let i = 0; i < 8; i += 1) {
+    right(play);
+    if (i < 7) play.arrive();
+  }
+  play.game.leave();
+  play.arrive();
+  assert.equal(play.state.get().rounds['plus-10'], 1);
+  assert.deepEqual(play.state.get().stamps, ['plus-10']);
+  assert.ok(!play.names().includes('ui.end'));
+});
+
+test('Pip does not cheer when the round used up the day', () => {
+  for (const rest of [null, 'break', 'limit']) {
+    const play = setUp(5, { done: () => rest });
+    play.game.start('plus-10', 'pick');
+    for (let i = 0; i < 8; i += 1) {
+      right(play);
+      play.arrive();
+    }
+    assert.deepEqual(play.said.find(([name]) => name === 'street.cheer'), ['street.cheer', rest === 'limit'], String(rest));
+    assert.equal(play.said.at(-1)[4], rest);
+  }
 });

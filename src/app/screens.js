@@ -1,23 +1,28 @@
 /**
  * @file Which screen is open: the start screen, a round, or the screen to choose a step.
+ * Every new round goes through one door here, which stays shut when today's time is used up.
  * Gets everything handed in, so a test runs it without a page.
  */
 
 import { stepOf } from '../core/steps.js';
+import { limitReached } from '../shared/play-time.js';
 
 /**
  * @param {Object} parts
  * @param {{ show(): void, hide(): void, room(): import('../contracts.js').Room }} parts.home the start screen
  * @param {{ show(): void, hide(): void, room(): import('../contracts.js').Room }} parts.play the round screen
  * @param {() => void} parts.choose opens the screen to choose a step
- * @param {{ start(step: string, way: import('../contracts.js').Way): void }} parts.game one round after another
+ * @param {{ start(step: string, way: import('../contracts.js').Way): void, leave(): void }} parts.game one round after another
  * @param {{ home(): void, next(numbers: number[] | null): void, fit(room: import('../contracts.js').Room): void }} parts.street the 3D picture
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state the save
  * @param {{ scene(name: string): void }} parts.audio the music
+ * @param {(again: () => void) => void} parts.tired says that today's time is used up; `again` is what was asked for
  * @param {() => void} parts.onRoom the open screen left another part free
  */
-export function createScreens({ home, play, choose, game, street, state, audio, onRoom }) {
+export function createScreens({ home, play, choose, game, street, state, audio, tired, onRoom }) {
   let open = 'home';
+  /** Whether a screen was drawn yet: the first time there is a street to make. */
+  let drawn = false;
 
   function fit() {
     const room = open === 'home' ? home.room() : play.room();
@@ -25,16 +30,22 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
     onRoom();
   }
 
+  /** The start screen. When it is open already, nothing moves. */
   function showHome() {
-    open = 'home';
-    play.hide();
-    home.show();
-    street.home();
-    audio.scene('menu');
+    if (!drawn || open !== 'home') {
+      drawn = true;
+      open = 'home';
+      game.leave();
+      play.hide();
+      home.show();
+      street.home();
+      audio.scene('menu');
+    }
     fit();
   }
 
   function playRound(step, way) {
+    drawn = true;
     open = 'play';
     home.hide();
     play.show();
@@ -43,22 +54,34 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
     fit();
   }
 
+  /** The one door to a round. When a grown-up gives time, what was asked for happens. @param {() => void} asked */
+  function enter(asked) {
+    if (!limitReached(state.get())) {
+      asked();
+      return;
+    }
+    // At the start nothing is drawn yet: the card lies over the start screen.
+    if (!drawn) showHome();
+    tired(asked);
+  }
+
   return {
     showHome,
     /** Play: first visit opens Choose, later visits start the last step. */
     play() {
-      const save = state.get();
-      if (save.step === '') choose();
-      else playRound(save.step, save.way);
+      enter(() => {
+        const save = state.get();
+        if (save.step === '') choose();
+        else playRound(save.step, save.way);
+      });
     },
-    choose,
     /** A step was picked: start its round. */
     picked(step, way) {
-      playRound(step, way);
+      enter(() => playRound(step, way));
     },
     /** A valid step in the address: start its round at once. */
     start(step, way) {
-      playRound(step, way);
+      enter(() => playRound(step, way));
     },
     /** For tests and the fit observer. */
     fit,

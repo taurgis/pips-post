@@ -22,7 +22,6 @@ export default {
     choose: '{step}. Choose another step',
     breakLine: 'Pip stretches his legs. You too?',
     tired: 'Pip is tired. Rest now.',
-    grownUp: 'Grown-up',
   },
   nl: {
     letter: 'Brief {n} van {of}',
@@ -46,6 +45,5 @@ export default {
     choose: '{step}. Kies een andere stap',
     breakLine: 'Pip strekt zijn poten. Jij ook?',
     tired: 'Pip is moe. Even rusten.',
-    grownUp: 'Volwassene',
   },
 };
