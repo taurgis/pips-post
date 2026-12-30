@@ -11,7 +11,13 @@
 /** @typedef {import('./core/picture.js').Things | import('./core/picture.js').Line} Picture */
 /** @typedef {'prompt'|'ios'|'browser'|'installed'} InstallWay how the game can be put on the device */
 
-/** @typedef {{ first: number, of: number, stamp: boolean, ready: boolean }} Outcome */
+/** How many rounds in a row are asked for. @typedef {1|3|5} InARow */
+
+/**
+ * What the end card says. `turn` of `turns`: which round of the row was done. Before the last, `first` of `of`
+ * is of that round; at the last it is of the whole row.
+ * @typedef {{ first: number, of: number, stamp: boolean, ready: boolean, turn: number, turns: number }} Outcome
+ */
 
 /** The part of the screen that no button covers, in CSS pixels. @typedef {{ left: number, top: number, right: number, bottom: number }} Room */
 
@@ -53,7 +59,7 @@
  * @property {() => boolean} settling whether new answers still wait before a finger counts
  */
 
-/** How far the round is. @typedef {{ at: number, of: number }} Dots */
+/** How far the round is, and which round of the row it is. @typedef {{ at: number, of: number, turn: number, turns: number }} Dots */
 
 /**
  * @typedef {Object} PlayCallbacks
@@ -61,6 +67,7 @@
  * @property {(key: string) => void} onKey of the pad: '0' to '9', 'wipe', 'ok'
  * @property {() => void} onHelp the `?` on the card
  * @property {() => void} onSound the sound button: on becomes off, and off on
+ * @property {() => void} onFurther the next round of the row
  * @property {() => void} onAgain the same step once more
  * @property {() => void} onNext the next step
  * @property {() => void} onOtherWay the same step, typed instead of picked, or the other way round
