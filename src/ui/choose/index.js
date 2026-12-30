@@ -1,7 +1,12 @@
-/** @file The screen to choose a step and how to answer. One page that scrolls; nothing is locked. */
+/**
+ * @file The screen to choose a step and how to answer; nothing is locked. One card that scrolls: the title,
+ * the close button and the ways stay in sight, and the sign of `more-below.js` says that there is more.
+ */
 
+import 'pips-engine/ui/base/more-below.css';
 import './choose.css';
 import { openDialog } from 'pips-engine/ui/base/dialog.js';
+import { watchMore } from 'pips-engine/ui/base/more-below.js';
 import { AREAS, STEPS } from '../../core/steps.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { stepName } from '../../i18n/sums.js';
@@ -19,11 +24,15 @@ registerMessages('choose', messages);
  */
 export function openChoose({ step, way, stamps, onPick, onClose }) {
   let current = way;
+  let unwatch = () => {};
   const { card, close } = openDialog({
     label: t('choose.title'),
     closeLabel: t('base.close'),
     cardClass: 'choose',
-    onClose,
+    onClose: () => {
+      unwatch();
+      onClose?.();
+    },
   });
 
   /** @type {HTMLButtonElement[]} */
@@ -42,6 +51,11 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
     ways.push(button);
   }
 
+  /** A name as it breaks well: a list of numbers stays whole, and no word stands alone on the last line. */
+  const spaced = (name) => name
+    .replace(/\d+,.*\d/, (list) => list.replace(/ /g, '\u00a0'))
+    .replace(/ (\S+)$/, '\u00a0$1');
+
   const stepButton = (id) => {
     const button = el('button', {
       class: 'btn choose-step',
@@ -52,7 +66,7 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
       },
     }, [
       el('span', { class: 'choose-example', dir: 'ltr', text: exampleOf(id) }),
-      el('span', { class: 'choose-name', text: stepName(id) }),
+      el('span', { class: 'choose-name', text: spaced(stepName(id)) }),
     ]);
     if (id === step) button.setAttribute('aria-current', 'true');
     // A stamp is drawn in CSS; a step without one shows nothing, never an empty place.
@@ -65,8 +79,10 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
   };
 
   card.append(
-    el('h2', { text: t('choose.title') }),
-    el('div', { class: 'choose-ways' }, ways),
+    el('div', { class: 'choose-head' }, [
+      el('h2', { text: t('choose.title') }),
+      el('div', { class: 'choose-ways' }, ways),
+    ]),
     ...AREAS.map((area) => el('section', { class: 'choose-area' }, [
       el('h3', {}, [
         el('span', { text: t(`sums.area.${area.id}`) }),
@@ -75,5 +91,6 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
       el('div', { class: 'choose-steps' }, STEPS.filter((s) => s.area === area.id).map((s) => stepButton(s.id))),
     ])),
   );
+  unwatch = watchMore(card);
   return { close };
 }

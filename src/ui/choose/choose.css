@@ -1,9 +1,29 @@
 /* The screen to choose a step: one card that scrolls, the three areas under each other. */
-.modal-card.choose { max-width: 560px; text-align: left; }
-.choose h2 { padding-right: 44px; font-size: 25px; line-height: 1.15; }
+.modal-card.choose { max-width: 560px; text-align: left; padding-top: 0; }
+/* The close button, the title and the ways stay at the top of a card that scrolls. */
+.choose .modal-close,
+:root[dir="rtl"] .choose .modal-close {
+  position: sticky;
+  z-index: 3;
+  top: var(--space-2);
+  right: auto;
+  left: auto;
+  display: flex;
+  margin-block: var(--space-2) calc(-1 * (var(--button-small) + var(--space-2)));
+  margin-inline: auto -6px;
+}
+.choose-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  background: var(--paper);
+}
+.choose h2 { display: flex; align-items: center; min-height: var(--button-small); padding-inline-end: 52px; font-size: 25px; line-height: 1.15; }
 
 /* How to answer. The chosen one is yellow and has a ring: colour is never the only sign. */
-.choose-ways { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: var(--space-3) 0 var(--space-1); }
+.choose-ways { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-2); }
 .choose-way { min-width: 0; min-height: var(--button-small); padding: var(--space-1) var(--space-2); font-size: 16px; line-height: 1.2; }
 .choose-way[aria-pressed='true'], .choose-step[aria-current='true'] { background: var(--sun); outline: 3px solid var(--ink); outline-offset: 2px; }
 
