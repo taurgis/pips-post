@@ -10,3 +10,5 @@ npm run dev
 ```
 
 Working on it: [`START-HERE.md`](START-HERE.md). Licence: MIT, see [`LICENSE`](LICENSE). What it uses of others: [`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt).
+
+The tunes of the music themes come from tracks generated with Google Flow Music (AI). They were arranged for this game with software and by AI. We claim no rights in the tunes themselves. The game plays them with its own code; there are no recordings.

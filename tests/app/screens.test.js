@@ -65,11 +65,12 @@ test('a picked step starts its round', () => {
   assert.equal(screens.open, 'play');
 });
 
-test('the round screen plays the street music', () => {
-  const { screens, calls, state } = setUp();
-  state.chose('plus-10', 'pick');
-  screens.play();
-  assert.ok(calls.some(([name, arg]) => name === 'audio.scene' && arg === 'street'));
+test('the round screen plays the music of the area of the step', () => {
+  const { screens, calls } = setUp();
+  for (const [step, area] of [['plus-10', 'village'], ['times-5', 'town']]) {
+    screens.picked(step, 'pick');
+    assert.deepEqual(calls.filter(([name]) => name === 'audio.scene').at(-1), ['audio.scene', area]);
+  }
 });
 
 test('the start screen plays the menu music', () => {

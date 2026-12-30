@@ -2,10 +2,10 @@
 
 **Goal.** The owner has heard the sounds and the music, and they are as loud as in the other games.
 **Needs.** T07.
-**What is there.** `src/audio/`: eight sounds and two themes. They were checked by tests, **but nobody has heard them yet**.
+**What is there.** `src/audio/`: eight sounds and four themes: `menu`, `village` and `town` play a written tune (`tunes.js`), `street` is the City and is made up by the engine. They were checked by tests, **but nobody has heard them in the game yet**. At their `level` in `themes.js` all four measure between −23.6 and −22.1 LUFS.
 
 ## Steps
-1. Copy `tools/sound-levels.mjs` from Penguins and fit it to this game: the themes `menu` and `street`, the sounds of `src/audio/effects.js`. Put the targets beside the sounds as `target`, in LUFS:
+1. Copy `tools/sound-levels.mjs` from Penguins and fit it to this game: the four themes, the sounds of `src/audio/effects.js`. Put the targets beside the sounds as `target`, in LUFS:
 
    | Sound | `target` |
    | --- | --- |
@@ -21,7 +21,7 @@
 
 ## Do not
 - No recordings, no sound files, no voices that are not of the device.
-- If the owner wants a tune as in the other games: those were made from AI-made tracks. Then `README.md` and `public/THIRD_PARTY_NOTICES.txt` must say so.
+- The tunes come from AI-made tracks. `README.md` and `public/THIRD_PARTY_NOTICES.txt` say so, and must keep saying so.
 
 ## Done when
 - [ ] The owner has heard it and says it is good.

@@ -6,7 +6,7 @@ import { SOUNDS } from '../../src/audio/effects.js';
 import { THEMES, themeForScene } from '../../src/audio/themes.js';
 import { dice } from '../helpers/fakes.mjs';
 
-test('every sound can be planned in both themes', () => {
+test('every sound can be planned in every theme', () => {
   const { effectPlan } = createEffects(SOUNDS);
   for (const theme of Object.values(THEMES)) {
     for (const name of Object.keys(SOUNDS)) {
@@ -19,6 +19,6 @@ test('every sound can be planned in both themes', () => {
 });
 
 test('each scene has a theme', () => {
-  assert.equal(themeForScene('street'), 'street');
-  assert.equal(themeForScene('menu'), 'menu');
+  assert.deepEqual(['menu', 'village', 'town', 'city'].map(themeForScene), ['menu', 'village', 'town', 'street']);
+  assert.equal(themeForScene('toString'), 'menu');
 });

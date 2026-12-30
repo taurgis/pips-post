@@ -3,6 +3,8 @@
  * Gets everything handed in, so a test runs it without a page.
  */
 
+import { stepOf } from '../core/steps.js';
+
 /**
  * @param {Object} parts
  * @param {{ show(): void, hide(): void, room(): import('../contracts.js').Room }} parts.home the start screen
@@ -36,7 +38,7 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
     open = 'play';
     home.hide();
     play.show();
-    audio.scene('street');
+    audio.scene(stepOf(step)?.area ?? 'city');
     game.start(step, way);
     fit();
   }
