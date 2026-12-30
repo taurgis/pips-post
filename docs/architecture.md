@@ -81,7 +81,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.39.1, `886d0039c66edfba802881332e7f0ddc0fee3129` (moved in T11). Task T10 moves the pin once more; otherwise leave it. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.40.0, `c726710ccc784587c8764f60938ec11bbe315bd0` (moved in T11 and T10). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |
