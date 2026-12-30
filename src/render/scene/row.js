@@ -4,6 +4,7 @@
  */
 
 import { Group } from 'three';
+import { merge } from 'pips-engine/look/geo.js';
 import { boxShape, figure, flagShape } from './houses.js';
 import { createPlate } from './plate.js';
 
@@ -15,11 +16,14 @@ export const BOX = { x: 0.62, z: 0.62 };
 const HINGE = [0.24, 0.72, 0];
 const DOWN = Math.PI / 2;
 
-/** The houses of a place, one of each kind. @param {import('../places/village.js').Place} place */
-export const houseShapes = (place) => place.walls.map((_, kind) => place.house(kind));
+/**
+ * The houses of a place, one of each kind, each with its letter box: one drawing for both, as the budget
+ * of docs/architecture.md section 6 asks. @param {import('../places/village.js').Place} place
+ */
+export const houseShapes = (place) => place.walls.map((_, kind) => merge([place.house(kind), boxShape().translate(BOX.x, 0, BOX.z - HOUSE_Z)]));
 
 /** The shapes that both rows share. @param {import('three').BufferGeometry[]} houses of the place that is shown first */
-export const rowShapes = (houses) => ({ houses, box: boxShape(), flag: flagShape() });
+export const rowShapes = (houses) => ({ houses, flag: flagShape() });
 
 /** @param {ReturnType<typeof rowShapes>} shapes */
 export function createRow(shapes) {
@@ -28,19 +32,19 @@ export function createRow(shapes) {
     const home = new Group();
     const house = figure(shapes.houses[0]);
     house.position.z = HOUSE_Z;
+    // Its dark line, which changes shape with it. Taken before the flag joins.
+    const line = /** @type {any} */ (house.children[0]);
     const plate = createPlate();
     plate.mesh.position.set(0, 1.74, 0.42);
     // Turned up to the child a little, as the camera looks down.
     plate.mesh.rotation.x = -0.3;
-    const box = figure(shapes.box);
-    box.position.set(BOX.x, 0, BOX.z);
     const flag = figure(shapes.flag);
-    flag.position.fromArray(HINGE);
-    box.add(flag);
+    flag.position.set(BOX.x + HINGE[0], HINGE[1], BOX.z - HOUSE_Z + HINGE[2]);
+    house.add(flag);
     home.position.x = x;
-    home.add(house, plate.mesh, box);
+    home.add(house, plate.mesh);
     group.add(home);
-    return { home, house, plate, flag };
+    return { home, house, line, plate, flag };
   });
   let one = false;
   return {
@@ -50,11 +54,11 @@ export function createRow(shapes) {
     /** @param {string[]} texts three, or one @param {number} from which kinds of houses: any whole number */
     fill(texts, from) {
       one = texts.length === 1;
-      homes.forEach(({ home, house, plate, flag }, i) => {
+      homes.forEach(({ home, house, line, plate, flag }, i) => {
         home.visible = !one || i === 1;
         const shape = shapes.houses[(from + i) % shapes.houses.length];
         house.geometry = shape;
-        for (const line of house.children) /** @type {any} */ (line).geometry = shape;
+        line.geometry = shape;
         if (home.visible) plate.write(texts[one ? 0 : i]);
         flag.rotation.x = DOWN;
       });

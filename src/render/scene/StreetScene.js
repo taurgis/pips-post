@@ -212,7 +212,7 @@ export function createStreet(engine) {
     dispose() {
       for (const row of rows) row.dispose();
       for (const of of made.values()) for (const shape of [...of.houses, of.ground]) shape.dispose();
-      for (const shape of [shapes.box, shapes.flag, letter.geometry]) shape.dispose();
+      for (const shape of [shapes.flag, letter.geometry]) shape.dispose();
       pip.dispose();
       scene.remove(ground, rows[0].group, rows[1].group, letter, pip.group);
     },
