@@ -27,6 +27,22 @@ const fill = (a, b) => ({ op: 'fill', a, b, answer: b - a });
 
 const table = (n) => (dice) => times(int(dice, 1, 10), n);
 
+/**
+ * Every pair of an `a` from `from` to `to` and a `b` within `bounds(a)`. Drawn from all of them at once, each
+ * sum comes as often as any other: first `a` and then `b` made 18 − 9 come in two rounds of three.
+ * @param {number} from @param {number} to @param {(a: number) => [number, number]} bounds
+ */
+const pairs = (from, to, bounds) => Array.from({ length: to - from + 1 }, (_, i) => from + i).flatMap((a) => {
+  const [least, most] = bounds(a);
+  return Array.from({ length: most - least + 1 }, (_, i) => [a, least + i]);
+});
+const anyOf = (make, list) => (dice) => { const [a, b] = pick(dice, list); return make(a, b); };
+/** `b` is what it must become, so it is drawn with the pair turned round. */
+const filling = (list) => anyOf((b, a) => fill(a, b), list);
+/** A digit and how many can be added to it without passing nine, or taken from it with something left. */
+const TENS_ON = pairs(1, 8, (t) => [1, 9 - t]);
+const TENS_BACK = pairs(2, 9, (t) => [1, t - 1]);
+
 /** The same dice again until a sum fits. */
 const until = (make, fits) => (dice) => { for (;;) { const sum = make(dice); if (fits(sum)) return sum; } };
 /** Adding b to a fills up a ten: the hard kind. Whole tens are not counted. */
@@ -49,77 +65,56 @@ export const STEPS = [
     id: 'plus-10',
     area: 'village',
     most: 10,
-    sum(dice) {
-      const a = int(dice, 1, 9);
-      return plus(a, int(dice, 1, 10 - a));
-    },
+    sum: anyOf(plus, pairs(1, 9, (a) => [1, 10 - a])),
   },
   {
     id: 'minus-10',
     area: 'village',
     most: 10,
-    sum(dice) {
-      const a = int(dice, 2, 10);
-      return minus(a, int(dice, 1, a));
-    },
+    sum: anyOf(minus, pairs(2, 10, (a) => [1, a])),
   },
   // 7 + ? = 10: half of them make ten, the others five to nine.
   {
     id: 'fill-10',
     area: 'village',
     most: 10,
-    sum(dice) {
-      const b = dice() < 0.5 ? 10 : int(dice, 5, 9);
-      return fill(int(dice, 1, b - 1), b);
-    },
+    sum: ((ten, less) => (dice) => (dice() < 0.5 ? ten(dice) : less(dice)))(
+      filling(pairs(10, 10, (b) => [1, b - 1])),
+      filling(pairs(5, 9, (b) => [1, b - 1])),
+    ),
   },
   // Within one ten: 13 + 4, 17 - 4, 10 + 6.
   {
     id: 'plus-20-easy',
     area: 'village',
     most: 20,
-    sum(dice) {
-      const a = int(dice, 10, 18);
-      return plus(a, int(dice, 1, 20 - a));
-    },
+    sum: anyOf(plus, pairs(10, 18, (a) => [1, 20 - a])),
   },
   {
     id: 'minus-20-easy',
     area: 'village',
     most: 20,
-    sum(dice) {
-      const a = int(dice, 12, 20);
-      return minus(a, int(dice, 1, a - 10));
-    },
+    sum: anyOf(minus, pairs(12, 20, (a) => [1, a - 10])),
   },
   // Over ten, always: 8 + 6, 13 - 7.
   {
     id: 'plus-20',
     area: 'village',
     most: 20,
-    sum(dice) {
-      const a = int(dice, 3, 9);
-      return plus(a, int(dice, 11 - a, 9));
-    },
+    sum: anyOf(plus, pairs(3, 9, (a) => [11 - a, 9])),
   },
   {
     id: 'minus-20',
     area: 'village',
     most: 20,
-    sum(dice) {
-      const a = int(dice, 11, 18);
-      return minus(a, int(dice, a - 9, 9));
-    },
+    sum: anyOf(minus, pairs(11, 18, (a) => [a - 9, 9])),
   },
   // 8 + ? = 14: always past ten.
   {
     id: 'fill-20',
     area: 'village',
     most: 20,
-    sum(dice) {
-      const b = int(dice, 11, 18);
-      return fill(int(dice, b - 9, 9), b);
-    },
+    sum: filling(pairs(11, 18, (b) => [b - 9, 9])),
   },
 
   // Up to a hundred: first without a ten to fill up or pass, then with.
@@ -128,14 +123,14 @@ export const STEPS = [
     area: 'town',
     most: 100,
     sum(dice) {
-      const t = int(dice, 1, 8);
       const u = int(dice, 0, 8);
-      const more = int(dice, 1, 9 - t) * 10;
       const kind = int(dice, 0, 2);
-      // Tens (43 + 20), ones (43 + 5) or both (42 + 35).
-      if (kind === 0) return plus(t * 10 + (dice() < 0.5 ? 0 : u), more);
-      if (kind === 1) return plus(t * 10 + u, int(dice, 1, 9 - u));
-      return plus(t * 10 + u, more + int(dice, 1, 9 - u));
+      // Ones (43 + 5).
+      if (kind === 1) return plus(int(dice, 1, 8) * 10 + u, int(dice, 1, 9 - u));
+      // Tens (43 + 20) or both (42 + 35).
+      const [t, more] = pick(dice, TENS_ON);
+      if (kind === 0) return plus(t * 10 + (dice() < 0.5 ? 0 : u), more * 10);
+      return plus(t * 10 + u, more * 10 + int(dice, 1, 9 - u));
     },
   },
   {
@@ -143,12 +138,12 @@ export const STEPS = [
     area: 'town',
     most: 100,
     sum(dice) {
-      const t = int(dice, 2, 9);
       const u = int(dice, 1, 9);
       const kind = int(dice, 0, 2);
-      if (kind === 0) return minus(t * 10 + (dice() < 0.5 ? 0 : u), int(dice, 1, t - 1) * 10);
-      if (kind === 1) return minus(t * 10 + u, int(dice, 1, u));
-      return minus(t * 10 + u, int(dice, 1, t - 1) * 10 + int(dice, 1, u));
+      if (kind === 1) return minus(int(dice, 2, 9) * 10 + u, int(dice, 1, u));
+      const [t, less] = pick(dice, TENS_BACK);
+      if (kind === 0) return minus(t * 10 + (dice() < 0.5 ? 0 : u), less * 10);
+      return minus(t * 10 + u, less * 10 + int(dice, 1, u));
     },
   },
   {
@@ -234,13 +229,13 @@ export const STEPS = [
       const h = int(dice, 1, 8);
       const t = int(dice, 1, 8);
       const u = int(dice, 1, 8);
-      const more = int(dice, 1, 9 - h) * 100;
-      return [
-        () => plus(h * 100, more),
-        () => plus(h * 100 + t * 10, more),
-        () => plus(h * 100 + t * 10 + u, int(dice, 1, 9 - t) * 10),
-        () => plus(h * 100 + t * 10 + u, int(dice, 1, 9 - u)),
-      ][int(dice, 0, 3)]();
+      const kind = int(dice, 0, 3);
+      // Whole hundreds come on: how many there are and how many are added are drawn together.
+      if (kind < 2) {
+        const [from, more] = pick(dice, TENS_ON);
+        return plus(from * 100 + kind * t * 10, more * 100);
+      }
+      return kind === 2 ? plus(h * 100 + t * 10 + u, int(dice, 1, 9 - t) * 10) : plus(h * 100 + t * 10 + u, int(dice, 1, 9 - u));
     },
   },
   {
@@ -251,13 +246,12 @@ export const STEPS = [
       const h = int(dice, 2, 9);
       const t = int(dice, 1, 9);
       const u = int(dice, 1, 9);
-      const less = int(dice, 1, h - 1) * 100;
-      return [
-        () => minus(h * 100, less),
-        () => minus(h * 100 + t * 10, less),
-        () => minus(h * 100 + t * 10 + u, int(dice, 1, t) * 10),
-        () => minus(h * 100 + t * 10 + u, int(dice, 1, u)),
-      ][int(dice, 0, 3)]();
+      const kind = int(dice, 0, 3);
+      if (kind < 2) {
+        const [from, less] = pick(dice, TENS_BACK);
+        return minus(from * 100 + kind * t * 10, less * 100);
+      }
+      return kind === 2 ? minus(h * 100 + t * 10 + u, int(dice, 1, t) * 10) : minus(h * 100 + t * 10 + u, int(dice, 1, u));
     },
   },
   // Whole tens, and always past a hundred.

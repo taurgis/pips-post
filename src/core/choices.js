@@ -32,25 +32,43 @@ function mistakes({ op, a, b, answer }) {
   return Array.from({ length: b + 1 }, (_, i) => i);
 }
 
-/**
- * @param {import('./steps.js').Sum} sum
- * @param {() => number} dice
- * @returns {number[]} three different numbers, from low to high
- */
-export function choices(sum, dice) {
+/** The mistakes that can stand beside the answer, under it and above it. None above the highest number of the step. */
+function beside(sum, most) {
   const { answer } = sum;
-  const usable = [...new Set(mistakes(sum))].filter((n) => n !== answer && n >= 0 && Number.isInteger(n) && n <= 9999);
+  const usable = [...new Set(mistakes(sum))].filter((n) => n !== answer && n >= 0 && Number.isInteger(n) && n <= most);
   const below = usable.filter((n) => n < answer);
   const above = usable.filter((n) => n > answer);
   const unit = answer >= 100 && answer % 10 === 0 ? 10 : 1;
-  // Enough on both sides, so that every place is possible.
+  // Enough on both sides, so that every place is possible that the answer allows.
   for (let n = 1; below.length < 2 && answer - n * unit >= 0; n++) if (!below.includes(answer - n * unit)) below.push(answer - n * unit);
-  for (let n = 1; above.length < 2; n++) if (!above.includes(answer + n * unit)) above.push(answer + n * unit);
+  for (let n = 1; above.length < 2 && answer + n * unit <= most; n++) if (!above.includes(answer + n * unit)) above.push(answer + n * unit);
+  return { below, above };
+}
 
-  const lower = Math.min(Math.floor(dice() * 3), below.length);
+/**
+ * The places (0, 1, 2 from the left) where the answer can stand: under 0 there is nothing, and above the
+ * highest number of the step neither.
+ * @param {import('./steps.js').Sum} sum @param {number} [most] @returns {number[]}
+ */
+export function placesOf(sum, most = 9999) {
+  const { below, above } = beside(sum, most);
+  return [0, 1, 2].filter((lower) => lower <= below.length && 2 - lower <= above.length);
+}
+
+/**
+ * @param {import('./steps.js').Sum} sum
+ * @param {() => number} dice
+ * @param {number} [most] the highest number of the step: no wrong answer goes above it
+ * @param {number} [place] where the answer is to stand, one of `placesOf`
+ * @returns {number[]} three different numbers, from low to high
+ */
+export function choices(sum, dice, most = 9999, place) {
+  const { below, above } = beside(sum, most);
+  const open = placesOf(sum, most);
+  const lower = place ?? open[Math.floor(dice() * open.length)];
   const take = (list, count) => {
     const from = list.slice(0, 4);
     return Array.from({ length: count }, () => from.splice(Math.floor(dice() * from.length), 1)[0]);
   };
-  return [...take(below, lower), answer, ...take(above, 2 - lower)].sort((x, y) => x - y);
+  return [...take(below, lower), sum.answer, ...take(above, 2 - lower)].sort((x, y) => x - y);
 }

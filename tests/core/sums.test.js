@@ -51,6 +51,61 @@ test('three different answers, one of them right', () =>
     );
   }));
 
+test('every sum of the steps up to twenty comes as often as any other', () => {
+  for (const id of ['plus-10', 'minus-10', 'plus-20-easy', 'minus-20-easy', 'plus-20', 'minus-20', 'fill-20']) {
+    const roll = dice(29);
+    const times = new Map();
+    for (let i = 0; i < 60000; i++) {
+      const key = keyOf(STEPS.find((step) => step.id === id).sum(roll));
+      times.set(key, (times.get(key) ?? 0) + 1);
+    }
+    const mean = 60000 / times.size;
+    for (const [key, n] of times) assert.ok(n > mean * 0.8 && n < mean * 1.2, `${id} ${key}: ${n} of ${mean.toFixed(0)}`);
+  }
+});
+
+test('no sum of a larger step comes much more often than the others', () => {
+  for (const id of ['plus-100-easy', 'minus-100-easy', 'plus-1000-easy', 'minus-1000-easy']) {
+    const roll = dice(31);
+    const times = new Map();
+    for (let i = 0; i < 40000; i++) {
+      const key = keyOf(STEPS.find((step) => step.id === id).sum(roll));
+      times.set(key, (times.get(key) ?? 0) + 1);
+    }
+    assert.ok(Math.max(...times.values()) < 40000 * 0.012, id);
+  }
+});
+
+test('no wrong answer goes above the highest number of the step', () =>
+  each((sum, step, roll) => {
+    const three = choices(sum, roll, step.most);
+    assert.equal(new Set(three).size, 3);
+    assert.ok(three.includes(sum.answer) && three.every((n) => n >= 0 && n <= step.most), `${step.id} ${keyOf(sum)}: ${three}`);
+  }));
+
+test('in the rounds a child plays, the answer stands left, in the middle and right about as often', () => {
+  for (const step of STEPS) {
+    const roll = dice(37);
+    const at = [0, 0, 0];
+    for (let i = 0; i < 600; i++) {
+      for (const { sum, options } of startRound(step.id, { way: 'pick', dice: roll }).letters) {
+        at[options.indexOf(sum.answer)]++;
+        assert.ok(options.every((n) => n <= step.most), `${step.id} ${options}`);
+      }
+    }
+    for (const n of at) assert.ok(n / (600 * 8) > 0.29 && n / (600 * 8) < 0.38, `${step.id} ${at}`);
+  }
+});
+
+test('nothing left is asked once a round at most', () => {
+  const roll = dice(41);
+  for (let i = 0; i < 600; i++) {
+    const zeros = startRound('minus-10', { way: 'pick', dice: roll, kept: { 'minus-10': ['minus 3 3', 'minus 5 5', 'minus 9 9'] } })
+      .letters.filter(({ sum }) => sum.answer === 0);
+    assert.ok(zeros.length <= 1);
+  }
+});
+
 test('the place says nothing about the answer', () => {
   for (const step of STEPS) {
     const roll = dice(11);

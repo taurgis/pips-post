@@ -33,6 +33,7 @@ The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is
 - Every step is open from the start. A child or parent picks what school is doing now. Nothing is locked.
 - Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). "All times tables" and "all division tables" have every table from 2 to 10; in "all times tables" 6, 7, 8 and 9 come twice as often.
 - `3 × 5` means three rows of five, and the table of 5 is 1 × 5, 2 × 5, 3 × 5.
+- Within a step every sum comes about as often as any other. A round asks "nothing left" (7 − 7) once at most.
 - The open place is mostly at the end. When filling up it is in the middle: `7 + ? = 10`. With a remainder one half asks what is left over, `17 : 5 = 3 rest ?`, the other how often it fits, `17 : 5 = ? rest 2`. There is always one open place, so one house number.
 - Not in it: written methods in columns, fractions, money, the clock, word problems. Do not add them without asking.
 
@@ -41,6 +42,7 @@ Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.m
 ## 3. The three answers
 - The two wrong ones are mistakes that children really make: one off, ten off, a row too few, plus for times, 63 − 27 = 44. See [`choices.js`](../src/core/choices.js).
 - They stand from low to high, and the right one is about as often left, middle or right. In the first sketch it was in the middle six times out of ten, which a child finds out. A test guards this.
+- No wrong one goes above the highest number of the step: a 12 on a house of "plus to 10" tells that it is wrong. So the highest answer of a step can only stand right, and 0 only left; a round places those first and lets the others fill up.
 - Never a joke answer, and never one that cannot be read at a glance.
 
 ## 4. The pictures and tips

@@ -2,8 +2,8 @@
  * One round: eight letters to bring. Data in, data out; the screen only draws it.
  * No clock, no lives, and nothing is ever taken away.
  */
-import { choices } from './choices.js';
-import { keyOf, stepsOf, sumOf } from './steps.js';
+import { choices, placesOf } from './choices.js';
+import { keyOf, stepOf, stepsOf, sumOf } from './steps.js';
 
 /** How many rounds in a row can be chosen. The first is what a new player gets: docs/research/session-length.md. */
 export const ROUND_CHOICES = /** @type {const} */ ([1, 3, 5]);
@@ -41,7 +41,25 @@ const shuffle = (list, dice) => {
   return out;
 };
 
-const letter = (sum, step, way, dice, back = false) => ({ sum, step, options: way === 'pick' ? choices(sum, dice) : null, back });
+const letter = (sum, step, way, dice, back = false, place = undefined) =>
+  ({ sum, step, options: way === 'pick' ? choices(sum, dice, stepOf(step).most, place) : null, back });
+
+/**
+ * Where the answer of each sum is to stand. A sum at the top of its step can only stand right, and 0 only left:
+ * those are placed first, and the others fill up, so that no place is the one to tap. @returns {number[]}
+ */
+function spread(asked, dice) {
+  const used = [0, 0, 0];
+  const open = asked.map(({ sum, step }) => placesOf(sum, stepOf(step).most));
+  const out = [];
+  for (const i of open.map((_, at) => at).sort((x, y) => open[x].length - open[y].length)) {
+    const least = Math.min(...open[i].map((place) => used[place]));
+    const best = open[i].filter((place) => used[place] === least);
+    out[i] = best[Math.floor(dice() * best.length)];
+    used[out[i]] += 1;
+  }
+  return out;
+}
 
 /** Three of the same step after each other: that is no mix. */
 const threeAlike = (asked) => asked.some(({ step }, i) => i > 1 && step === asked[i - 1].step && step === asked[i - 2].step);
@@ -65,7 +83,8 @@ export function startRound(practice, { way, dice, kept = {} }) {
   const asked = [];
   const have = new Set();
   const add = (step, sum) => {
-    if (!sum || have.has(keyOf(sum))) return;
+    // Nothing left comes once a round at most.
+    if (!sum || have.has(keyOf(sum)) || (sum.answer === 0 && asked.some((other) => other.sum.answer === 0))) return;
     have.add(keyOf(sum));
     asked.push({ sum, step });
   };
@@ -78,10 +97,12 @@ export function startRound(practice, { way, dice, kept = {} }) {
     const step = steps.reduce((least, other) => (many(other.id) < many(least.id) ? other : least));
     add(step.id, step.sum(dice));
   }
+  const order = inOrder(asked, dice, steps.length > 1);
+  const places = way === 'pick' ? spread(order, dice) : [];
   return {
     step: practice,
     way,
-    letters: inOrder(asked, dice, steps.length > 1).map(({ sum, step }) => letter(sum, step, way, dice)),
+    letters: order.map(({ sum, step }, i) => letter(sum, step, way, dice, false, places[i])),
     at: 0,
     misses: 0,
     first: 0,
