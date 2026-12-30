@@ -8,7 +8,8 @@ import { city } from '../../src/render/places/city.js';
 import { VILLAGES } from '../../src/render/places/index.js';
 import { SHAPES } from '../../src/render/places/shapes.js';
 import { town } from '../../src/render/places/town.js';
-import { atBox, houseShapes, PLACES } from '../../src/render/scene/row.js';
+import { streetJob } from '../../src/render/scene/ahead.js';
+import { atBox, PLACES } from '../../src/render/scene/row.js';
 
 const triangles = (geometry) => (geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3;
 const sound = (geometry) => geometry.attributes.position.array.every(Number.isFinite);
@@ -67,7 +68,7 @@ for (const { name, place, forms } of streets) {
 
   test(`${name}: in every shape each house with its box is one cheap drawing`, () => {
     for (const [form, shape] of Object.entries(forms)) {
-      for (const kinds of houseShapes(place, shape)) {
+      for (const kinds of streetJob(place, shape).finish().houses) {
         for (const one of kinds) {
           assert.ok(sound(one), form);
           assert.ok(triangles(one) <= 2600, `${form}: ${triangles(one)} triangles`);

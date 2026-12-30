@@ -7,11 +7,11 @@ import { Mesh, Raycaster, Plane, Vector2, Vector3 } from 'three';
 import { sceneryMaterial } from 'pips-engine/look/materials.js';
 import { createPip } from '../pip/Pip.js';
 import { PLACE_OF, VILLAGES } from '../places/index.js';
-import { pickLook } from '../places/pick.js';
 import { SHAPES } from '../places/shapes.js';
+import { createAhead, streetJob } from './ahead.js';
 import { fitCamera } from './fit.js';
 import { figure, letterShape } from './houses.js';
-import { atBox, createRow, houseShapes, PLACES, rowShapes } from './row.js';
+import { atBox, createRow, PLACES, rowShapes } from './row.js';
 import { createTrip } from './trip.js';
 
 const HOME = { x: 0, z: 2.1, turn: 0.22 };
@@ -47,11 +47,9 @@ export function createStreet(engine) {
   const { scene, camera, canvas } = engine;
   let look = PLACE_OF.village;
   let shape = SHAPES.row;
-  /** Which village and shape were last shown, so that the next round gets others. */
-  let last = { village: 'meadow', shape: 'row' };
+  const ahead = createAhead();
   /** The shapes of the one place that is shown. Sixteen villages may not fill an old iPad's memory. */
-  const shapesOf = () => ({ houses: houseShapes(look, shape), ground: look.ground(shape.way) });
-  let loaded = shapesOf();
+  let loaded = streetJob(look, shape).finish();
   /** Places that were left, until no house wears their shapes any more. */
   const left = [];
   const free = () => {
@@ -100,6 +98,18 @@ export function createStreet(engine) {
     const up = Math.max(...shapes.spots.map((spot) => spot.y));
     const out = shapes.spots.some((spot) => spot.turn) ? TURNED : 0;
     fitCamera(camera, corners(rows[0].one ? WIDE_ONE : look.wide + out, look.high + up), room, engine.width, engine.height);
+  }
+
+  /** Another place, or another village. */
+  function show(next) {
+    [look, shape] = [next.look, next.shape];
+    left.push(loaded);
+    loaded = next.loaded;
+    Object.assign(shapes, { houses: loaded.houses, spots: shape.spots });
+    ground.geometry = loaded.ground;
+    engine.setBackground(look.sky);
+    // It does not slide in beside the old one: its first street is there at once.
+    count = 0;
   }
 
   function pose(name, seconds) {
@@ -153,25 +163,18 @@ export function createStreet(engine) {
 
   return {
     setArea(area, village, form) {
-      let [place, wanted] = [PLACE_OF[area], SHAPES.row];
       // A round in the Village gets another village and another shape, unless a test says which.
-      if (area === 'village') {
-        last = village ? { village, shape: form ?? 'row' } : pickLook(last, Math.random);
-        [place, wanted] = [VILLAGES[last.village], SHAPES[last.shape]];
+      if (area === 'village' && !village) {
+        show(ahead.take());
+        return;
       }
-      if (place === look && wanted === shape) return;
-      [look, shape] = [place, wanted];
-      left.push(loaded);
-      loaded = shapesOf();
-      Object.assign(shapes, { houses: loaded.houses, spots: shape.spots });
-      ground.geometry = loaded.ground;
-      engine.setBackground(look.sky);
-      // Another place does not slide in beside the old one: its first street is there at once.
-      count = 0;
+      const [place, wanted] = area === 'village' ? [VILLAGES[village], SHAPES[form ?? 'row']] : [PLACE_OF[area], SHAPES.row];
+      if (place !== look || wanted !== shape) show({ look: place, shape: wanted, loaded: streetJob(place, wanted).finish() });
     },
     next: showNext,
     home() {
       showNext(null);
+      ahead.prepare();
     },
     type: (text) => rows[0].write(text || '?'),
     bring(place, onDone) {
@@ -186,6 +189,8 @@ export function createStreet(engine) {
     cheer(tired) {
       empty = true;
       if (!tired) pose('cheer', CHEER_S);
+      // The round is over: the next village is made now, a house at a time, so that "again" finds it ready.
+      ahead.prepare();
     },
     hurry() {
       pace = HURRY;
@@ -236,6 +241,7 @@ export function createStreet(engine) {
       for (const row of rows) row.dispose();
       left.push(loaded);
       free();
+      ahead.dispose();
       for (const one of [shapes.flag, letter.geometry]) one.dispose();
       pip.dispose();
       scene.remove(ground, rows[0].group, rows[1].group, letter, pip.group);
