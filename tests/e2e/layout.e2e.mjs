@@ -38,16 +38,16 @@ test('the end card with all it can say is on the screen, at four sizes', async (
     // A picture of the cheer.
     await page.waitForTimeout(400);
     await shot(page, `${name}-end`);
-    const { top, bottom, wide, under } = await page.evaluate(() => {
+    const { top, bottom, wide, clear } = await page.evaluate(() => {
       const card = document.querySelector('.play-end');
       const box = card.getBoundingClientRect();
       const sound = document.querySelector('.play-sound').getBoundingClientRect();
       // Under the sound button, or beside it.
-      const under = box.left >= sound.right || box.right <= sound.left || box.top >= sound.bottom;
-      return { top: box.top, bottom: window.innerHeight - box.bottom, wide: card.scrollWidth - card.clientWidth, under };
+      const free = box.left >= sound.right || box.right <= sound.left || box.top >= sound.bottom;
+      return { top: box.top, bottom: window.innerHeight - box.bottom, wide: card.scrollWidth - card.clientWidth, clear: free };
     });
     assert.ok(top >= 0 && bottom >= 0 && wide <= 0, `${name}: ${top} ${bottom} ${wide}`);
-    assert.ok(under, `${name}: the card lies over the sound button`);
+    assert.ok(clear, `${name}: the card lies over the sound button`);
     await page.close();
   }
 });

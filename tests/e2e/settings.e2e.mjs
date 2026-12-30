@@ -50,9 +50,17 @@ test('left-handed: the class is on the root, and the buttons stand at the left o
 });
 
 test('left-handed on a phone upright: the class is there and the sum still reads left to right', async () => {
-  const { page, problems } = await open(PHONE, 'plus-10');
-  await withSettings(page, { leftHanded: true });
-  assert.ok(await page.evaluate(() => document.documentElement.classList.contains('left-handed')));
+  const { page, problems } = await open(PHONE);
+  const left = () => page.evaluate(() => document.documentElement.classList.contains('left-handed'));
+  // Switched on as a child would, on the first page of the settings: at once, and after a reload.
+  await page.locator('.home [data-key="settings"]').tap();
+  await page.locator('.modal [data-key="leftHanded"]').tap();
+  await page.waitForFunction(() => document.documentElement.classList.contains('left-handed'));
+  await page.evaluate(() => { window.history.replaceState(null, '', '#plus-10'); });
+  await page.reload();
+  await page.waitForFunction(() => /** @type {any} */ (window).__pip);
+  await still(page);
+  assert.ok(await left());
   // The sum itself does not turn round.
   assert.equal(await page.evaluate(() => document.querySelector('.play-line').getAttribute('dir')), 'ltr');
   // The ? stands at the left of the sum.
@@ -153,7 +161,7 @@ test('the grown-ups corner asks a sum: a wrong answer does not open it, the righ
   // A wrong answer: the corner stays closed.
   await page.locator('[data-key="gate-0"]').tap();
   await page.locator('[data-key="gate-ok"]').tap();
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => document.querySelector('.gate-message')?.textContent);
   const stillClosed = await page.evaluate(() => !document.querySelector('.settings--grownups'));
   assert.ok(stillClosed, 'a wrong answer does not open the corner');
   // The right answer opens it.
@@ -180,14 +188,13 @@ test('start again keeps the settings and clears the stamps, after the question',
   await page.waitForSelector('.settings--grownups');
   // Go to the Saves part and tap "Start over".
   await page.locator('[data-key="tab-saves"]').tap();
-  await page.waitForTimeout(200);
   await page.locator('[data-key="reset"]').tap();
   // The reset asks the sum again.
   await page.waitForSelector('.gate-sum');
   await answerGate(page, { locale: 'en' });
   await page.waitForSelector('[data-key="reset-yes"]');
   await page.locator('[data-key="reset-yes"]').tap();
-  await page.waitForTimeout(300);
+  await page.waitForFunction(() => !JSON.parse(localStorage.getItem('pip-post.v1')).data.stamps.length);
   const save = await page.evaluate(() => JSON.parse(localStorage.getItem('pip-post.v1')).data);
   assert.deepEqual(save.stamps, [], 'the stamps are cleared');
   assert.equal(save.calm, true, 'the settings stay');

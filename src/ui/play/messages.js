@@ -3,6 +3,7 @@ export default {
   en: {
     letter: 'Letter {n} of {of}',
     help: 'Show me how',
+    home: 'Start screen',
     right: '{sum} {answer}. Right!',
     told: '{sum} {answer}. You can fill it in.',
     wipe: 'Wipe the last digit',
@@ -26,6 +27,7 @@ export default {
   nl: {
     letter: 'Brief {n} van {of}',
     help: 'Toon mij hoe',
+    home: 'Beginscherm',
     right: '{sum} {answer}. Juist!',
     told: '{sum} {answer}. Vul het maar in.',
     wipe: 'Laatste cijfer wissen',

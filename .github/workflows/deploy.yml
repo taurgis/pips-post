@@ -1,7 +1,9 @@
 name: Checks and deploy
 
 # Until the game is finished it is built on `develop`, and a push there publishes.
-# The last task of docs/plan.md changes this to `main`, with pull requests.
+# The last task of docs/plan.md changes this to `main`, with pull requests, and calls
+# the workflow that the Pip games share (pips-engine, .github/workflows/game.yml),
+# which publishes only from `main`. Until then the jobs here are written after it.
 on:
   push:
     branches: [develop]
@@ -43,7 +45,29 @@ jobs:
         with:
           path: dist
 
+  # The game played in a real browser, in parts side by side. One file at a time on each runner:
+  # browsers side by side slow each other.
   e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node --import pips-engine/testing/register.mjs --test --test-concurrency=1 --test-shard=${{ matrix.part }}/${{ strategy.job-total }} tests/e2e/*.e2e.mjs
+
+  # Every screen on a phone and a tablet: no errors, and nothing that axe refuses. WebKit on Linux is
+  # not an iPad, but it is Safari's engine.
+  screens:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -53,21 +77,48 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build
+      - run: node tools/screens.mjs chromium
+      - run: node tools/screens.mjs webkit
 
   deploy:
-    needs: [checks, e2e]
+    needs: [checks, e2e, screens]
     if: needs.checks.outputs.pages == 'true' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
+      deployments: read
       pages: write
       id-token: write
+    # One publish at a time, and none is dropped.
     concurrency:
       group: pages
+      queue: max
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # Pushes follow each other fast and their runs do not finish in order. A run that comes in after a
+      # newer one has published publishes nothing.
+      - name: Is a newer version already live?
+        id: newer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          recent=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=20" --jq '.[] | "\(.id) \(.sha)"')
+          while read -r id sha; do
+            [ -n "$sha" ] && [ "$sha" != "$GITHUB_SHA" ] || continue
+            relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...$sha" --jq .status)
+            [ "$relation" = ahead ] || continue
+            published=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq 'any(.state == "success")')
+            if [ "$published" = true ]; then
+              echo "::notice::${sha:0:7} is newer and already live, so this run publishes nothing."
+              echo "found=true" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done <<< "$recent"
       - id: deployment
+        if: steps.newer.outputs.found != 'true'
         uses: actions/deploy-pages@v5

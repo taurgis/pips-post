@@ -18,6 +18,7 @@
     "test": "node --import pips-engine/testing/register.mjs --test \"tests/**/*.test.js\"",
     "lint:compat": "node tools/compat-lint.mjs",
     "lint:licenses": "node tools/check-licenses.mjs",
+    "screens": "npm run build && node tools/screens.mjs",
     "pictures": "node --import pips-engine/testing/register.mjs tools/pictures.mjs",
     "e2e": "npm run build && node --import pips-engine/testing/register.mjs --test tests/e2e/*.e2e.mjs",
     "verify": "npm run lint && npm run typecheck && npm run deadcode && npm run test && npm run build && npm run lint:compat && npm run lint:licenses",
@@ -25,11 +26,12 @@
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.2",
-    "pips-engine": "github:taurgis/pips-engine#c726710ccc784587c8764f60938ec11bbe315bd0",
+    "pips-engine": "github:taurgis/pips-engine#13608ce7d43227b96ad28b70c0a4e9ff831ffdb2",
     "three": "0.187.0"
   },
   "devDependencies": {
     "acorn": "8.19.2",
+    "axe-core": "4.14.1",
     "fallow": "3.59.0",
     "oxlint": "1.98.0",
     "playwright": "1.63.0",

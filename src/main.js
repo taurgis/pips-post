@@ -4,20 +4,25 @@ import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
 import { createLoop } from 'pips-engine/app/loop.js';
+import { watchContext } from 'pips-engine/app/recovery.js';
+import { showStartupError } from 'pips-engine/app/startup-error.js';
 import { createPlayTime } from 'pips-engine/app/play-time.js';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { isCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
 import { onSystemContrast } from 'pips-engine/ui/base/contrast.js';
 import { isDialogOpen } from 'pips-engine/ui/base/dialog.js';
 import { guardGhostTaps } from 'pips-engine/ui/base/ghost-taps.js';
+import { keepStill } from 'pips-engine/input/still.js';
+import { guardZoom } from 'pips-engine/ui/base/zoom.js';
 import { countSlidTaps } from 'pips-engine/ui/base/slid-taps.js';
 import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
 import { wanted } from './app/address.js';
 import { createGame } from './app/game.js';
+import { listen } from './app/input.js';
 import { createAudio } from './audio/index.js';
 import { createMenus } from './app/menus.js';
-import { registerPwa } from './app/pwa.js';
+import { registerPwa } from './platform/pwa.js';
 import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
 import { createEngine } from './render/engine/Engine.js';
@@ -34,12 +39,14 @@ async function start() {
   const install = createInstall();
   let pwa = null;
   guardGhostTaps();
+  guardZoom();
   countSlidTaps();
   const font = document.fonts.load('800 98px "Bricolage Grotesque Variable"').catch(() => []);
   await Promise.race([font, new Promise((go) => { window.setTimeout(go, FONT_MS); })]);
 
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('scene'));
   const root = document.getElementById('ui-root');
+  keepStill(canvas);
   const engine = createEngine(canvas);
   const street = createStreet(engine);
   const audio = createAudio();
@@ -146,29 +153,9 @@ async function start() {
     onVisible: () => audio.resume(),
   });
 
-  canvas.addEventListener('pointerdown', (event) => {
-    // A house waits as the answers do: a finger that was tapping does not pick a sum it has not seen.
-    const place = street.moving || ui.settling() ? -1 : street.houseAt(event.clientX, event.clientY);
-    if (place < 0) {
-      marks.ring(event.clientX, event.clientY);
-      marks.tick();
-    }
-    game.house(place);
-  });
-  window.addEventListener('keydown', (event) => {
-    // Keys belong to a round, and not while a dialog is open over it.
-    if (isDialogOpen() || screens.open !== 'play') return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (/^\d$/.test(event.key)) game.key(event.key);
-    else if (event.key === 'Backspace') game.key('wipe');
-    // Enter on a button presses that button.
-    else if (event.key === 'Enter' && !(event.target instanceof window.HTMLButtonElement)) game.key('ok');
-  });
-  window.addEventListener('hashchange', () => {
-    const next = wanted(window.location.hash);
-    if (next) screens.start(next.step, next.way);
-    else screens.showHome();
-  });
+  listen({ canvas, marks, street, ui, game, screens });
+  // The browser may take the picture away and give it back; a refused shader is said to a grown-up.
+  watchContext(canvas, { onLost: () => loop.cover('lost', true), onRestored: () => loop.cover('lost', false) });
 
   onSystemCalm(() => state.apply());
   onSystemContrast(() => state.apply());
@@ -198,4 +185,4 @@ async function start() {
 }
 
 // unsupported.js has already said that this browser is too old.
-if (!(/** @type {any} */ (window).__PIP_UNSUPPORTED__)) void start();
+if (!(/** @type {any} */ (window).__PIP_UNSUPPORTED__)) start().catch((error) => showStartupError(error, 'Pip’s Post'));
