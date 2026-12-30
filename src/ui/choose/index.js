@@ -1,5 +1,5 @@
 /**
- * @file The screen to choose a step and how to answer; nothing is locked. One card that scrolls: the title,
+ * @file The screen to choose a step, or several to mix, and how to answer; nothing is locked. One card that scrolls: the title,
  * the close button and the ways stay in sight, and the sign of `more-below.js` says that there is more.
  */
 
@@ -7,11 +7,12 @@ import 'pips-engine/ui/base/more-below.css';
 import './choose.css';
 import { openDialog } from 'pips-engine/ui/base/dialog.js';
 import { watchMore } from 'pips-engine/ui/base/more-below.js';
-import { AREAS, STEPS } from '../../core/steps.js';
+import { AREAS, practiceOf, STEPS, stepsOf } from '../../core/steps.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { stepName } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
-import { exampleOf } from './examples.js';
+import { icon } from '../base/icons.js';
+import { exampleOf, signsOf } from './examples.js';
 import messages from './messages.js';
 
 registerMessages('choose', messages);
@@ -72,41 +73,125 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
     .replace(/\d+,.*\d/, (list) => list.replace(/ /g, '\u00a0'))
     .replace(/ (\S+)$/, '\u00a0$1');
 
+  /** Mixing: a tap ticks a step, and Play starts. After a mix it opens like that, with its ticks. After one step
+   * nothing is ticked: that tick could be out of sight, and would come along unasked. */
+  const before = stepsOf(step).map(({ id }) => id);
+  const readyMade = AREAS.some(({ mix }) => mix === step);
+  let mixing = before.length > 1 && !readyMade;
+  const ticked = new Set(before.length > 1 ? before : []);
+  const start = (practice) => {
+    close();
+    onPick(practice, current);
+  };
+
+  /** @type {Map<string, HTMLButtonElement>} */
+  const buttons = new Map();
   const stepButton = (id) => {
     const button = el('button', {
       class: 'btn choose-step',
       'data-key': `step-${id}`,
       onClick: () => {
-        close();
-        onPick(id, current);
+        if (!mixing) {
+          start(id);
+          return;
+        }
+        if (!ticked.delete(id)) ticked.add(id);
+        draw();
       },
     }, [
+      el('span', { class: 'choose-tick' }, [icon('tick', 'choose')]),
       el('span', { class: 'choose-example', dir: 'ltr', text: exampleOf(id) }),
       el('span', { class: 'choose-name', text: spaced(stepName(id)) }),
     ]);
-    if (id === step) button.setAttribute('aria-current', 'true');
     // A stamp is drawn in CSS; a step without one shows nothing, never an empty place.
     if (stamps.includes(id)) {
       button.append(el('span', { class: 'choose-stamp' }, [
         el('span', { class: 'only-read', text: t('choose.stamp') }),
       ]));
     }
+    buttons.set(id, button);
     return button;
   };
+
+  const idsOf = (area) => STEPS.filter((s) => s.area === area).map((s) => s.id);
+  const wholes = AREAS.map(({ id }) => el('button', {
+    class: 'btn btn--small choose-all',
+    'data-key': `all-${id}`,
+    'aria-label': t('choose.allOf', { area: t(`sums.area.${id}`) }),
+    text: t('choose.all'),
+    onClick: () => {
+      const all = idsOf(id);
+      const full = all.every((one) => ticked.has(one));
+      for (const one of all) if (full) ticked.delete(one); else ticked.add(one);
+      draw();
+    },
+  }));
+
+  /** One tap, one mix: for who does not want to put one together. */
+  const readyMixes = AREAS.map(({ id, mix: practice }) => el('button', {
+    class: 'btn choose-step choose-ready',
+    'data-key': `mix-${id}`,
+    ...(practice === step ? { 'aria-current': 'true' } : {}),
+    onClick: () => start(practice),
+  }, [
+    el('span', { class: 'choose-example', dir: 'ltr', text: signsOf(practice) }),
+    el('span', { class: 'choose-name', text: stepName(practice) }),
+  ]));
+
+  const mix = el('button', {
+    class: 'btn choose-mix',
+    'data-key': 'mix',
+    onClick: () => {
+      mixing = !mixing;
+      draw();
+    },
+  }, [el('span', { class: 'choose-tick' }, [icon('tick', 'choose')]), el('span', { text: t('choose.mix') })]);
+  const help = el('p', { class: 'choose-help', text: t('choose.mixHelp') });
+  const play = el('button', {
+    class: 'btn btn--primary choose-play',
+    'data-key': 'play-mix',
+    onClick: () => {
+      if (ticked.size) start(practiceOf([...ticked]));
+    },
+  }, [icon('play', 'choose'), el('span', { text: t('choose.play') })]);
+  const foot = el('div', { class: 'choose-foot' }, [play]);
+
+  function draw() {
+    card.classList.toggle('is-mixing', mixing);
+    mix.setAttribute('aria-pressed', String(mixing));
+    help.hidden = foot.hidden = !mixing;
+    play.setAttribute('aria-disabled', String(ticked.size === 0));
+    for (const [id, button] of buttons) {
+      button.toggleAttribute('aria-current', false);
+      button.toggleAttribute('aria-pressed', false);
+      if (mixing) button.setAttribute('aria-pressed', String(ticked.has(id)));
+      else if (id === step) button.setAttribute('aria-current', 'true');
+    }
+    AREAS.forEach(({ id }, i) => {
+      wholes[i].hidden = !mixing;
+      readyMixes[i].hidden = mixing;
+      wholes[i].setAttribute('aria-pressed', String(idsOf(id).every((one) => ticked.has(one))));
+    });
+  }
 
   card.append(
     el('div', { class: 'choose-head' }, [
       el('h2', { text: t('choose.title') }),
       el('div', { class: 'choose-ways' }, ways),
     ]),
-    ...AREAS.map((area) => el('section', { class: 'choose-area' }, [
+    mix,
+    help,
+    ...AREAS.map((area, i) => el('section', { class: 'choose-area' }, [
       el('h3', {}, [
         el('span', { text: t(`sums.area.${area.id}`) }),
         el('span', { class: 'choose-most', text: t('sums.area.upTo', { most: area.most }) }),
+        wholes[i],
       ]),
-      el('div', { class: 'choose-steps' }, STEPS.filter((s) => s.area === area.id).map((s) => stepButton(s.id))),
+      el('div', { class: 'choose-steps' }, [...idsOf(area.id).map(stepButton), readyMixes[i]]),
     ])),
+    foot,
   );
+  draw();
   reveal(card);
   unwatch = watchMore(card);
   return { close };

@@ -34,6 +34,7 @@ export default {
       'minus-1000-easy': 'Minus up to 1000, not past a ten',
       'plus-1000': 'Plus up to 1000, past a hundred',
       'minus-1000': 'Minus up to 1000, past a hundred',
+      mixed: 'Mixed',
     },
     sum: {
       rest: 'r',
@@ -91,6 +92,7 @@ export default {
       'minus-1000-easy': 'Min tot 1000, zonder brug',
       'plus-1000': 'Plus tot 1000, met brug',
       'minus-1000': 'Min tot 1000, met brug',
+      mixed: 'Door elkaar',
     },
     sum: {
       rest: 'rest',

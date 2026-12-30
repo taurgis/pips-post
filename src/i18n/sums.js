@@ -18,8 +18,9 @@ export const SIGNS = {
   nl: { plus: '+', minus: '−', times: '×', divide: ':' },
 };
 
-/** @param {string} id of a step in core/steps.js */
+/** @param {string} id of a step or a mix in core/steps.js */
 export function stepName(id) {
+  if (id.includes('+')) return t('sums.step.mixed');
   const table = /^times-(\d+)$/.exec(id);
   return table ? t('sums.step.times', { n: table[1] }) : t(`sums.step.${id}`);
 }

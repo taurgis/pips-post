@@ -22,3 +22,6 @@ export function exampleOf(id) {
   const sum = sumOf(EXAMPLES[id]);
   return sum.op === 'fill' ? wholeSum(sum, '?') : sumText(sum).before.split(' =')[0];
 }
+
+/** The signs of a mix, as in "+ −". @param {string} practice */
+export const signsOf = (practice) => [...new Set(practice.split('+').map((id) => exampleOf(id).split(' ')[1]))].join('\u2003');

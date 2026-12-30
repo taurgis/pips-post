@@ -4,7 +4,7 @@
  * Gets everything handed in, so a test runs it without a page.
  */
 
-import { stepOf } from '../core/steps.js';
+import { areaOf } from '../core/steps.js';
 import { limitReached } from '../shared/play-time.js';
 
 /**
@@ -51,7 +51,7 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
     onRound();
     home.hide();
     play.show();
-    audio.scene(stepOf(step)?.area ?? 'city');
+    audio.scene(areaOf(step));
     game.start(step, way);
     fit();
   }

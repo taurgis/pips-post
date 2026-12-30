@@ -36,11 +36,11 @@ const backPastTen = ({ a, b }) => a % 10 < b % 10;
 /** The same two, for sums in whole tens: there the hundred is filled up or passed. */
 const inTens = (fits) => ({ a, b }) => fits({ a: a / 10, b: b / 10 });
 
-/** The three areas. `most` is the highest house number there. No school years: they differ per country. */
+/** The three areas. `most` is the highest house number there, `mix` a ready-made mix of its steps (`practiceOf`). No school years: they differ per country. */
 export const AREAS = [
-  { id: 'village', most: 20 },
-  { id: 'town', most: 100 },
-  { id: 'city', most: 1000 },
+  { id: 'village', most: 20, mix: 'plus-10+minus-10+plus-20-easy+minus-20-easy+plus-20+minus-20' },
+  { id: 'town', most: 100, mix: 'times-2+times-10+times-5+divide-2-5-10' },
+  { id: 'city', most: 1000, mix: 'times-all+divide-all+plus-1000+minus-1000' },
 ];
 
 /** @type {Step[]} In the order in which they are offered. `most` is the highest number that can appear. */
@@ -283,8 +283,25 @@ export const STEPS = [
 
 export const stepOf = (id) => STEPS.find((step) => step.id === id);
 
-/** The step after this one, or null after the last. @param {string} id */
-export const stepAfter = (id) => STEPS[STEPS.findIndex((step) => step.id === id) + 1]?.id ?? null;
+/**
+ * What one round practises: a step, or several mixed. A mix is written as its steps with a plus between them,
+ * in the order of STEPS: 'plus-20+times-5'. So the save, the address and a round hold one text, as for one step.
+ * @param {string[]} ids @returns {string} '' when none of them is a step
+ */
+export const practiceOf = (ids) => STEPS.map(({ id }) => id).filter((id) => ids.includes(id)).join('+');
+
+/** The steps of a practice, in order; none when it is not one. @param {unknown} practice @returns {Step[]} */
+export function stepsOf(practice) {
+  if (typeof practice !== 'string' || practice === '') return [];
+  const ids = practice.split('+');
+  return practiceOf(ids) === practice ? ids.map(stepOf) : [];
+}
+
+/** Where a round is: a mix goes to the area with the highest numbers. @param {string} practice */
+export const areaOf = (practice) => stepsOf(practice).reverse()[0]?.area ?? 'village';
+
+/** The step after this one, or null after the last and after a mix. @param {string} id */
+export const stepAfter = (id) => (stepOf(id) ? STEPS[STEPS.indexOf(stepOf(id)) + 1]?.id ?? null : null);
 
 /** A division as in the step of 10 and 100: the answer is beyond the tables, or a hundred is divided by. */
 export const byTensOrHundreds = ({ b, answer }) => b === 100 || (b === 10 && answer > 10);

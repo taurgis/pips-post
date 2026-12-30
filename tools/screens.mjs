@@ -28,6 +28,14 @@ const answer = (page, right) => page.evaluate((wanted) => {
   return [0, 1, 2].find((place) => (Number(document.querySelector(`[data-key="answer-${place}"]`).textContent) === a + b) === wanted);
 }, right);
 
+/** Choose with a few steps ticked, to mix them. */
+async function mixing(page) {
+  await page.click(key('home-choose'));
+  await page.click(key('mix'));
+  await page.click(key('step-plus-10'));
+  await page.click(key('step-minus-10'));
+}
+
 async function mistake(page) {
   await round(page);
   await page.click(key(`answer-${await answer(page, false)}`));
@@ -52,6 +60,7 @@ await screensCli({
   screens: {
     start: null,
     choose: { open: 'home-choose', until: '.choose' },
+    mix: { open: mixing, until: '.choose.is-mixing' },
     settings: { open: 'settings', until: '.modal' },
     round: { open: round, until: 'main.play' },
     mistake: { open: mistake, until: '.play-picture:not([hidden])' },

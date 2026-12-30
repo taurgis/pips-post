@@ -4,7 +4,7 @@
  */
 
 import { answer, outcome, startRound } from '../core/round.js';
-import { stepAfter, stepOf } from '../core/steps.js';
+import { areaOf, stepAfter } from '../core/steps.js';
 
 /** The highest answer has four digits. */
 const DIGITS = 4;
@@ -63,11 +63,11 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
 
   /** @param {number} value @param {number} place which house, 0 when it was typed */
   function give(value, place) {
-    const { sum } = letter();
+    const { sum, step } = letter();
     if (round.way === 'pick') tried.add(place);
     const out = answer(round, value, dice);
     round = out.round;
-    state.keepSums(round.step, round.kept);
+    state.keepSums(step, round.kept[step]);
     if (out.what === 'right') {
       waiting = true;
       sfx('right');
@@ -96,9 +96,9 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     start(step, way) {
       visit += 1;
       state.chose(step, way);
-      round = startRound(step, { way, dice, kept: state.save.kept[step] });
+      round = startRound(step, { way, dice, kept: state.save.kept });
       ui.setStep(step);
-      street.setArea(stepOf(step).area);
+      street.setArea(areaOf(step));
       ask();
     },
     /** The child went away from the round: nothing of it happens any more. */

@@ -7,6 +7,7 @@
 import { applyPreferences } from 'pips-engine/app/preferences.js';
 import { createState as createSaveState } from 'pips-engine/app/state.js';
 import { loadStore, readStored, saveStore, watchStore } from '../platform/store.js';
+import { stepOf } from '../core/steps.js';
 import { mergeSaves } from './merge-saves.js';
 
 /**
@@ -36,8 +37,9 @@ export function createState(parts, { onApplied, onTakenOver }) {
     chose: (step, way) => onFresh(() => ({ step, way })),
     /** The sums of this step to ask again. @param {string} step @param {string[]} keys */
     keepSums: (step, keys) => onFresh(() => ({ kept: { ...state.save.kept, [step]: keys } })),
-    /** A round is done. @param {string} step @param {boolean} stamp */
+    /** A round is done. A mix counts for none of its steps. @param {string} step @param {boolean} stamp */
     finished(step, stamp) {
+      if (!stepOf(step)) return;
       onFresh(() => ({
         rounds: { ...state.save.rounds, [step]: (state.save.rounds[step] ?? 0) + 1 },
         stamps: stamp && !state.save.stamps.includes(step) ? [...state.save.stamps, step] : state.save.stamps,

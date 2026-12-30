@@ -12,6 +12,8 @@
 6. **Eight letters** make a round. At most three sums come back, so a round has 8 to 11. Dots under the sum show how far it is.
 7. **The card at the end:** "All letters are delivered", how many were right at once, Again, the next step, and the other way of answering. After a good round with three answers it proposes typing.
 
+**Several kinds mixed.** A round can hold several steps. The eight sums are shared evenly over them, every step at least once (with more than eight steps: eight of them), and never three of one step in a row. The name above is "Mixed". Picture and tip are of the sum of now. The street and the music are those of the area with the highest numbers among the steps. A mix has no stamp and no next step; Again gives the same mix.
+
 The `?` on the card shows the picture and tip without a mistake. That costs nothing and is not counted.
 
 The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is no clock anywhere.**
@@ -61,14 +63,18 @@ Two looks tell the groups apart in shape too: a full dot, and a dot with a dark 
 ## 5. Sums that went wrong come back
 The save keeps, for each step, up to twelve sums that were not right at once. The next round of that step starts with up to three of them, mixed among the others. Right at once: it goes. The child is not told, there is no list of mistakes, and parents do not get a score.
 
+A sum of a mix is kept with its own step: a mix asks up to three of all its steps, and what went wrong there comes back in a round of that step alone too.
+
 ## 6. The screens
 | Screen | What is on it |
 | --- | --- |
 | **Start** | Pip beside a letter box with an envelope, the name, one large Play that goes on with the last step, and a button to choose. Above: language, sound, the gear, at the places of the other games |
-| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked, and it is in sight when the screen opens. A step with a stamp shows it |
+| **Choose** | Three areas with their steps, each with a small example sum for who cannot read, and above them the two ways of answering. The step of now is marked, and it is in sight when the screen opens. A step with a stamp shows it. Under the steps of each area a wide button "Mixed" starts a ready-made mix; "Make your own mix" turns every step into a box to tick, with "All" per area and Play in sight below |
 | **The round** | The street above, the sum below it, then the buttons. Above: home, the step (opens Choose), sound. On its side the buttons stand beside the street, so that it gets the height |
 | **The end card** | See section 1 |
 | **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |
+
+**The ready-made mixes** (`mix` in `AREAS`, `core/steps.js`): in the Village plus and minus, the six steps up to 10 and 20; in the Town the tables of 2, 10 and 5 with dividing by 2, 5 and 10; in the City all times tables, all division tables and plus and minus to 1000 with a bridge. The sums with the open place elsewhere are in none. Nothing starts mixed by itself and the game never proposes a mix; that it helps at this age is not well shown, so parents are not promised it.
 
 - The sum is the largest text of the screen. On a phone of 320 px it still fits on one line, `25 : 3 = 8 rest ?` included.
 - First visit: Play opens the Choose screen, so that nobody starts with sums that are far too easy or too hard. After that Play goes on with the last step.
@@ -109,7 +115,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.
 - **Music:** a calm tune for the start screen and one for each area: Village, Town and City (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks).
-- **A stamp for a step:** eight sums right at once, typed. One stamp a step, thirty-one in all, on the Choose screen. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
+- **A stamp for a step:** eight sums right at once, typed. One stamp a step, thirty-one in all, on the Choose screen. A mix gives none: eight mixed sums say too little about one step. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
 
 ## 10. Open for the owner
 Build it as written, and show it with pictures when it is there.

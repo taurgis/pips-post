@@ -25,7 +25,7 @@
 /* How to answer. The chosen one is yellow and has a ring: colour is never the only sign. */
 .choose-ways { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-2); }
 .choose-way { min-width: 0; min-height: var(--button-small); padding: var(--space-1) var(--space-2); font-size: 16px; line-height: 1.2; }
-.choose-way[aria-pressed='true'], .choose-step[aria-current='true'] { background: var(--sun); outline: 3px solid var(--ink); outline-offset: 2px; }
+.choose-way[aria-pressed='true'], .choose-step[aria-current='true'], .choose [aria-pressed='true']:is(.choose-step, .choose-mix, .choose-all) { background: var(--sun); outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .choose-area { margin-top: var(--space-3); }
 .choose-area h3 { display: flex; align-items: baseline; gap: var(--space-1); font-size: 20px; }
@@ -41,3 +41,30 @@
 /* A stamp: a round postmark in the corner, drawn here; its text is only read aloud. */
 .choose-stamp { position: absolute; top: -9px; right: -9px; width: 30px; height: 30px; border: 2px dashed var(--ink); border-radius: 50%; background: var(--paper); transform: rotate(-12deg); }
 .choose-stamp::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--ink); border-radius: 50%; }
+
+/* Several steps mixed: every step gets a box to tick, and Play stays in sight below. */
+.choose-mix { width: 100%; min-height: var(--button); margin-top: var(--space-3); gap: var(--space-2); font-size: 18px; }
+.choose-help { margin: var(--space-2) 0 0; font-size: 16px; font-weight: 600; }
+.choose-tick { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 3px solid var(--ink); border-radius: 8px; background: var(--paper); }
+.choose-icon { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.choose-tick svg { width: 20px; height: 20px; stroke-width: 4; visibility: hidden; }
+[aria-pressed='true'] > .choose-tick svg { visibility: visible; }
+.choose-step > .choose-tick { display: none; }
+.is-mixing .choose-step > .choose-tick { position: absolute; top: -9px; left: -9px; display: grid; }
+.is-mixing .choose-area h3 { align-items: center; }
+.choose-all { margin-inline-start: auto; padding-inline: var(--space-3); font-size: 16px; }
+.choose-foot { position: sticky; z-index: 4; bottom: calc(-1 * var(--space-3)); margin: var(--space-3) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)); padding: var(--space-2) var(--space-3); border-top: var(--edge); background: var(--paper); }
+.choose-play { width: 100%; min-height: var(--button); gap: var(--space-2); font-size: 20px; }
+.choose-play svg { width: 24px; height: 24px; fill: currentColor; }
+.choose-play[aria-disabled='true'] { opacity: 0.45; }
+/* On its side a phone has little height: the title and the ways scroll away, and Play is lower. */
+@media (max-height: 480px) {
+  .is-mixing .choose-head { position: static; }
+  .choose-foot { padding-block: var(--space-1) var(--space-2); }
+  .choose-play { min-height: var(--button-small); }
+}
+/* A ready-made mix: a row of its own under the steps of its area. */
+.choose-ready { grid-column: 1 / -1; }
+.choose-ready .choose-example { font-size: 24px; line-height: 1; }
+/* Play lies where the sign of more below would stand. */
+.modal-card.choose.is-mixing[data-more]::after { display: none; }
