@@ -23,7 +23,7 @@
  * @property {(text: string) => void} type what is typed, on the one house; '' gives the `?` back
  * @property {(place: number, onDone: () => void) => void} bring Pip brings the letter to that house
  * @property {() => void} shake a mistake: Pip shakes his head
- * @property {() => void} cheer the end of a round
+ * @property {(tired: boolean) => void} cheer the end of a round: the last letter is gone, and Pip cheers unless he is tired
  * @property {() => void} hurry what moves goes by quicker, until it is done
  * @property {(x: number, y: number) => number} houseAt which house is at a point of the screen: 0, 1, 2, or -1
  * @property {(room: Room) => void} fit keeps the houses inside this part of the screen
@@ -48,6 +48,7 @@
  * @property {() => void} show makes the round screen visible
  * @property {() => void} hide hides the round screen
  * @property {() => Room} room what the buttons leave for the street
+ * @property {() => boolean} settling whether new answers still wait before a finger counts
  */
 
 /** How far the round is. @typedef {{ at: number, of: number }} Dots */
