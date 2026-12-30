@@ -87,7 +87,7 @@ From a [provisional version of the reference](http://www.jeuxmath.be/wp-content/
 7. **To 1000 with easier kinds first:** 300 + 400, 345 + 20.
 8. **The quotient asked too,** in a sum with a remainder.
 
-Left out on purpose: written methods in columns. They begin in the third year, and the owner chose a game without them.
+Left out on purpose: written methods in columns. They begin in the third year, but the design leaves them out (`design.md`, section 2).
 
 ## Not found or not checked
 - The age columns of the GO! curriculum, the goals of Op.stap and OVSG for each year, and the third year of the French-speaking reference.
