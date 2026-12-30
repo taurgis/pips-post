@@ -111,7 +111,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 - The remainder is a short word or letter (`rest`, `r`). Where it gets long, it goes on a line of its own.
 - Names of areas are common words, not brands: Village, Town, City.
 
-**Reading aloud,** for who cannot read yet: the sum as a sentence ("8 plus 6") and the tip, with a message key for each operation. The answer is never read before it is given.
+**Reading aloud,** for who cannot read yet: the sum as a sentence ("8 plus 6") and the tip, with a message key for each operation. The answer is never read before it is given. The button stands at the left of the sum, the `?` at the right; it is there when reading aloud is on in the settings, the sound is on and the device has a voice of its own for the language. When the sum does not fit between the two buttons, both go under it, beside the dots.
 
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.

@@ -21,6 +21,7 @@ function setUp() {
     state: () => state,
     playing: () => false,
     sfx: (name) => asked.push(name),
+    reader: /** @type {any} */ ({ speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} }),
     onClose: () => { closed.count += 1; },
     screens: {
       createPrompts: /** @type {any} */ (() => ({ askGrownUp: (pass) => pass(), tired: ({ onMoreTime }) => onMoreTime(), added: ({ onPlay }) => onPlay(), crash() {} })),

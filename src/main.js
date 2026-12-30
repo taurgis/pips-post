@@ -4,6 +4,7 @@ import './polyfills.js';
 import './ui/base/index.css';
 import 'pips-engine/ui/base/register.js';
 import { createLoop } from 'pips-engine/app/loop.js';
+import { createReader } from 'pips-engine/audio/read-aloud.js';
 import { createPlayTime } from 'pips-engine/app/play-time.js';
 import { createBackNavigation } from 'pips-engine/platform/back-navigation.js';
 import { isCalm, onSystemCalm } from 'pips-engine/ui/base/calm.js';
@@ -16,12 +17,13 @@ import { guardZoom } from 'pips-engine/ui/base/zoom.js';
 import { countSlidTaps } from 'pips-engine/ui/base/slid-taps.js';
 import { createTouchMarks } from 'pips-engine/feel/touch.js';
 import { createInstall } from 'pips-engine/platform/shell.js';
-import { takeWanted } from './app/address.js';
+import { clearAddress, wanted } from './app/address.js';
 import { watchButtons } from './app/button-sound.js';
 import { createGame } from './app/game.js';
 import { listen } from './app/input.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
+import { getLocale } from './i18n/index.js';
 import { createAudio } from './audio/index.js';
 import { createMenus } from './app/menus.js';
 import { registerPwa } from './platform/pwa.js';
@@ -65,12 +67,15 @@ async function start() {
     onApplied(save) {
       ui.setMuted(save.muted);
       homeUi.sync();
+      // The switch, the sound and the language each decide whether there is a voice to offer.
+      ui.voice();
       // A change can move a button (the other hand, thicker lines, another language): the street makes room.
       screens.fit();
     },
   });
   const playTime = createPlayTime(() => state);
   const back = createBackNavigation();
+  const reader = createReader({ getLocale, isEnabled: () => state.save.readAloud, isMuted: () => state.save.muted });
 
   const onSound = () => {
     state.change({ muted: !state.save.muted, soundChosen: true });
@@ -93,6 +98,7 @@ async function start() {
     playing: () => screens.open === 'play',
     sfx: (name, detail) => audio.sfx(name, detail),
     onClose: () => screens.showHome(),
+    reader,
   });
 
   homeUi = createHomeUi(root, {
@@ -115,6 +121,7 @@ async function start() {
     onSound,
     onHome: () => screens.showHome(),
     onMoreTime: (granted) => menus.moreTime(granted),
+    reader,
   });
 
   // A test may hand in dice of its own.
@@ -130,7 +137,7 @@ async function start() {
     state,
     audio,
     tired: (again) => menus.tired(again),
-    onRound: () => menus.noIfUnasked(),
+    onRound: () => { menus.noIfUnasked(); clearAddress(window); },
     onLayer: back.push,
     // The street's room changed: the next picture is drawn, also when nothing moves.
     onRoom: () => {
@@ -160,12 +167,13 @@ async function start() {
   // The browser may take the picture away and give it back; a refused shader is said to a grown-up.
   watchContext(canvas, { onLost: () => loop.cover('lost', true), onRestored: () => loop.cover('lost', false) });
 
+  reader.onVoices(() => ui.voice()); // a device may list its voices only later
   onSystemCalm(() => state.apply());
   onSystemContrast(() => state.apply());
   // Every stored setting changes the game at once, from the start on.
   state.apply();
 
-  const first = takeWanted(window);
+  const first = wanted(window.location.hash);
   if (first) screens.start(first.step, first.way);
   else screens.showHome();
   new window.ResizeObserver(() => screens.fit()).observe(root);

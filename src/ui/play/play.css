@@ -32,8 +32,10 @@
   /* A card is never wider than the dock, whatever stands in it. */
   grid-template-columns: minmax(0, 1fr);
   gap: 11px;
-  pointer-events: auto;
 }
+/* Only what stands in the dock takes a finger. On its side the dock is as high as the screen, and its empty
+   top lies over the bar. */
+.play-dock > * { pointer-events: auto; }
 
 /* The sum: the largest text of the screen. At both sides there is room for the `?` and 6 px more; a wide sum
    takes the room opposite it (`is-wide`). */
@@ -54,8 +56,14 @@
 .play-sum.is-right .play-answer { border-style: solid; background: #fff; }
 .play-help { position: absolute; top: 8px; right: 8px; width: 44px; box-shadow: none; border-radius: 14px; font-family: var(--display); font-size: 22px; }
 
+/* The voice reads the sum: at the other side from the `?`. When the sum does not fit between the two, both
+   buttons go under it, beside the dots (`is-under`). */
+.play-read { position: absolute; top: 8px; left: 8px; width: 44px; padding: 0; box-shadow: none; border-radius: 14px; }
+.play-read .play-icon { width: 26px; height: 26px; }
+
 /* How far the round is. A letter that is brought is full, that of now is wide. */
-.play-dots { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 6px; }
+/* The row is as wide as the card and lies over the buttons under the sum: a finger goes through it. */
+.play-dots { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 .play-dots i { width: 10px; height: 10px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
 .play-dots .is-done { background: #4c9a40; }
 .play-dots .is-now { width: 20px; background: var(--sun); }
@@ -134,6 +142,7 @@
 /* Left-handed: the buttons stand at the left and the street at the right.
    The sum itself does not turn round: a sum runs from left to right in every language. */
 .left-handed .play-help { right: auto; left: 8px; }
+.left-handed .play-read { left: auto; right: 8px; }
 .left-handed .play-sum.is-wide { padding-left: 58px; padding-right: 8px; }
 /* On the pad, wiping and Done change places. */
 .left-handed .play-wipe { grid-column: 4 / span 2; grid-row: 3; }
@@ -153,5 +162,15 @@
   .left-handed .play-help { right: auto; left: 4px; }
 }
 
-/* The picture is open and the `?` is gone: the same room at both sides. Last, so that it wins over the rules above. */
+@media (max-width: 350px) {
+  .play-read { left: 4px; }
+  .left-handed .play-read { left: auto; right: 4px; }
+  .play-sum.has-read, .left-handed .play-sum.has-read { padding-left: 54px; padding-right: 54px; }
+}
+
+/* The last rules, so that they win over the ones above. With no button on the card (the picture is open and
+   nothing reads) the same small room at both sides; so too with both buttons under the sum. */
 .play-sum.is-bare, .left-handed .play-sum.is-bare { padding-left: 8px; padding-right: 8px; }
+.play-sum.is-under, .left-handed .play-sum.is-under { padding-left: 8px; padding-right: 8px; padding-bottom: 56px; }
+.play-sum.is-under .play-read, .play-sum.is-under .play-help { top: auto; bottom: 6px; }
+.play-sum.is-under .play-dots { bottom: 23px; }

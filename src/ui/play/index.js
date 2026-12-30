@@ -5,7 +5,7 @@ import { hint } from '../../core/hint.js';
 import { picture } from '../../core/picture.js';
 import { createSettle } from 'pips-engine/ui/play/settle.js';
 import { onLocale, registerMessages, t } from '../../i18n/index.js';
-import { stepName, sumText, tipText, wholeSum } from '../../i18n/sums.js';
+import { stepName, sumSpoken, sumText, tipSpoken, tipText, toldSpoken, wholeSum } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
 import messages from './messages.js';
@@ -24,7 +24,7 @@ const LEAST = 0.36;
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @returns {import('../../contracts.js').PlayUi}
  */
-export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose, onHome, onMoreTime }) {
+export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose, onHome, onMoreTime, reader }) {
   const settle = createSettle(document);
   const stepLabel = el('span');
   const homeButton = el('button', { class: 'btn btn--small play-home', 'data-key': 'home', onClick: onHome }, [icon('home', 'play')]);
@@ -41,7 +41,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   const line = el('p', { class: 'play-line', dir: 'ltr' }, [question, answer, after]);
   const helpButton = el('button', { class: 'btn btn--small play-help', 'data-key': 'help', text: '?', onClick: onHelp });
   const dots = el('div', { class: 'play-dots', role: 'img' });
-  const sumCard = el('div', { class: 'card play-sum' }, [line, helpButton, dots]);
+  /** What the voice reads now: the sum, or the tip once the picture is shown. Asked then, so in the language of then. */
+  let words = () => '';
+  const readButton = el('button', { class: 'btn btn--small play-read', 'data-key': 'read-aloud', hidden: '', onClick: () => reader.speak(words()) }, [icon('read', 'play')]);
+  const sumCard = el('div', { class: 'card play-sum' }, [readButton, line, helpButton, dots]);
 
   const drawing = el('div', { class: 'play-drawing', dir: 'ltr' });
   const tip = el('p', { class: 'play-tip' });
@@ -73,17 +76,21 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   /** A sum stays on one line: it gives up the room beside it first, and only then some of its size. */
   function fitLine() {
     if (!sumCard.clientWidth) return;
-    // With the question button gone there is nothing to keep room for, and the sum stands in the middle.
-    const bare = helpButton.hidden;
-    sumCard.classList.toggle('is-bare', bare);
-    sumCard.classList.remove('is-wide');
+    // With no button on the card there is nothing to keep room for, and the sum stands in the middle.
+    const read = !readButton.hidden;
+    const help = !helpButton.hidden;
+    sumCard.classList.toggle('has-read', read);
+    sumCard.classList.toggle('is-bare', !read && !help);
+    sumCard.classList.remove('is-wide', 'is-under');
     line.style.fontSize = '';
     const room = () => {
       const { paddingLeft, paddingRight } = window.getComputedStyle(sumCard);
       return sumCard.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
     };
     if (line.scrollWidth <= room()) return;
-    sumCard.classList.toggle('is-wide', !bare);
+    // With the voice's button there is no side to take: both buttons go under the sum, beside the dots.
+    if (read) sumCard.classList.add('is-under');
+    else if (help) sumCard.classList.add('is-wide');
     const space = room();
     if (line.scrollWidth <= space) return;
     let size = Math.floor(parseFloat(window.getComputedStyle(line).fontSize) * space / line.scrollWidth);
@@ -153,6 +160,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   function texts() {
     pad.texts();
     helpButton.setAttribute('aria-label', t('play.help'));
+    readButton.setAttribute('aria-label', t('play.read'));
     homeButton.setAttribute('aria-label', t('play.home'));
     if (step) nameTexts();
     sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'play'));
@@ -167,9 +175,9 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     dots.setAttribute('aria-label', t('play.letter', { n: Math.min(at + 1, of), of }));
   }
 
-  function showPicture(sum, words) {
+  function showPicture(sum, text) {
     drawing.innerHTML = drawPicture(picture(sum));
-    tip.textContent = words;
+    tip.textContent = text;
     picCard.hidden = false;
     helpButton.hidden = true;
     fitLine();
@@ -177,8 +185,17 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
 
   const tipOf = (sum) => tipText(hint(sum));
 
+  /** Whether the button that reads aloud belongs on the card: the switch, the sound and a voice of the device. */
+  function voice() {
+    readButton.hidden = !reader.canSpeak();
+    fitLine();
+  }
+
   return {
+    voice,
     ask({ sum, options: numbers }, howFar) {
+      reader.stop();
+      words = () => sumSpoken(sum);
       const sides = sumText(sum);
       question.textContent = sides.before;
       after.textContent = sides.after;
@@ -214,6 +231,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       said.textContent = text ? t('play.typed', { typed: text }) : t('play.empty');
     },
     right(place, sum) {
+      reader.stop();
       answer.textContent = String(sum.answer);
       fitLine();
       sumCard.classList.add('is-right');
@@ -232,11 +250,13 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
         }
       }
       drawDots(howFar);
-      const words = told ? t('play.told', { sum: wholeSum(sum, sum.answer) }) : tipOf(sum);
-      showPicture(sum, words);
-      said.textContent = words;
+      const text = told ? t('play.told', { sum: wholeSum(sum, sum.answer) }) : tipOf(sum);
+      words = told ? () => toldSpoken(sum) : () => tipSpoken(hint(sum));
+      showPicture(sum, text);
+      said.textContent = text;
     },
     help(sum) {
+      words = () => tipSpoken(hint(sum));
       showPicture(sum, tipOf(sum));
       said.textContent = tip.textContent;
     },
@@ -250,7 +270,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       nameTexts();
     },
     show() { screen.hidden = false; },
-    hide() { screen.hidden = true; },
+    hide() {
+      reader.stop();
+      screen.hidden = true;
+    },
     settling: () => options.some((button) => button.hasAttribute('data-settling')),
     room() {
       // Asked again when the screen turns or changes size.

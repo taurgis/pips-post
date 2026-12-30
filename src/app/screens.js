@@ -56,8 +56,9 @@ export function createScreens({
   function playRound(step, way) {
     drawn = true;
     open = 'play';
-    leaveRound ??= onLayer('round', showHome);
+    // Before the round goes on the back button: `onRound` may tidy the address of the entry below it.
     onRound();
+    leaveRound ??= onLayer('round', showHome);
     home.hide();
     play.show();
     audio.scene(areaOf(step));

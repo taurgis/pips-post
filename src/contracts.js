@@ -45,6 +45,7 @@
  * @property {(sum: Sum) => void} help the picture and the tip, asked for
  * @property {(outcome: Outcome, way: Way, next: string | null, rest: 'limit'|'break'|null) => void} end the card at the end of a round; `next`: the step to offer, `rest`: what follows the round
  * @property {(muted: boolean) => void} setMuted what the sound button shows
+ * @property {() => void} voice asks the reader again whether the button that reads aloud belongs on the card
  * @property {(step: string) => void} setStep the name of the step, above
  * @property {() => void} show makes the round screen visible
  * @property {() => void} hide hides the round screen
@@ -66,6 +67,7 @@
  * @property {() => void} onChoose opens the screen to choose a step
  * @property {() => void} onHome goes back to the start screen
  * @property {(granted: () => void) => void} onMoreTime the sum for a grown-up; `granted` runs with the time added
+ * @property {{ canSpeak(): boolean, speak(text: string): void, stop(): void }} reader the voice of the device
  */
 
 export {};

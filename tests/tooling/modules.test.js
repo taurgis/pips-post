@@ -9,7 +9,7 @@ const MODULES = {
   'core/round.js': ['startRound', 'answer', 'outcome'],
   'core/steps.js': ['stepOf', 'stepAfter', 'keyOf', 'sumOf'],
   'app/game.js': ['createGame'],
-  'app/address.js': ['wanted', 'takeWanted'],
+  'app/address.js': ['wanted', 'clearAddress'],
   'app/button-sound.js': ['watchButtons'],
   'app/recovery.js': ['watchContext'],
   'app/screens.js': ['createScreens'],

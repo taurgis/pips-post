@@ -14,13 +14,11 @@ export function wanted(hash) {
 }
 
 /**
- * Read what the address asks for and take it off the address: the step is started once, and going back
- * through the history never starts it again (the device's back button goes through it).
+ * Take the step off the address once its round is on: going back through the history then never starts it
+ * again. Until then it stays, so that a reload asks for it again (also with today's time used up).
  * @param {{ location: { hash: string, pathname: string, search: string },
  *   history: { state: any, replaceState(state: any, title: string, url: string): void } }} win
  */
-export function takeWanted({ location, history }) {
-  const found = wanted(location.hash);
+export function clearAddress({ location, history }) {
   if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
-  return found;
 }

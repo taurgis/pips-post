@@ -1,7 +1,7 @@
-/** A step in the address is read once, and taken off it. */
+/** A step in the address is read, and taken off it once its round is on. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { takeWanted, wanted } from '../../src/app/address.js';
+import { clearAddress, wanted } from '../../src/app/address.js';
 
 const window = (hash) => {
   const replaced = [];
@@ -18,14 +18,14 @@ test('a step and its way are read from the address', () => {
   assert.equal(wanted('#nothing'), null);
 });
 
-test('what was asked is taken off the address, so going back never starts it again', () => {
+test('the step is taken off the address, so going back never starts it again', () => {
   const win = window('#plus-10');
-  assert.deepEqual(takeWanted(win), { step: 'plus-10', way: 'pick' });
+  clearAddress(win);
   assert.deepEqual(win.replaced, [[{ kept: true }, '', '/pips-post/?a=1']]);
 });
 
 test('without a hash the address is left alone', () => {
   const win = window('');
-  assert.equal(takeWanted(win), null);
+  clearAddress(win);
   assert.deepEqual(win.replaced, []);
 });

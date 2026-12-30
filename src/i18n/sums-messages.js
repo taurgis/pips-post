@@ -39,6 +39,20 @@ export default {
     sum: {
       rest: 'r',
     },
+    // What a voice reads: words, because it reads a sign wrong or not at all.
+    say: {
+      plus: '{a} plus {b}',
+      minus: '{a} minus {b}',
+      times: '{a} times {b}',
+      divide: '{a} divided by {b}',
+      rest: '{a} divided by {b} is {whole}. How many are left over?',
+      told: '{sum} is {answer}. You can fill it in.',
+      toldRest: '{a} divided by {b} is {whole}, and {answer} left over. You can fill it in.',
+      fill: '{a} plus how many is {b}?',
+      whole: '{a} divided by {b} is how many, with {left} left over?',
+      // The tip that names a sign on the screen (hint.rowsIn).
+      rowsIn: 'How many times {b} is {a}? How many rows of {b} make {a}?',
+    },
     hint: {
       hundreds: 'That is {a} hundreds.',
       tens: 'That is {a} tens.',
@@ -96,6 +110,18 @@ export default {
     },
     sum: {
       rest: 'rest',
+    },
+    say: {
+      plus: '{a} plus {b}',
+      minus: '{a} min {b}',
+      times: '{a} keer {b}',
+      divide: '{a} gedeeld door {b}',
+      rest: '{a} gedeeld door {b} is {whole}. Hoeveel blijven er over?',
+      told: '{sum} is {answer}. Vul het maar in.',
+      toldRest: '{a} gedeeld door {b} is {whole}, rest {answer}. Vul het maar in.',
+      fill: '{a} plus hoeveel is {b}?',
+      whole: '{a} gedeeld door {b} is hoeveel, met rest {left}?',
+      rowsIn: 'Hoeveel keer {b} is {a}? Hoeveel rijen van {b} zijn samen {a}?',
     },
     hint: {
       hundreds: 'Dat zijn {a} honderdtallen.',
