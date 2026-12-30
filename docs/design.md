@@ -14,7 +14,7 @@
 
 **Several kinds mixed.** A round can hold several steps. The eight sums are shared evenly over them, every step at least once (with more than eight steps: eight of them), and never three of one step in a row. The name above is "Mixed". Picture and tip are of the sum of now. The street and the music are those of the area with the highest numbers among the steps. A mix has no stamp and no next step; Again gives the same mix.
 
-**Rounds in a row.** On the Choose screen: 1, 3 or 5 rounds, 1 for who never picked. The number is remembered, as the way of answering is, and Play, Again, the next step and the other way all start a new row of so many. The name above says "Round 2 of 3" under the step. The card after a round that is not the last has one button, "Next round", and the stamp of that round if it was earned; after a mix or a single step alike. The last card counts the whole row ("22 of 24 right at once") and offers the next step after at most one miss a round. A stamp stays for one round; more rounds earn nothing. Home or Choose ends the row, and nothing is lost. The daily limit and the break reminder count each round as before. Why these numbers: [`research/session-length.md`](research/session-length.md).
+**Rounds in a row.** On the Choose screen: 1, 3 or 5 rounds, 1 for who never picked. The number is remembered, as the way of answering is, and Play, Again, the next step and the other way all start a new row of so many. The name above says "Round 2 of 3" under the step. The card after a round that is not the last has one button, "Next round", and the stamp of that round if it was earned; after a mix or a single step alike. The last card counts the whole row ("22 of 24 right at once") and offers the next step after at most one miss a round. A stamp stays for one round; more rounds earn nothing. Home or Choose ends the row, and nothing is lost. The daily limit and the break reminder count each round as before; the line about a break is offered again after the next round when the child left before the card showed it. Why these numbers: [`research/session-length.md`](research/session-length.md).
 
 The `?` on the card shows the picture and tip without a mistake. That costs nothing and is not counted.
 
@@ -89,7 +89,7 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 
 - The sum is the largest text of the screen. On a phone of 320 px it still fits on one line, `25 : 3 = 8 rest ?` included.
 - First visit: Play opens the Choose screen, so that nobody starts with sums that are far too easy or too hard. After that Play goes on with the last step.
-- No tutorial. If nothing happens for eight seconds in the first round, Pip points at the buttons once.
+- No tutorial.
 - Buttons are at least 52 px, the three answers 74 px high.
 - **A low phone:** the picture and its tip never reach the buttons of the bar. The drawing shrinks, and on a phone held upright and no more than 600 px high the number keys are 44 px, the tip is smaller and the cards are tighter.
 - **Today's time used up:** no new round starts, whichever way it is asked for: Play, a step in Choose (also from the bar of a round), or an address. The tired card of the engine comes, and when a grown-up has added time, the round that was asked for starts. A round under way is finished: its end card shows the result and the stamp, then that Pip is tired and the way to more time. He does not cheer then.
@@ -126,7 +126,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 - The remainder is a short word or letter (`rest`, `r`). Where it gets long, it goes on a line of its own.
 - Names of areas are common words, not brands: Village, Town, City.
 
-**Reading aloud,** for who cannot read yet: the sum as a sentence ("8 plus 6") and the tip, with a message key for each operation. The answer is never read before it is given. The button stands at the left of the sum, the `?` at the right; it is there when reading aloud is on in the settings, the sound is on and the device has a voice of its own for the language. When the sum does not fit between the two buttons, both go under it, beside the dots.
+**Reading aloud,** for who cannot read yet: the sum as a sentence ("8 plus 6"), and once the picture is open the sum again and then the tip, with a message key for each operation. The answer is never read before it is given. The button stands at the left of the sum, the `?` at the right; it is there when reading aloud is on in the settings, the sound is on and the device has a voice of its own for the language. When the sum does not fit between the two buttons, both go under it, beside the dots.
 
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.
