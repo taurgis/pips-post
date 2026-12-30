@@ -18,7 +18,7 @@ npm run verify        # must end with LICENSE CHECK OK
 | Is there | Is not there yet |
 | --- | --- |
 | All eighteen steps, with sums, three answers or typing | The repairs R01 to R04 |
-| A start screen | A harder question before the grown-ups corner, the privacy page |
+| A start screen, a harder question before the grown-ups corner | |
 | A screen to choose a step, with an example sum per step | Reading aloud |
 | Settings, the grown-ups corner, a daily limit and breaks | The looks of the Town and the City |
 | Working offline, a bar for updates | Fourteen more languages, the name and the real icon |
@@ -26,7 +26,7 @@ npm run verify        # must end with LICENSE CHECK OK
 | Mistakes that come back, the end card, stamps, the next step | |
 | The street with Pip's real steps, on every size of screen | |
 | Sounds and music, made by code, off at first | |
-| English and Dutch, a safe save, tests | |
+| English and Dutch, a safe save, the privacy page, tests | |
 | Keyboard and screen reader | |
 
 ## Read, in this order

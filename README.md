@@ -4,6 +4,8 @@ Sums for children, one letter at a time. A sum stands on the screen, the answer 
 
 No ads, no tracking, no accounts, no purchases, no clock. In the making.
 
+What is kept on the device, for parents: [privacy page](https://taurgis.github.io/pips-post/privacy.html).
+
 ```bash
 npm ci
 npm run dev

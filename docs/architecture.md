@@ -50,6 +50,8 @@ tests/<same folders>/   tests/e2e/ runs in a browser; tests/tooling/ guards the 
 tools/                  the checks of pips-engine, and pictures.mjs
 ```
 
+The privacy page is built from `tools/privacy/` into `privacy.html`; it opens from the grown-ups corner, and says only what this game does.
+
 Tasks add: `src/ui/choose/` (T03), `src/ui/home/` (T04), `src/shared/` (T08), `src/ui/settings/` (T11), `src/ui/prompts/` (T12), `src/render/places/` (T17), `tools/privacy/` (T13), `tools/brand/` (T20).
 
 Checked by `tests/tooling/`:

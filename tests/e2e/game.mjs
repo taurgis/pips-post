@@ -28,7 +28,7 @@ export function serveGame() {
    * @returns {Promise<{ page: import('playwright').Page, problems: string[], another(): Promise<import('playwright').Page> }>}
    *   `another`: a second tab on the same device
    */
-  return async (viewport, hash = '') => {
+  const open = async (viewport, hash = '') => {
     const url = server.resolvedUrls.local[0];
     const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-BE' });
     /** Anything that went wrong. */
@@ -57,6 +57,9 @@ export function serveGame() {
     page.once('close', () => context.close().catch(() => {}));
     return { page, problems, another: () => tab(url) };
   };
+  /** Where the built game is served, once the tests run. */
+  Object.defineProperty(open, 'url', { get: () => server.resolvedUrls.local[0] });
+  return /** @type {typeof open & { url: string }} */ (open);
 }
 
 export const key = (name) => `[data-key="${name}"]`;

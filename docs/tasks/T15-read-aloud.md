@@ -30,6 +30,7 @@
 5. `hasVoice` and `onVoices` of T11 come from the reader now.
 6. **Never read the answer** before it is given. After the second mistake the tip says it: that may be read.
 7. The sum card has room at both sides now: look again at the widest sums at 320 px. When it gets too tight, both buttons go under the sum, beside the dots.
+8. The privacy page gets its paragraph about reading aloud back, in all sixteen languages of `tools/privacy/`: it was left out while the game did not read. Take it from the same files of Pip’s Penguins, where it follows the paragraph about progress, and change the date of every section.
 
 ## Tests
 - `sumSpoken` for all steps in both languages has no sign of `SIGNS`, no `{` and not the answer (compare for `7 × 8`: no 56).

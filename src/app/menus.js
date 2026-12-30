@@ -9,6 +9,9 @@ import { createSettings } from '../ui/settings/index.js';
 /** Reading aloud comes with task T15. */
 const NO_VOICE = { speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} };
 
+/** Built into the game by tools/privacy/: the page about what is kept. */
+const privacyPage = () => './privacy.html';
+
 /** The screens as they are; a test passes its own, so that it needs no page. */
 const SCREENS = { createPrompts, createSettings };
 
@@ -27,6 +30,7 @@ export function createMenus({ root, back, install, state, playing, sfx, onClose,
   const around = createAround({
     back, install, state, playing, sfx,
     reader: NO_VOICE,
+    privacyPage,
     createPrompts: screens.createPrompts,
     createSettings: (callbacks) => screens.createSettings(root, callbacks),
     limits: levelLimits,

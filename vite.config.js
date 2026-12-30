@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { privacy } from './tools/privacy/plugin.mjs';
 
 export default defineConfig({
   base: './',
@@ -16,6 +17,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    privacy(),
     VitePWA({
       // 'prompt': a new version waits, so a child is never reloaded in the middle of a round.
       registerType: 'prompt',
@@ -49,6 +51,7 @@ export default defineConfig({
         globIgnores: ['**/node_modules/**/*', '**/icons/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/privacy\.html$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
       },
