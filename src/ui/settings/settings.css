@@ -3,6 +3,11 @@
 
 @import 'pips-engine/ui/settings/settings.css';
 
+/* The engine leaves these gaps to the game. */
+.settings-group { gap: 8px; }
+.settings-choices { gap: 8px; }
+.settings-choices--pairs { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+
 .settings-languages { grid-template-columns: 1fr 1fr; }
 .settings-tile { padding: var(--space-1) var(--space-2); }
 .settings-lang-name { overflow-wrap: break-word; }
@@ -20,6 +25,8 @@
 .settings-licenses { word-break: break-word; }
 
 @media (max-width: 359px) {
+  /* The longest of the four qualities still fits on one line. */
+  .settings-choices--pairs .settings-choice { font-size: 13px; }
   .settings-grid .settings-toggle { font-size: 14px; }
   .settings-tile { padding: var(--space-1); }
   .settings-tile .settings-lang-name { font-size: 16px; }
@@ -28,6 +35,9 @@
 /* A phone on its side: wider, so that less has to scroll. */
 @media (orientation: landscape) and (max-height: 500px) {
   .settings-languages { grid-template-columns: repeat(4, 1fr); }
+  /* Four across: "Nederlands" and "Português" stay whole. */
+  .settings-tile { padding: var(--space-1); }
+  .settings-tile .settings-lang-name { font-size: 16px; }
   .settings--main { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
   .settings--main .settings-head { grid-column: 1 / -1; }
   .settings--main .settings-toggle { font-size: 14px; }

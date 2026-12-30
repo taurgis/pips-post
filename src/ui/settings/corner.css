@@ -4,7 +4,7 @@
 @import 'pips-engine/ui/settings/corner.css';
 .settings-corner { flex-direction: column; gap: var(--space-3); }
 
-.settings-tabs { flex-wrap: wrap; gap: var(--space-1); }
+.settings-tabs { flex-wrap: wrap; gap: 8px; }
 /* As wide as its word, so that no word is broken; a row is filled up. */
 .settings-tab { flex: 1 0 auto; flex-direction: column; gap: 2px; }
 
