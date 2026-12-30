@@ -29,18 +29,17 @@ export function atBox(spot, x, ahead = 0) {
 }
 
 /**
- * The houses of a place as each spot of a street can wear them, each with its letter box and the bank under
- * it: one drawing for all, as the budget of docs/architecture.md section 6 asks. Spot `i` only ever wears
- * kind `i` or kind `i + 3`, so only those six are made: a village is built while a child waits.
- * @param {import('../places/village.js').Place} place @param {import('../places/shapes.js').Shape} shape
+ * One house as a spot of a street wears it, with its letter box and the bank under it: one drawing for all,
+ * as the budget of docs/architecture.md section 6 asks. Spot `i` only ever wears kind `i` or kind `i + 3`,
+ * so a street needs six of them.
+ * @param {import('../places/village.js').Place} place @param {import('../places/layouts.js').Spot} spot
+ * @param {number} i the spot, from the left @param {number} turn 0 or 1: the streets take turns
  */
-export function houseShapes(place, shape) {
-  return shape.spots.map(({ y }, i) => [i, i + PLACES.length].map((kind) => merge([
-    place.house(kind).translate(0, y, 0),
-    ...(y ? place.base(y) : []),
-    boxShape().translate(BOX.x, 0, BOX.z),
-  ])));
-}
+export const houseShape = (place, { y }, i, turn) => merge([
+  place.house(i + turn * PLACES.length).translate(0, y, 0),
+  ...(y ? place.base(y) : []),
+  boxShape().translate(BOX.x, 0, BOX.z),
+]);
 
 /** What both rows share: the houses of the place that is shown, and where they stand.
  * @param {import('three').BufferGeometry[][]} houses @param {import('../places/shapes.js').Shape} shape */
