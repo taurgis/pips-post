@@ -2,7 +2,9 @@
 
 import { blob, cyl, merge, slab, soft } from 'pips-engine/look/geo.js';
 import { block } from './block.js';
+import { banked } from './layouts.js';
 import { faraway } from './village-far.js';
+import { land } from './villages/parts.js';
 
 const LEAVES = [12, 8];
 const walls = ['#ffd9a0', '#bfe3f2', '#ffc3b5', '#d9efb4', '#f3d0ee', '#fff0c2'];
@@ -23,7 +25,7 @@ const house = (kind) => merge([
 /** Where the trees stand: x, z and size. */
 const TREES = [
   [-5.6, -2.8, 1], [-2.6, -3.4, 0.95], [0.3, -3.6, 1.05], [3.2, -3.4, 0.95], [5.9, -2.7, 1],
-  [-7.4, -2.1, 0.9], [7.5, -2.1, 0.9], [-9, -3.4, 1.1], [9, -3.4, 1.1], [-5, 4.4, 0.7], [5, 4.4, 0.7],
+  [-7.4, -2.6, 0.9], [7.5, -2.6, 0.9], [-9, -3.4, 1.1], [9, -3.4, 1.1], [-5, 4.4, 0.7], [5, 4.4, 0.7],
 ];
 const GREENS = ['#5fb552', '#74c65c', '#69bd57'];
 
@@ -46,10 +48,8 @@ const flowers = ([x, z], i) => [[0, 0], [0.34, 0.16], [-0.18, 0.32]].flatMap(([d
 ]);
 
 /** Grass, the path, the flowers, the trees and what is far off: one drawing, and it never moves. */
-const ground = () => merge([
-  slab({ c: [0, -0.05, 11], size: [90, 0.1, 38] }, '#a9d08e'),
-  slab({ c: [0, 0.004, 1.75], size: [90, 0.01, 1.9] }, '#d9b98a'),
-  slab({ c: [0, 0.01, 1.75], size: [90, 0.01, 1.6] }, '#fbe9c8'),
+const ground = (way) => merge([
+  ...land('#a9d08e', '#d9b98a', '#fbe9c8', way),
   ...TREES.flatMap(tree),
   ...FLOWERS.flatMap(flowers),
   ...faraway(END),
@@ -60,11 +60,13 @@ const ground = () => merge([
  * @property {string[]} walls one colour for each kind of house
  * @property {string[]} roofs the colour of each kind's roof
  * @property {(kind: number) => import('three').BufferGeometry} house one house
- * @property {() => import('three').BufferGeometry} ground all that stands still
+ * @property {(way?: import('./ways.js').Way) => import('three').BufferGeometry} ground all that stands still; a
+ *   village draws its path the way it is asked to
  * @property {string} sky the colour behind everything
- * @property {number} high how high the camera must see
- * @property {number} wide how far to each side, with three houses
+ * @property {number} high how high the camera must see, without a bank
+ * @property {number} wide how far to each side, with three houses in a row
+ * @property {(y: number) => import('three').BufferGeometry[]} [base] what a house stands on when it is higher
  */
 
 /** @type {Place} */
-export const village = { walls, roofs, house, ground, sky: '#bfe9f8', high: 2.3, wide: 3.45 };
+export const village = { walls, roofs, house, ground, sky: '#bfe9f8', high: 2.3, wide: 3.45, base: banked('#d9b98a', '#a9d08e') };

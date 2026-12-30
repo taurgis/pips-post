@@ -6,6 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, STEPS } from '../../src/core/steps.js';
+import { VILLAGES } from '../../src/render/places/index.js';
 import { key, letter, serveGame, still, TABLET } from './game.mjs';
 
 const open = serveGame();
@@ -57,3 +58,36 @@ for (const [quality, [calls, triangles]] of Object.entries(BUDGET)) {
     });
   }
 }
+
+test('every Village stays under the budget of the lightest quality while its street moves', async () => {
+  const [calls, triangles] = BUDGET.saver;
+  const { page, problems } = await open(TABLET, 'plus-20');
+  await page.evaluate(() => /** @type {any} */ (window).__pip.state.change({ quality: 'saver' }));
+  await still(page);
+  // The shapes that draw the most: every house on a bank, the paved square, and the zigzag.
+  for (const name of Object.keys(VILLAGES)) {
+    for (const shape of ['winding', 'square', 'zigzag']) {
+      const most = await page.evaluate(([village, form]) => new Promise((done) => {
+        const { engine, street } = /** @type {any} */ (window).__pip;
+        const found = { calls: 0, triangles: 0, pictures: 0 };
+        // The first street of another village is there at once; the one after it slides in.
+        street.setArea('village', village, form);
+        street.next([100, 888, 640]);
+        street.next([101, 889, 641]);
+        const count = () => {
+          const { calls: draws, triangles: faces } = engine.renderer.info.render;
+          found.calls = Math.max(found.calls, draws);
+          found.triangles = Math.max(found.triangles, faces);
+          found.pictures += 1;
+          if (found.pictures > 3 && !street.moving) done(found);
+          else requestAnimationFrame(count);
+        };
+        requestAnimationFrame(count);
+      }), [name, shape]);
+      assert.ok(most.calls <= calls, `${name} ${shape}: ${most.calls} draw calls`);
+      assert.ok(most.triangles <= triangles, `${name} ${shape}: ${most.triangles} triangles`);
+    }
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});

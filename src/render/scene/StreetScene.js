@@ -6,10 +6,12 @@
 import { Mesh, Raycaster, Plane, Vector2, Vector3 } from 'three';
 import { sceneryMaterial } from 'pips-engine/look/materials.js';
 import { createPip } from '../pip/Pip.js';
-import { PLACE_OF } from '../places/index.js';
+import { PLACE_OF, VILLAGES } from '../places/index.js';
+import { pickLook } from '../places/pick.js';
+import { SHAPES } from '../places/shapes.js';
 import { fitCamera } from './fit.js';
 import { figure, letterShape } from './houses.js';
-import { BOX, createRow, houseShapes, PLACES, rowShapes } from './row.js';
+import { atBox, createRow, houseShapes, PLACES, rowShapes } from './row.js';
 import { createTrip } from './trip.js';
 
 const HOME = { x: 0, z: 2.1, turn: 0.22 };
@@ -22,12 +24,15 @@ const SLIDE = 0.9;
 const HURRY = 2.6;
 /** What must always be seen: so far to each side, and the roofs of the place. */
 const corners = (wide, high) => [[-wide, 0, 2.7], [wide, 0, 2.7], [-wide, high, -0.6], [wide, high, -0.6]];
+/** How much further to the side a turned house reaches. */
+const TURNED = 0.12;
 /** With one house there is no need to show the empty places on both sides. */
 const WIDE_ONE = 1.7;
 /** A tap within this far of the middle of a house is a tap on it. */
 const HALF = 1.17;
 /** Where the letter hangs, seen from Pip's head: a little before and under his nose. */
 const MOUTH = [0, -0.06, 0.5];
+/** Where the slit is: how high, and how far before the post. */
 const SLIT = [0, 0.8, 0.26];
 const CHEER_S = 2.6;
 const SHAKE_S = 1.1;
@@ -41,15 +46,20 @@ const smooth = (k) => k * k * (3 - 2 * k);
 export function createStreet(engine) {
   const { scene, camera, canvas } = engine;
   let look = PLACE_OF.village;
-  /** The shapes of each place that has been shown: made when it is first opened, and kept. */
-  const made = new Map();
-  const shapesOf = (of) => {
-    if (!made.has(of)) made.set(of, { houses: houseShapes(of), ground: of.ground() });
-    return made.get(of);
+  let shape = SHAPES.row;
+  /** Which village and shape were last shown, so that the next round gets others. */
+  let last = { village: 'meadow', shape: 'row' };
+  /** The shapes of the one place that is shown. Sixteen villages may not fill an old iPad's memory. */
+  const shapesOf = () => ({ houses: houseShapes(look, shape), ground: look.ground(shape.way) });
+  let loaded = shapesOf();
+  /** Places that were left, until no house wears their shapes any more. */
+  const left = [];
+  const free = () => {
+    for (const of of left.splice(0)) for (const one of [...of.houses.flat(), of.ground]) one.dispose();
   };
-  const shapes = rowShapes(shapesOf(look).houses);
+  const shapes = rowShapes(loaded.houses, shape);
   const rows = [createRow(shapes), createRow(shapes)];
-  const ground = new Mesh(shapesOf(look).ground, sceneryMaterial);
+  const ground = new Mesh(loaded.ground, sceneryMaterial);
   ground.receiveShadow = true;
   const letter = figure(letterShape());
   const pip = createPip({ preset: engine.preset });
@@ -86,7 +96,10 @@ export function createStreet(engine) {
 
   function fit() {
     engine.resize();
-    fitCamera(camera, corners(rows[0].one ? WIDE_ONE : look.wide, look.high), room, engine.width, engine.height);
+    // A house on a bank stands higher, and a turned one reaches a little further to the side.
+    const up = Math.max(...shapes.spots.map((spot) => spot.y));
+    const out = shapes.spots.some((spot) => spot.turn) ? TURNED : 0;
+    fitCamera(camera, corners(rows[0].one ? WIDE_ONE : look.wide + out, look.high + up), room, engine.width, engine.height);
   }
 
   function pose(name, seconds) {
@@ -104,7 +117,8 @@ export function createStreet(engine) {
     letter.position.copy(mouth);
     letter.rotation.set(0, pip.group.rotation.y, 0);
     if (give <= 0 || !trip) return;
-    slit.set(PLACES[trip.place] + BOX.x + SLIT[0], SLIT[1], BOX.z + SLIT[2]);
+    const at = atBox(shapes.spots[trip.place], PLACES[trip.place], SLIT[2]);
+    slit.set(at.x, SLIT[1], at.z);
     letter.position.lerp(slit, smooth(give));
     letter.position.y += Math.sin(give * Math.PI) * 0.35;
     letter.scale.setScalar(1 - 0.5 * give * give);
@@ -126,8 +140,9 @@ export function createStreet(engine) {
     count += 1;
     empty = false;
     rows.reverse();
-    rows[0].fill(numbers ? numbers.map(String) : ['?'], count * 3);
+    rows[0].fill(numbers ? numbers.map(String) : ['?'], count);
     rows[0].group.visible = true;
+    free();
     // The first street is there at once.
     slide = calm || count === 1 ? 1 : 0;
     pace = 1;
@@ -137,12 +152,19 @@ export function createStreet(engine) {
   }
 
   return {
-    setArea(area) {
-      if (PLACE_OF[area] === look) return;
-      look = PLACE_OF[area];
-      const next = shapesOf(look);
-      shapes.houses = next.houses;
-      ground.geometry = next.ground;
+    setArea(area, village, form) {
+      let [place, wanted] = [PLACE_OF[area], SHAPES.row];
+      // A round in the Village gets another village and another shape, unless a test says which.
+      if (area === 'village') {
+        last = village ? { village, shape: form ?? 'row' } : pickLook(last, Math.random);
+        [place, wanted] = [VILLAGES[last.village], SHAPES[last.shape]];
+      }
+      if (place === look && wanted === shape) return;
+      [look, shape] = [place, wanted];
+      left.push(loaded);
+      loaded = shapesOf();
+      Object.assign(shapes, { houses: loaded.houses, spots: shape.spots });
+      ground.geometry = loaded.ground;
       engine.setBackground(look.sky);
       // Another place does not slide in beside the old one: its first street is there at once.
       count = 0;
@@ -154,7 +176,8 @@ export function createStreet(engine) {
     type: (text) => rows[0].write(text || '?'),
     bring(place, onDone) {
       const house = rows[0].one ? 1 : place;
-      const stop = { x: PLACES[house] + BOX.x + AT_BOX.x, z: BOX.z + AT_BOX.z };
+      const at = atBox(shapes.spots[house], PLACES[house]);
+      const stop = { x: at.x + AT_BOX.x, z: at.z + AT_BOX.z };
       pip.setPose(null);
       mood = 0;
       trip = { way: createTrip(HOME, stop, TO_BOX), place: house, done: onDone };
@@ -211,8 +234,9 @@ export function createStreet(engine) {
     },
     dispose() {
       for (const row of rows) row.dispose();
-      for (const of of made.values()) for (const shape of [...of.houses, of.ground]) shape.dispose();
-      for (const shape of [shapes.flag, letter.geometry]) shape.dispose();
+      left.push(loaded);
+      free();
+      for (const one of [shapes.flag, letter.geometry]) one.dispose();
       pip.dispose();
       scene.remove(ground, rows[0].group, rows[1].group, letter, pip.group);
     },
