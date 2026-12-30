@@ -57,10 +57,11 @@ While you wait, go on with a task that does not need the answer.
 | [T24](tasks/T24-languages-asia.md) | Hindi, Chinese, Japanese, Korean | T23 | |
 | [T25](tasks/T25-child-test.md) | What the child test shows | the owner's notes | tests |
 | [T27](tasks/T27-villages.md) | Many villages | T18 | sees it first |
+| [T28](tasks/T28-letter-boxes.md) | Many letter boxes, many ways to post | T19, T27 | sees it first |
 | [T26](tasks/T26-release.md) | Release to `main` | all | says that it may go |
 
 ## What is done
-T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over by the first round:** T10 is done now, T13 is built and waits for the owner to look. A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them; they are all done. T15 to T18 are done. M01, a wish of the owner, is done: mixing several kinds in one round. L01 and L02 are done too: the steps and sums that came from a comparison with what Belgian schools teach ([`research/belgium.md`](research/belgium.md)). T15 reads their sums aloud and T22 translates their texts along.
+T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over by the first round:** T10 is done now, T13 is built and waits for the owner to look. A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them; they are all done. T15 to T19, T27 and T28 are done. M01, a wish of the owner, is done: mixing several kinds in one round. L01 and L02 are done too: the steps and sums that came from a comparison with what Belgian schools teach ([`research/belgium.md`](research/belgium.md)). T15 reads their sums aloud and T22 translates their texts along.
 
 Two agents can work side by side when their tasks touch other files. `src/main.js`, `src/contracts.js` and `src/app/` have one owner at a time.
 

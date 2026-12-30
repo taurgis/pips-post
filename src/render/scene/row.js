@@ -5,7 +5,8 @@
 
 import { Group } from 'three';
 import { merge } from 'pips-engine/look/geo.js';
-import { boxShape, figure, flagShape } from './houses.js';
+import { setDown } from '../boxes/kit.js';
+import { figure } from './houses.js';
 import { createPlate } from './plate.js';
 import { lamp } from './tap-fx.js';
 
@@ -15,18 +16,23 @@ export const PLACES = [-2.35, 0, 2.35];
 const HOUSE_Z = -0.6;
 /** The box stands to the right of its door, so far before the middle of its house. */
 const BOX = { x: 0.62, z: 1.22 };
-const HINGE = [0.24, 0.72, 0];
-const DOWN = Math.PI / 2;
+/** It looks a little to its left, where Pip comes from. */
+const YAW = -0.5;
 
 /**
- * A point of the letter box of a house, in the world.
+ * Where the slit of a letter box is in the world, and which way it looks.
  * @param {import('../places/layouts.js').Spot} spot where its house stands
- * @param {number} x of that house's place in the street @param {number} [ahead] how far before the post
+ * @param {number} x of that house's place in the street @param {import('../boxes/kit.js').Box} box
  */
-export function atBox(spot, x, ahead = 0) {
-  const [across, forward] = [BOX.x, BOX.z + ahead];
+export function slitOf(spot, x, { slit: [high, ahead] }) {
+  const face = spot.turn + YAW;
   const [cos, sin] = [Math.cos(spot.turn), Math.sin(spot.turn)];
-  return { x: x + across * cos + forward * sin, z: HOUSE_Z + spot.z - across * sin + forward * cos };
+  return {
+    x: x + BOX.x * cos + BOX.z * sin + Math.sin(face) * ahead,
+    y: high,
+    z: HOUSE_Z + spot.z - BOX.x * sin + BOX.z * cos + Math.cos(face) * ahead,
+    face,
+  };
 }
 
 /**
@@ -35,16 +41,31 @@ export function atBox(spot, x, ahead = 0) {
  * so a street needs six of them.
  * @param {import('../places/village.js').Place} place @param {import('../places/layouts.js').Spot} spot
  * @param {number} i the spot, from the left @param {number} turn 0 or 1: the streets take turns
+ * @param {import('../boxes/kit.js').Box} box
  */
-export const houseShape = (place, { y }, i, turn) => merge([
+export const houseShape = (place, { y }, i, turn, box) => merge([
   place.house(i + turn * PLACES.length).translate(0, y, 0),
   ...(y ? place.base(y) : []),
-  boxShape().translate(BOX.x, 0, BOX.z),
+  setDown(box.body(), YAW, BOX.x, BOX.z),
 ]);
 
-/** What both rows share: the houses of the place that is shown, and where they stand.
- * @param {import('three').BufferGeometry[][]} houses @param {import('../places/shapes.js').Shape} shape */
-export const rowShapes = (houses, shape) => ({ houses, spots: shape.spots, flag: flagShape() });
+/**
+ * The shapes of one street: for each spot what its house, its letter box and the part of that box that moves
+ * are in the streets of turn 0 and of turn 1.
+ * @typedef {Object} Loaded
+ * @property {import('three').BufferGeometry[][]} houses @property {import('three').BufferGeometry[][]} parts
+ * @property {import('../boxes/kit.js').Box[][]} boxes @property {import('three').BufferGeometry} ground
+ */
+
+/** What both rows share: what is shown, and where the houses stand.
+ * @param {Loaded} loaded @param {import('../places/shapes.js').Shape} shape */
+export const rowShapes = ({ houses, parts, boxes }, shape) => ({ houses, parts, boxes, spots: shape.spots });
+
+/** Another shape for a figure and for the dark line round it. */
+const wear = (mesh, geometry) => {
+  mesh.geometry = geometry;
+  mesh.children[0].geometry = geometry;
+};
 
 /** @param {ReturnType<typeof rowShapes>} shapes */
 export function createRow(shapes) {
@@ -52,20 +73,26 @@ export function createRow(shapes) {
   const homes = PLACES.map((x, i) => {
     const home = new Group();
     const house = figure(shapes.houses[i][0]);
-    // Its dark line, which changes shape with it. Taken before the flag joins.
-    const line = /** @type {any} */ (house.children[0]);
     const plate = createPlate();
     // Turned up to the child a little, as the camera looks down.
     plate.mesh.rotation.x = -0.3;
-    const flag = figure(shapes.flag);
-    flag.position.set(BOX.x + HINGE[0], HINGE[1], BOX.z + HINGE[2]);
+    const part = figure(shapes.parts[i][0]);
+    const stand = new Group();
+    stand.position.set(BOX.x, 0, BOX.z);
+    stand.rotation.y = YAW;
+    stand.add(part);
     const lights = lamp();
-    house.add(flag);
-    home.add(house, plate.mesh, lights);
+    home.add(house, stand, plate.mesh, lights);
     group.add(home);
-    return { x, home, house, line, plate, flag, lights, kind: i };
+    return { x, home, house, plate, part, lights, kind: i, box: shapes.boxes[i][0] };
   });
   let one = false;
+  /** @param {(typeof homes)[number]} home @param {number} k 0 at rest, 1 the letter is in */
+  function move({ part, box }, k) {
+    const { turn = [0, 0, 0], lift = [0, 0, 0] } = box.move(k);
+    part.position.set(box.at[0] + lift[0], box.at[1] + lift[1], box.at[2] + lift[2]);
+    part.rotation.set(turn[0], turn[1], turn[2]);
+  }
   return {
     group,
     /** Only the house in the middle. */
@@ -73,20 +100,21 @@ export function createRow(shapes) {
     /** @param {string[]} texts three, or one @param {number} count of streets so far: the houses take turns */
     fill(texts, count) {
       one = texts.length === 1;
-      homes.forEach((entry, i) => {
-        const { x, home, house, line, plate, flag } = entry;
-        entry.kind = i + (count % 2) * PLACES.length;
+      homes.forEach((each, i) => {
+        const { x, home, house, plate, part } = each;
         const spot = shapes.spots[i];
         home.position.set(x, 0, HOUSE_Z + spot.z);
         home.rotation.y = spot.turn;
         // The plate hangs above the door.
         plate.mesh.position.set(0, 1.74 + spot.y, 1.02);
         home.visible = !one || i === 1;
-        const shape = shapes.houses[i][count % 2];
-        house.geometry = shape;
-        line.geometry = shape;
+        const turn = count % 2;
+        each.kind = i + turn * PLACES.length;
+        wear(house, shapes.houses[i][turn]);
+        wear(part, shapes.parts[i][turn]);
+        each.box = shapes.boxes[i][turn];
+        move(each, 0);
         if (home.visible) plate.write(texts[one ? 0 : i]);
-        flag.rotation.x = DOWN;
       });
     },
     /** @param {string} text on the one house */
@@ -98,10 +126,10 @@ export function createRow(shapes) {
       const spot = shapes.spots[at];
       return { home, lights, kind, x, y: spot.y, z: HOUSE_Z + spot.z, turn: spot.turn, shape: shapes.houses[at][kind < PLACES.length ? 0 : 1] };
     },
-    /** @param {number} place @param {number} up 0 down, 1 up */
-    raise(place, up) {
-      homes[place].flag.rotation.x = DOWN * (1 - up);
-    },
+    /** The letter box of a house. @param {number} place */
+    box: (place) => homes[place].box,
+    /** That box answers: the letter is in. @param {number} place @param {number} k 0 to 1 */
+    answer: (place, k) => move(homes[place], k),
     dispose() {
       for (const { plate } of homes) plate.dispose();
     },
