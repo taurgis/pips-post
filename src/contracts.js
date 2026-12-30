@@ -36,7 +36,10 @@
  * @property {() => void} shake a mistake: Pip shakes his head
  * @property {(tired: boolean) => void} cheer the end of a round: the last letter is gone, and Pip cheers unless he is tired
  * @property {() => void} hurry what moves goes by quicker, until it is done
- * @property {(x: number, y: number) => number} houseAt which house is at a point of the screen: 0, 1, 2, or -1
+ * @property {(x: number, y: number) => number} houseAt which house is at a point of the screen: 0, 1, 2, or -1.
+ *   Only the house itself with a finger's room round it; not the sky, the ground or Pip
+ * @property {(x: number, y: number) => boolean} pet a finger on Pip in a round: he answers it, and it is no
+ *   answer to the sum
  * @property {(room: Room) => void} fit keeps the houses inside this part of the screen
  * @property {(calm: boolean) => void} setCalm less motion: nothing slides
  * @property {(dt: number) => void} update dt in seconds
