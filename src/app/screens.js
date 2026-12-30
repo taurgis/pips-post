@@ -19,11 +19,17 @@ import { limitReached } from '../shared/play-time.js';
  * @param {(again: () => void) => void} parts.tired says that today's time is used up; `again` is what was asked for
  * @param {() => void} parts.onRoom the open screen left another part free
  * @param {() => void} [parts.onRound] a round starts: playing without answering the question about sound is a no
+ * @param {(kind: string, onBack: () => void) => () => void} [parts.onLayer] puts a round on the device's back
+ *   button; the start screen is not on it, so back leaves the app there
  */
-export function createScreens({ home, play, choose, game, street, state, audio, tired, onRoom, onRound = () => {} }) {
+export function createScreens({
+  home, play, choose, game, street, state, audio, tired, onRoom, onRound = () => {}, onLayer = () => () => {},
+}) {
   let open = 'home';
   /** Whether a screen was drawn yet: the first time there is a street to make. */
   let drawn = false;
+  /** @type {(() => void) | null} takes the round off the back button */
+  let leaveRound = null;
 
   function fit() {
     const room = open === 'home' ? home.room() : play.room();
@@ -33,6 +39,8 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
 
   /** The start screen. When it is open already, nothing moves. */
   function showHome() {
+    leaveRound?.();
+    leaveRound = null;
     if (!drawn || open !== 'home') {
       drawn = true;
       open = 'home';
@@ -48,7 +56,9 @@ export function createScreens({ home, play, choose, game, street, state, audio, 
   function playRound(step, way) {
     drawn = true;
     open = 'play';
+    // Before the round goes on the back button: `onRound` may tidy the address of the entry below it.
     onRound();
+    leaveRound ??= onLayer('round', showHome);
     home.hide();
     play.show();
     audio.scene(areaOf(step));

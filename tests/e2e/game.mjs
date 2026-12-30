@@ -13,6 +13,25 @@ export const TABLET = { width: 1024, height: 768 };
 export const SMALL = { width: 320, height: 568 };
 export const SIDEWAYS = { width: 667, height: 375 };
 
+/**
+ * A voice of the device that only notes what it is asked to say, in `window.__spoken`. A test browser has
+ * no voices of its own. `lang`: of the one voice it lists. Runs in the page, before the game.
+ * @param {string} [lang]
+ */
+export function standInVoice(lang = 'nl-BE') {
+  const spoken = [];
+  const synth = {
+    getVoices: () => [{ name: 'Stand-in', lang, localService: true }],
+    speak: (line) => spoken.push(line.text),
+    cancel: () => { /** @type {any} */ (window).__stops = (/** @type {any} */ (window).__stops ?? 0) + 1; },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  window.SpeechSynthesisUtterance = /** @type {any} */ (class { constructor(text) { this.text = text; } });
+  /** @type {any} */ (window).__spoken = spoken;
+}
+
 /** The server and the browser for the tests of one file. */
 export function serveGame() {
   let server;
@@ -30,7 +49,7 @@ export function serveGame() {
    * @returns {Promise<{ context: import('playwright').BrowserContext, page: import('playwright').Page, problems: string[],
    *   another(): Promise<import('playwright').Page> }>} `another`: a second tab on the same device
    */
-  const open = async (viewport, hash = '') => {
+  const open = async (viewport, hash = '', { voice = '' } = {}) => {
     const url = server.resolvedUrls.local[0];
     const context = await browser.newContext({ viewport, hasTouch: true, locale: 'nl-BE' });
     /** Anything that went wrong, in every tab. */
@@ -47,6 +66,7 @@ export function serveGame() {
         };
         /** @type {any} */ (window).__PIP_TEST__ = { dice, attach: (parts) => { /** @type {any} */ (window).__pip = parts; } };
       });
+      if (voice) await page.addInitScript(standInVoice, voice);
       await page.goto(address);
       await page.waitForFunction(() => /** @type {any} */ (window).__pip);
       return page;

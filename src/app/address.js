@@ -12,3 +12,13 @@ export function wanted(hash) {
   if (step) return { step, way: /** @type {import('../contracts.js').Way} */ (way === 'type' ? 'type' : 'pick') };
   return null;
 }
+
+/**
+ * Take the step off the address once its round is on: going back through the history then never starts it
+ * again. Until then it stays, so that a reload asks for it again (also with today's time used up).
+ * @param {{ location: { hash: string, pathname: string, search: string },
+ *   history: { state: any, replaceState(state: any, title: string, url: string): void } }} win
+ */
+export function clearAddress({ location, history }) {
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+}

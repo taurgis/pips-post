@@ -39,7 +39,8 @@ src/main.js             under 200 lines: makes the parts and connects them
 src/core/               steps, choices, round, picture, hint. Pure
 src/app/                game (one round after another), screens (which one is open), state (the save),
                         menus (settings and cards), merge-saves (two tabs), address (a step in the link),
-                        input (what a finger and a key do)
+                        input (what a finger and a key do), button-sound, recovery and startup-error
+                        (pips-engine's, with what differs here)
 src/render/scene/       StreetScene, row, houses (letter box, flag, letter), plate, trip (Pip's walk), fit (the camera)
 src/render/places/      what each area looks like: village, town and city, each with what stands far off; index.js says which area gets which.
                         villages/ has fifteen more villages, shapes.js the shapes of their streets, pick.js chooses both for a round

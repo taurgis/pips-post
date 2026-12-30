@@ -6,9 +6,6 @@ import { exportSave, importSave, resetProgress, storageWorks } from '../platform
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
 
-/** Reading aloud comes with task T15. */
-const NO_VOICE = { speak() {}, canSpeak: () => false, hasVoice: () => false, onVoices() {} };
-
 /** Built into the game by tools/privacy/: the page about what is kept. */
 const privacyPage = () => './privacy.html';
 
@@ -24,12 +21,13 @@ const SCREENS = { createPrompts, createSettings };
  * @param {() => boolean} deps.playing a round is on the screen
  * @param {(name: any, detail?: any) => void} deps.sfx
  * @param {() => void} deps.onClose the settings were closed
+ * @param {ReturnType<typeof import('pips-engine/audio/read-aloud.js').createReader>} deps.reader
  * @param {typeof SCREENS} [deps.screens]
  */
-export function createMenus({ root, back, install, state, playing, sfx, onClose, screens = SCREENS }) {
+export function createMenus({ root, back, install, state, playing, sfx, onClose, reader, screens = SCREENS }) {
   const around = createAround({
     back, install, state, playing, sfx,
-    reader: NO_VOICE,
+    reader,
     privacyPage,
     createPrompts: screens.createPrompts,
     createSettings: (callbacks) => screens.createSettings(root, callbacks),

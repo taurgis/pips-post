@@ -48,3 +48,21 @@ export function wholeSum(sum, filled) {
   const { before, after } = sumText(sum);
   return [before, filled, after].filter((part) => part !== '').join(' ');
 }
+
+/** The sum in words for a voice, without the answer. @param {import('../contracts.js').Sum} sum */
+export function sumSpoken({ op, a, b, whole, left }) {
+  return t(`sums.say.${op}`, { a, b, whole, left });
+}
+
+/** What a voice says once the answer is given away, after the second mistake. @param {import('../contracts.js').Sum} sum */
+export function toldSpoken(sum) {
+  const { op, a, b, whole, left, answer } = sum;
+  if (op === 'rest') return t('sums.say.toldRest', { a, b, whole, answer });
+  if (op === 'whole') return t('sums.say.toldRest', { a, b, whole: answer, answer: left });
+  // The open place in the middle: the whole addition, and what it becomes.
+  if (op === 'fill') return t('sums.say.told', { sum: sumSpoken({ op: 'plus', a, b: answer, answer: b }), answer: b });
+  return t('sums.say.told', { sum: sumSpoken(sum), answer });
+}
+
+/** The tip in words for a voice: as on the screen, but where the screen shows a sign. */
+export const tipSpoken = ({ key, vars }) => t(key === 'hint.rowsIn' ? 'sums.say.rowsIn' : `sums.${key}`, vars);

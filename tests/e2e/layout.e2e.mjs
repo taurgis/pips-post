@@ -23,6 +23,28 @@ test('everything of the widest sum is on the screen, at four sizes', async () =>
   }
 });
 
+test('a finger reaches every button of a round, at four sizes and with either hand', async () => {
+  for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways: SIDEWAYS, tablet: TABLET })) {
+    const { page } = await open(size, 'plus-10', { voice: 'nl-BE' });
+    await still(page);
+    await page.evaluate(() => /** @type {any} */ (window).__pip.state.change({ muted: false, soundChosen: true }));
+    for (const leftHanded of [false, true]) {
+      await page.evaluate((left) => /** @type {any} */ (window).__pip.state.change({ leftHanded: left }), leftHanded);
+      await still(page);
+      // What a finger in the middle of a button would touch is that button.
+      const covered = await page.evaluate(() => [...document.querySelectorAll('.play button')]
+        .filter((button) => button.getClientRects().length)
+        .filter((button) => {
+          const { x, y, width, height } = button.getBoundingClientRect();
+          return !button.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+        })
+        .map((button) => button.getAttribute('data-key')));
+      assert.deepEqual(covered, [], `${name}${leftHanded ? ', left-handed' : ''}`);
+    }
+    await page.close();
+  }
+});
+
 test('the end card with all it can say is on the screen, at four sizes', async () => {
   for (const [name, size] of Object.entries({ small: SMALL, phone: PHONE, sideways: SIDEWAYS, tablet: TABLET })) {
     const { page } = await open(size, 'times-3/type');
@@ -63,12 +85,18 @@ function widest(step) {
   return Array.from({ length: 1500 }, () => step.sum(dice)).reduce((most, sum) => (room(sum) > room(most) ? sum : most));
 }
 
-test('the widest sum of every step keeps 12 px at both sides and 6 px before the question button, 320 to 430 wide', async () => {
+test('the widest sum of every step keeps clear of the sides and the buttons, 320 to 430 wide, with and without the voice', async () => {
   const sums = STEPS.map((step) => ({ id: step.id, sum: widest(step) }));
-  for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932]]) {
-    const { page, problems } = await open({ width, height }, 'plus-10');
+  const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932]];
+  for (const [width, height, voice] of sizes.flatMap(([w, h]) => [[w, h, ''], [w, h, 'nl-BE']])) {
+    const { page, problems } = await open({ width, height }, 'plus-10', { voice: String(voice) });
     await still(page);
     await page.evaluate(() => document.fonts.ready);
+    // The button that reads aloud is there with the sound on.
+    if (voice) {
+      await page.tap('.play [data-key="sound"]');
+      await page.waitForSelector(key('read-aloud'));
+    }
     const wrong = await page.evaluate((list) => {
       const { play } = /** @type {any} */ (window).__pip;
       const box = (name) => document.querySelector(name).getBoundingClientRect();
@@ -78,11 +106,20 @@ test('the widest sum of every step keeps 12 px at both sides and 6 px before the
         // With three answers, and with the whole answer typed in the box.
         for (const typed of ['', String(sum.answer)]) {
           if (typed) play.type(typed);
-          const [card, line, answer, help] = ['.play-sum', '.play-line', '.play-answer', '.play-help'].map(box);
+          const [card, line, question, answer, help, read] = ['.play-sum', '.play-line', '.play-question', '.play-answer', '.play-help', '.play-read'].map(box);
           // What stands behind the open place ends the line.
           const end = document.querySelector('.play-after:not([hidden])')?.getBoundingClientRect() ?? answer;
           if (card.left < 11.5 || window.innerWidth - card.right < 11.5) out.push(`${id} ${typed}: card ${card.left} ${window.innerWidth - card.right}`);
-          if (help.left - end.right < 5.5) out.push(`${id} ${typed}: ${help.left - end.right}px before the question button`);
+          if (question.left - card.left < 7.5 || card.right - end.right < 7.5) out.push(`${id} ${typed}: over the edge of the card`);
+          if (document.querySelector('.play-sum').classList.contains('is-under')) {
+            // Both buttons under the sum, clear of it and of the dots.
+            const dots = [...document.querySelectorAll('.play-dots i')].map((dot) => dot.getBoundingClientRect());
+            if (Math.min(help.top, read.top) < line.bottom - 1) out.push(`${id} ${typed}: a button on the sum`);
+            if (dots.some((dot) => dot.left < read.right + 2 || dot.right > help.left - 2)) out.push(`${id} ${typed}: a button on the dots`);
+          } else {
+            if (help.left - end.right < 5.5) out.push(`${id} ${typed}: ${help.left - end.right}px before the question button`);
+            if (read.width && question.left - read.right < 5.5) out.push(`${id} ${typed}: ${question.left - read.right}px after the voice's button`);
+          }
           if (line.height > parseFloat(getComputedStyle(document.querySelector('.play-line')).fontSize) * 1.6) out.push(`${id}: two lines`);
         }
         // With the picture open the question button is gone: the sum stands in the middle.
@@ -96,7 +133,7 @@ test('the widest sum of every step keeps 12 px at both sides and 6 px before the
       }
       return out;
     }, sums);
-    assert.deepEqual(wrong, [], `${width} wide`);
+    assert.deepEqual(wrong, [], `${width} wide${voice ? ', with the voice' : ''}`);
     assert.deepEqual(problems, []);
     await page.close();
   }
