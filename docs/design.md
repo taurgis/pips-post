@@ -74,7 +74,7 @@ The save keeps, for each step, up to twelve sums that were not right at once. Th
 
 ## 7. Look
 - The soft toy world of the series: rounded shapes, a dark line round things, cream cards with a hard shadow, ink `#173f45`, the letters Bricolage Grotesque for headings and numbers.
-- **Village:** the street that is there now, green, small houses. **Town:** taller row houses with stepped gables, against each other, along a canal; narrow canal houses with other gables far off. **City:** higher houses, more roofs, a tram or lamps far off. The same street with other houses and colours, not three new worlds.
+- **Village:** small houses on a green lawn with daisies and round trees; soft hills, a windmill and a few cottages far off. **Town:** taller row houses with stepped gables, against each other, along a canal; narrow canal houses with other gables far off. **City:** higher houses with flat roofs and three rows of windows, a shop here and there; a wide road with a tram waiting on its rails and a crossing; coloured buildings far off. The same street with other houses and colours, not three new worlds. Nothing that stands behind or before the street moves.
 - House numbers are large, on a cream plate, and turned to the child.
 - Pip walks with his own steps from the engine, carries the letter in his mouth, stops to the left of the box and gives it.
 - **Icon:** Pip with an envelope. The ground colour must differ from the others of the series: `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d` are taken. Proposal: a soft rose, `#f5b5c4`. The owner sees it first.
