@@ -26,7 +26,7 @@ const LEAST = 0.36;
  * @param {import('../../contracts.js').PlayCallbacks} callbacks
  * @returns {import('../../contracts.js').PlayUi}
  */
-export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose, onHome }) {
+export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, onOtherWay, onSound, onChoose, onHome, onMoreTime }) {
   const settle = createSettle(document);
   const stepLabel = el('span');
   const homeButton = el('button', { class: 'btn btn--small play-home', 'data-key': 'home', onClick: onHome }, [icon('home', 'play')]);
@@ -59,10 +59,12 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   const doneTitle = el('h2');
   const doneText = el('p');
   const stamp = el('p', { class: 'play-stamp' });
+  const breakLine = el('p', { class: 'play-break', hidden: '' });
   const again = el('button', { class: 'btn', 'data-key': 'again', onClick: onAgain });
   const next = el('button', { class: 'btn', 'data-key': 'next-step', onClick: onNext });
   const other = el('button', { class: 'btn', 'data-key': 'other-way', onClick: onOtherWay });
-  const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, next, again, other]);
+  const grownUp = el('button', { class: 'btn', 'data-key': 'grown-up', hidden: '' });
+  const end = el('div', { class: 'card play-end', role: 'dialog', hidden: '' }, [doneTitle, doneText, stamp, breakLine, next, again, other, grownUp]);
   settle.guard(end);
 
   /** What a screen reader says of an answer. */
@@ -73,6 +75,68 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   let step = '';
   /** @type {(() => void) | null} the end card, written again in another language */
   let endTexts = null;
+  /** @type {{ outcome: import('../../contracts.js').Outcome, way: import('../../contracts.js').Way, following: string | null } | null} the last end card, to show again after more time */
+  let lastEnd = null;
+
+  /** The end card as it is shown after a round: the outcome, and a break line when a break is due. */
+  function renderEnd(outcome, way, following, rest) {
+    const { first, of, stamp: earned, ready } = outcome;
+    lastEnd = { outcome, way, following };
+    if (rest === 'limit') {
+      endTexts = () => {
+        doneTitle.textContent = t('play.tired');
+        doneText.textContent = '';
+        stamp.textContent = '';
+        grownUp.textContent = t('play.grownUp');
+        end.setAttribute('aria-label', t('play.tired'));
+      };
+      endTexts();
+      said.textContent = t('play.tired');
+      stamp.hidden = true;
+      breakLine.hidden = true;
+      next.hidden = true;
+      again.hidden = true;
+      other.hidden = true;
+      grownUp.hidden = false;
+      dock.hidden = true;
+      end.hidden = false;
+      grownUp.focus({ preventScroll: true });
+      settle.wait([grownUp], { card: true });
+      return;
+    }
+    endTexts = () => {
+      doneTitle.textContent = t('play.done');
+      doneText.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
+      stamp.textContent = t('play.stamp');
+      breakLine.textContent = t('play.breakLine');
+      again.textContent = t('play.again');
+      next.textContent = following ? t('play.next', { step: stepName(following) }) : '';
+      other.textContent = t(way === 'type' ? 'play.toPick' : 'play.toType');
+      end.setAttribute('aria-label', t('play.done'));
+    };
+    endTexts();
+    said.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
+    stamp.hidden = !earned;
+    breakLine.hidden = rest !== 'break';
+    next.hidden = !following;
+    again.hidden = false;
+    other.hidden = false;
+    grownUp.hidden = true;
+    // One button is yellow: what fits best after this round.
+    const best = ready && way === 'pick' ? other : following ? next : again;
+    for (const button of [again, next, other]) button.classList.toggle('btn--primary', button === best);
+    dock.hidden = true;
+    end.hidden = false;
+    best.focus({ preventScroll: true });
+    settle.wait([next, again, other], { card: true });
+  }
+
+  // A grown-up gives more time: the sum, and then the end card as it would have been.
+  grownUp.addEventListener('click', () => {
+    onMoreTime(() => {
+      if (lastEnd) renderEnd(lastEnd.outcome, lastEnd.way, lastEnd.following, null);
+    });
+  });
 
   /** The name of the step on the button, and what a screen reader says of it. */
   function nameTexts() {
@@ -160,28 +224,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
       showPicture(sum, tipOf(sum));
       said.textContent = tip.textContent;
     },
-    end({ first, of, stamp: earned, ready }, way, following) {
-      endTexts = () => {
-        doneTitle.textContent = t('play.done');
-        doneText.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
-        stamp.textContent = t('play.stamp');
-        again.textContent = t('play.again');
-        next.textContent = following ? t('play.next', { step: stepName(following) }) : '';
-        other.textContent = t(way === 'type' ? 'play.toPick' : 'play.toType');
-        end.setAttribute('aria-label', t('play.done'));
-      };
-      endTexts();
-      said.textContent = `${t('play.all')} ${t('play.first', { first, of })}`;
-      stamp.hidden = !earned;
-      next.hidden = !following;
-      // One button is yellow: what fits best after this round.
-      const best = ready && way === 'pick' ? other : following ? next : again;
-      for (const button of [again, next, other]) button.classList.toggle('btn--primary', button === best);
-      dock.hidden = true;
-      end.hidden = false;
-      best.focus({ preventScroll: true });
-      settle.wait([next, again, other], { card: true });
-    },
+    end: renderEnd,
     setMuted(silent) {
       muted = silent;
       texts();

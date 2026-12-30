@@ -13,6 +13,7 @@ import { createGame } from './app/game.js';
 import { createAudio } from './audio/index.js';
 import { createLoop } from './app/loop.js';
 import { createMenus } from './app/menus.js';
+import { createPlayTime } from './app/play-time.js';
 import { applyPreferences } from './app/preferences.js';
 import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
@@ -20,6 +21,7 @@ import { stepOf } from './core/steps.js';
 import { createStore } from './platform/store.js';
 import { createEngine } from './render/engine/Engine.js';
 import { createStreet } from './render/scene/StreetScene.js';
+import { limitReached } from './shared/play-time.js';
 import { openChoose } from './ui/choose/index.js';
 import { createHomeUi } from './ui/home/index.js';
 import { createPlayUi } from './ui/play/index.js';
@@ -49,6 +51,7 @@ async function start() {
   const street = createStreet(engine);
   const store = createStore();
   const state = createState(store);
+  const playTime = createPlayTime(() => state);
   const audio = createAudio();
   let calm = false;
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: () => calm });
@@ -74,7 +77,13 @@ async function start() {
   });
 
   const homeUi = createHomeUi(root, {
-    onPlay: () => screens.play(),
+    onPlay: () => {
+      if (limitReached(state.get())) {
+        menus.tired(() => screens.play());
+        return;
+      }
+      screens.play();
+    },
     onChoose: openChooseScreen,
     onSound,
     onLanguage: () => menus.openSettings('language'),
@@ -93,11 +102,12 @@ async function start() {
       window.location.hash = '';
       screens.showHome();
     },
+    onMoreTime: (granted) => menus.moreTime(granted),
   });
 
   // A test may hand in dice of its own.
   const hook = /** @type {any} */ (window).__PIP_TEST__;
-  const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, onRoom: () => screens.fit(), sfx: audio.sfx });
+  const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, playTime, onRoom: () => screens.fit(), sfx: audio.sfx });
 
   const screens = createScreens({
     home: homeUi,
@@ -114,6 +124,8 @@ async function start() {
     beat: () => engine.beat,
     motion: () => ({ lively: street.busy, calm }),
     draw(dt, lively) {
+      // Seconds count only while a round is open and the page is visible.
+      if (screens.open === 'play' && game.now().round && !game.now().round.over) playTime.add(dt);
       street.update(dt);
       engine.render(lively);
     },

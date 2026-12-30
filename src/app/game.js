@@ -15,10 +15,11 @@ const DIGITS = 4;
  * @param {import('../contracts.js').Street} parts.street
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state
  * @param {() => number} parts.dice a number from 0 up to 1
+ * @param {ReturnType<typeof import('./play-time.js').createPlayTime>} [parts.playTime] counts the time a round is open
  * @param {(name: string) => void} [parts.sfx] plays a sound of audio/effects.js
  * @param {() => void} [parts.onRoom] the buttons left another part of the screen free
  */
-export function createGame({ ui, street, state, dice, onRoom = () => {}, sfx = () => {} }) {
+export function createGame({ ui, street, state, dice, playTime, onRoom = () => {}, sfx = () => {} }) {
   /** @type {import('../contracts.js').Round | null} */
   let round = null;
   let typed = '';
@@ -49,7 +50,8 @@ export function createGame({ ui, street, state, dice, onRoom = () => {}, sfx = (
     state.finished(round.step, result.stamp);
     street.cheer();
     sfx(result.stamp ? 'stamp' : 'done');
-    ui.end(result, round.way, result.ready ? stepAfter(round.step) : null);
+    const rest = playTime?.done() ?? null;
+    ui.end(result, round.way, result.ready ? stepAfter(round.step) : null, rest);
     onRoom();
   }
 
@@ -59,7 +61,7 @@ export function createGame({ ui, street, state, dice, onRoom = () => {}, sfx = (
     if (round.way === 'pick') tried.add(place);
     const out = answer(round, value, dice);
     round = out.round;
-    state.keep(round.step, round.kept);
+    state.keepSums(round.step, round.kept);
     if (out.what === 'right') {
       waiting = true;
       sfx('right');

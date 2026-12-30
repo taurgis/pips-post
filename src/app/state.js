@@ -14,6 +14,8 @@ export function createState(store = createStore(), win = globalThis.window) {
   let save = store.load();
   /** What this tab last read or wrote, to notice another tab's write. */
   let base = save;
+  /** Something was kept that is not stored yet. */
+  let unstored = false;
   const listeners = new Set();
 
   /** Tell everyone who listens that the save changed. */
@@ -35,6 +37,7 @@ export function createState(store = createStore(), win = globalThis.window) {
   /** Write the save, after catching up with what another tab stored. */
   function write() {
     const takenOver = catchUp();
+    unstored = false;
     if (store.store(save)) {
       // The store sanitizes: what is stored is what this tab holds from now on.
       save = store.load();
@@ -58,9 +61,23 @@ export function createState(store = createStore(), win = globalThis.window) {
 
   return {
     /** @returns {import('../platform/store.js').Save} */
+    get save() { return save; },
+    /** @returns {import('../platform/store.js').Save} */
     get: () => save,
     /** @param {Partial<import('../platform/store.js').Save>} patch the settings to change */
     change,
+    /**
+     * Hold these fields until `store()`: for what changes often and shows nowhere by itself.
+     * @param {Partial<import('../platform/store.js').Save>} patch
+     */
+    keep(patch) {
+      save = { ...save, ...patch };
+      unstored = true;
+    },
+    /** Write what was kept, if anything. */
+    store() {
+      if (unstored) write();
+    },
     /**
      * Listen to a change of the save, also one from another tab.
      * @param {(save: import('../platform/store.js').Save) => void} listener
@@ -73,7 +90,7 @@ export function createState(store = createStore(), win = globalThis.window) {
     /** @param {string} step @param {import('../contracts.js').Way} way */
     chose: (step, way) => change({ step, way }),
     /** The sums of this step to ask again. @param {string} step @param {string[]} keys */
-    keep: (step, keys) => change({ kept: { ...save.kept, [step]: keys } }),
+    keepSums: (step, keys) => change({ kept: { ...save.kept, [step]: keys } }),
     /** @param {boolean} muted */
     mute: (muted) => change({ muted }),
     /** Starting again: the progress goes, the settings stay. */

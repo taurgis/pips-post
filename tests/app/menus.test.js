@@ -24,6 +24,7 @@ function setUp() {
       callbacks = cb;
       return { open: (name) => opened.push(name), close() {} };
     },
+    createPrompts: () => ({ askGrownUp() {}, tired() {}, added() {}, crash() {} }),
   });
   return { menus, calls, state, store, callbacks: () => callbacks, opened, closed };
 }
@@ -105,8 +106,17 @@ test('the callbacks that wait for a later task are inert', () => {
   cb.onVoices(() => {});
   cb.onInstall();
   cb.onInstallChange(() => {});
-  cb.onExtraTime();
   assert.equal(typeof cb.onLayer('settings-page', () => {}), 'function');
+});
+
+test('onExtraTime gives fifteen minutes more, stored at once', () => {
+  const { callbacks, state, store } = setUp();
+  state.change({ parental: { limitMin: 15, breakEvery: 0 } });
+  state.keep({ playToday: { day: '2025-01-01', seconds: 15 * 60, bonus: 0, levels: 1, sinceBreak: 1 } });
+  state.store();
+  callbacks().onExtraTime();
+  const saved = createState(store).get();
+  assert.equal(saved.playToday.bonus, 15, 'fifteen minutes added');
 });
 
 test('onSfx plays a sound', () => {

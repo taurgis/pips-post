@@ -83,3 +83,35 @@ test('a write here does not wipe what another tab stored', () => {
   assert.deepEqual(save.stamps, ['plus-10'], 'the other tab\'s stamp stays');
   assert.equal(save.calm, true, 'and this tab\'s choice is stored too');
 });
+
+test('keep holds fields without writing or telling, and store writes them', () => {
+  const storage = /** @type {any} */ (memory());
+  const state = createState(createStore(storage));
+  const seen = [];
+  state.onChange((save) => seen.push(save));
+  state.keep({ playToday: { day: '2025-01-01', seconds: 42, bonus: 0, levels: 1, sinceBreak: 1 } });
+  assert.equal(state.get().playToday.seconds, 42, 'held in the save');
+  assert.equal(seen.length, 0, 'no listener hears about it');
+  assert.equal(createState(createStore(storage)).get().playToday.seconds, 0, 'not stored yet');
+  state.store();
+  assert.equal(seen.length, 0, 'store tells no listener either');
+  assert.equal(createState(createStore(storage)).get().playToday.seconds, 42, 'stored after store()');
+});
+
+test('a change after keep stores both', () => {
+  const storage = /** @type {any} */ (memory());
+  const state = createState(createStore(storage));
+  state.keep({ playToday: { day: '2025-01-01', seconds: 42, bonus: 0, levels: 1, sinceBreak: 1 } });
+  state.change({ calm: true });
+  const save = createState(createStore(storage)).get();
+  assert.equal(save.playToday.seconds, 42, 'the kept field is stored too');
+  assert.equal(save.calm, true);
+});
+
+test('store without keep writes nothing', () => {
+  const storage = /** @type {any} */ (memory());
+  const state = createState(createStore(storage));
+  const before = storage.held.size;
+  state.store();
+  assert.equal(storage.held.size, before, 'nothing to write');
+});

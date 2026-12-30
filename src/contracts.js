@@ -41,7 +41,7 @@
  * @property {(place: number, sum: Sum) => void} right that answer was right
  * @property {(place: number, sum: Sum, told: boolean, dots: Dots) => void} wrong it was not: the picture and the tip
  * @property {(sum: Sum) => void} help the picture and the tip, asked for
- * @property {(outcome: Outcome, way: Way, next: string | null) => void} end the card at the end of a round; `next`: the step to offer
+ * @property {(outcome: Outcome, way: Way, next: string | null, rest: 'limit'|'break'|null) => void} end the card at the end of a round; `next`: the step to offer, `rest`: what follows the round
  * @property {(muted: boolean) => void} setMuted what the sound button shows
  * @property {(step: string) => void} setStep the name of the step, above
  * @property {() => void} show makes the round screen visible
@@ -62,6 +62,7 @@
  * @property {() => void} onOtherWay the same step, typed instead of picked, or the other way round
  * @property {() => void} onChoose opens the screen to choose a step
  * @property {() => void} onHome goes back to the start screen
+ * @property {(granted: () => void) => void} onMoreTime the sum for a grown-up; `granted` runs with the time added
  */
 
 export {};

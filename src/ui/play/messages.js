@@ -20,6 +20,9 @@ export default {
     toType: 'Now type the answer',
     toPick: 'Now pick one of three',
     choose: '{step}. Choose another step',
+    breakLine: 'Pip stretches his legs. You too?',
+    tired: 'Pip is tired. Rest now.',
+    grownUp: 'Grown-up',
   },
   nl: {
     letter: 'Brief {n} van {of}',
@@ -41,5 +44,8 @@ export default {
     toType: 'Nu zelf invullen',
     toPick: 'Nu kiezen uit drie',
     choose: '{step}. Kies een andere stap',
+    breakLine: 'Pip strekt zijn poten. Jij ook?',
+    tired: 'Pip is moe. Even rusten.',
+    grownUp: 'Volwassene',
   },
 };
