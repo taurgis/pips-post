@@ -1,5 +1,6 @@
-/** @file Which look each area has. The Town and the City keep the Village's until their own has been approved. */
+/** @file Which look each area has. The City keeps the Village's until its own has been approved. */
 
+import { town } from './town.js';
 import { village } from './village.js';
 
-export const PLACE_OF = { village, town: village, city: village };
+export const PLACE_OF = { village, town, city: village };
