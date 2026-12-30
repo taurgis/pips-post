@@ -63,5 +63,8 @@
   .choose-foot { padding-block: var(--space-1) var(--space-2); }
   .choose-play { min-height: var(--button-small); }
 }
+/* A ready-made mix: a row of its own under the steps of its area. */
+.choose-ready { grid-column: 1 / -1; }
+.choose-ready .choose-example { font-size: 24px; line-height: 1; }
 /* Play lies where the sign of more below would stand. */
 .modal-card.choose.is-mixing[data-more]::after { display: none; }

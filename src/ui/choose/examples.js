@@ -15,3 +15,6 @@ const EXAMPLES = {
 
 /** "8 + 6". @param {string} id of a step */
 export const exampleOf = (id) => sumText(sumOf(EXAMPLES[id])).split(' =')[0];
+
+/** The signs of a mix, as in "+ −". @param {string} practice */
+export const signsOf = (practice) => [...new Set(practice.split('+').map((id) => exampleOf(id).split(' ')[1]))].join('\u2003');

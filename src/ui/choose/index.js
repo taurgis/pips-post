@@ -12,7 +12,7 @@ import { registerMessages, t } from '../../i18n/index.js';
 import { stepName } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
 import { icon } from '../base/icons.js';
-import { exampleOf } from './examples.js';
+import { exampleOf, signsOf } from './examples.js';
 import messages from './messages.js';
 
 registerMessages('choose', messages);
@@ -60,8 +60,9 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
   /** Mixing: a tap ticks a step, and Play starts. After a mix it opens like that, with its ticks. After one step
    * nothing is ticked: that tick could be out of sight, and would come along unasked. */
   const before = stepsOf(step).map(({ id }) => id);
-  let mixing = before.length > 1;
-  const ticked = new Set(mixing ? before : []);
+  const readyMade = AREAS.some(({ mix }) => mix === step);
+  let mixing = before.length > 1 && !readyMade;
+  const ticked = new Set(before.length > 1 ? before : []);
   const start = (practice) => {
     close();
     onPick(practice, current);
@@ -110,6 +111,17 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
     },
   }));
 
+  /** One tap, one mix: for who does not want to put one together. */
+  const readyMixes = AREAS.map(({ id, mix: practice }) => el('button', {
+    class: 'btn choose-step choose-ready',
+    'data-key': `mix-${id}`,
+    ...(practice === step ? { 'aria-current': 'true' } : {}),
+    onClick: () => start(practice),
+  }, [
+    el('span', { class: 'choose-example', dir: 'ltr', text: signsOf(practice) }),
+    el('span', { class: 'choose-name', text: stepName(practice) }),
+  ]));
+
   const mix = el('button', {
     class: 'btn choose-mix',
     'data-key': 'mix',
@@ -141,6 +153,7 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
     }
     AREAS.forEach(({ id }, i) => {
       wholes[i].hidden = !mixing;
+      readyMixes[i].hidden = mixing;
       wholes[i].setAttribute('aria-pressed', String(idsOf(id).every((one) => ticked.has(one))));
     });
   }
@@ -158,7 +171,7 @@ export function openChoose({ step, way, stamps, onPick, onClose }) {
         el('span', { class: 'choose-most', text: t('sums.area.upTo', { most: area.most }) }),
         wholes[i],
       ]),
-      el('div', { class: 'choose-steps' }, idsOf(area.id).map(stepButton)),
+      el('div', { class: 'choose-steps' }, [...idsOf(area.id).map(stepButton), readyMixes[i]]),
     ])),
     foot,
   );

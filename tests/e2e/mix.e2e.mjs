@@ -41,6 +41,17 @@ describe('mixing', { concurrency: 4 }, () => {
       await tap(page, 'mix');
       await tap(page, 'step-plus-10');
       assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.game.now().round.step), 'plus-10');
+      // A ready-made mix starts at one tap, and Choose then marks it and has no boxes.
+      await still(page);
+      await tap(page, 'choose');
+      await tap(page, 'mix-town');
+      assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.game.now().round.step), 'times-2+times-10+times-5+divide-2-5-10');
+      await still(page);
+      await tap(page, 'choose');
+      assert.equal(await page.getAttribute(key('mix-town'), 'aria-current'), 'true');
+      assert.equal(await pressed(page, 'mix'), 'false');
+      await page.locator(key('mix-town')).scrollIntoViewIfNeeded();
+      await shot(page, `ready-mix-${size.width}x${size.height}`);
       assert.deepEqual(problems, []);
       await page.close();
     });

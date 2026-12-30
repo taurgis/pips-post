@@ -23,11 +23,11 @@ const rest = (a, b) => ({ op: 'rest', a, b, answer: a % b, whole: Math.floor(a /
 
 const table = (n) => (dice) => times(int(dice, 1, 10), n);
 
-/** The three areas. `most` is the highest house number there. No school years: they differ per country. */
+/** The three areas. `most` is the highest house number there, `mix` a ready-made mix of its steps (`practiceOf`). No school years: they differ per country. */
 export const AREAS = [
-  { id: 'village', most: 20 },
-  { id: 'town', most: 100 },
-  { id: 'city', most: 1000 },
+  { id: 'village', most: 20, mix: 'plus-10+minus-10+plus-20+minus-20' },
+  { id: 'town', most: 100, mix: 'times-2+times-10+times-5+divide-2-5-10' },
+  { id: 'city', most: 1000, mix: 'times-all+divide-all+plus-1000+minus-1000' },
 ];
 
 /** @type {Step[]} In the order in which they are offered. `most` is the highest number that can appear. */

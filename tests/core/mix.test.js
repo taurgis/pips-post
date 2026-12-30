@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { answer, LETTERS, outcome, startRound } from '../../src/core/round.js';
-import { areaOf, keyOf, practiceOf, stepAfter, STEPS, stepsOf } from '../../src/core/steps.js';
+import { AREAS, areaOf, keyOf, practiceOf, stepAfter, STEPS, stepsOf } from '../../src/core/steps.js';
 import { dice } from '../helpers/fakes.mjs';
 
 const count = (list) => Object.values(list.reduce((sums, id) => ({ ...sums, [id]: (sums[id] ?? 0) + 1 }), {}));
@@ -14,6 +14,13 @@ test('a mix is written in the order of the steps, and read back', () => {
   assert.equal(areaOf('plus-20+times-5'), 'town');
   assert.equal(areaOf('plus-10+minus-1000'), 'city');
   assert.equal(stepAfter('plus-20+times-5'), null);
+});
+
+test('every area has a ready-made mix of its own steps', () => {
+  for (const { id, mix } of AREAS) {
+    const steps = stepsOf(mix);
+    assert.ok(steps.length > 1 && steps.every(({ area }) => area === id), id);
+  }
 });
 
 test('every pair, and all steps together: eight different sums, shared evenly, never three of a step in a row', () => {
