@@ -14,8 +14,6 @@ import { drawPicture } from './picture.js';
 
 registerMessages('play', messages);
 
-/** A sum with this many signs or more gets smaller letters, so that it stays on one line. */
-const LONG = 10;
 /** Room between the street and what lies round it, in px. */
 const GAP = 8;
 /** The street gets at least this part of the height, also when a high card then covers some of it. */
@@ -70,9 +68,30 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   settle.guard(dock);
   settle.guard(end);
 
+  /** A sum stays on one line: it gives up the room beside it first, and only then some of its size. */
+  function fitLine() {
+    if (!sumCard.clientWidth) return;
+    // With the question button gone there is nothing to keep room for, and the sum stands in the middle.
+    const bare = helpButton.hidden;
+    sumCard.classList.toggle('is-bare', bare);
+    sumCard.classList.remove('is-wide');
+    line.style.fontSize = '';
+    const room = () => {
+      const { paddingLeft, paddingRight } = window.getComputedStyle(sumCard);
+      return sumCard.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+    };
+    if (line.scrollWidth <= room()) return;
+    sumCard.classList.toggle('is-wide', !bare);
+    const space = room();
+    if (line.scrollWidth <= space) return;
+    line.style.fontSize = `${Math.floor(parseFloat(window.getComputedStyle(line).fontSize) * space / line.scrollWidth)}px`;
+  }
+  // The series' letters arrive after the first sum, and are wider.
+  document.fonts?.ready.then(fitLine);
+
   /** What a screen reader says of an answer. */
   const said = el('p', { class: 'only-read', 'aria-live': 'polite' });
-  const screen = el('div', { class: 'play' }, [bar, dock, end, said]);
+  const screen = el('main', { class: 'play' }, [bar, dock, end, said]);
   root.append(screen);
 
   let step = '';
@@ -148,6 +167,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     tip.textContent = words;
     picCard.hidden = false;
     helpButton.hidden = true;
+    fitLine();
   }
 
   const tipOf = (sum) => {
@@ -159,7 +179,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     ask({ sum, options: numbers }, howFar) {
       question.textContent = sumText(sum);
       answer.textContent = '?';
-      sumCard.className = `card play-sum${question.textContent.length >= LONG ? ' is-long' : ''}`;
+      sumCard.className = 'card play-sum';
       picCard.hidden = end.hidden = true;
       dock.hidden = helpButton.hidden = false;
       three.hidden = !numbers;
@@ -171,6 +191,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
         button.textContent = numbers ? String(numbers[i]) : '';
       });
       if (numbers) settle.wait(options);
+      fitLine();
       drawDots(howFar);
       said.textContent = `${t('play.letter', { n: howFar.at + 1, of: howFar.of })}. ${question.textContent} ?`;
       // After each sum, the focus goes to the first answer only when it was on an answer or on nothing.
@@ -183,11 +204,13 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     },
     type(text) {
       answer.textContent = text || '?';
+      fitLine();
       pad.ready(Boolean(text));
       said.textContent = text ? t('play.typed', { typed: text }) : t('play.empty');
     },
     right(place, sum) {
       answer.textContent = String(sum.answer);
+      fitLine();
       sumCard.classList.add('is-right');
       picCard.hidden = true;
       options.forEach((button, i) => button.classList.add(i === place ? 'is-yes' : 'is-off'));
@@ -225,6 +248,8 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
     hide() { screen.hidden = true; },
     settling: () => options.some((button) => button.hasAttribute('data-settling')),
     room() {
+      // Asked again when the screen turns or changes size.
+      fitLine();
       const [wide, high] = [window.innerWidth, window.innerHeight];
       const card = (end.hidden ? sumCard : end).getBoundingClientRect();
       const under = bar.getBoundingClientRect().bottom + GAP;

@@ -11,7 +11,7 @@ test('every sum of every step gives a whole drawing', () => {
   for (const step of STEPS) {
     for (let i = 0; i < 200; i += 1) {
       const drawn = drawPicture(picture(step.sum(roll)));
-      assert.match(drawn, /^<svg viewBox="[-\d. ]+" aria-hidden="true">.+<\/svg>$/s);
+      assert.match(drawn, /^<svg(?: class="is-high")? viewBox="[-\d. ]+" aria-hidden="true">.+<\/svg>$/s);
       assert.doesNotMatch(drawn, /NaN|undefined|Infinity/);
     }
   }
