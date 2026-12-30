@@ -24,6 +24,12 @@ async function typedRound(page) {
   await page.waitForSelector('.play-end:not([hidden])', { timeout: 60_000 });
 }
 
+/** A tap inside the settings, at a child's pace: the page before may have had another button at this spot. */
+async function press(page, name) {
+  await page.waitForTimeout(600);
+  await page.click(key(name));
+}
+
 async function chooseLanguage(page, id) {
   await page.click('.home [data-key="language"]');
   await page.click(`.modal [data-key="lang-${id}"]`);
@@ -36,7 +42,7 @@ async function openSaves(page) {
   await page.click('.home [data-key="settings"]');
   await page.click('.modal [data-key="grownups"]');
   await answerGate(page, { locale: await language(page) });
-  await page.click(key('tab-saves'));
+  await press(page, 'tab-saves');
 }
 
 async function toggleCalm(page) {
@@ -55,12 +61,12 @@ test('a copy, start again, and the copy put back: all of it is there at once', a
   assert.equal(await calm(page), true);
 
   await openSaves(page);
-  await page.click(key('backup'));
+  await press(page, 'backup');
   const copy = await page.inputValue('.settings-field');
-  await page.click(key('back'));
-  await page.click(key('reset'));
+  await press(page, 'back');
+  await press(page, 'reset');
   await answerGate(page, { locale: 'en' });
-  await page.click(key('reset-yes'));
+  await press(page, 'reset-yes');
   await close(page);
   assert.deepEqual((await stored(page)).stamps, []);
   // Other choices than in the copy.
@@ -69,9 +75,9 @@ test('a copy, start again, and the copy put back: all of it is there at once', a
   assert.equal(await calm(page), false);
 
   await openSaves(page);
-  await page.click(key('restore'));
+  await press(page, 'restore');
   await page.fill('.settings-field', copy);
-  await page.click(key('restore-now'));
+  await press(page, 'restore-now');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   assert.equal(await calm(page), true);
   await close(page);
@@ -93,9 +99,9 @@ test('two tabs: starting again in one stays so when a round is played in the oth
   await typedRound(page);
   const second = await another();
   await openSaves(second);
-  await second.click(key('reset'));
+  await press(second, 'reset');
   await answerGate(second, { locale: 'nl' });
-  await second.click(key('reset-yes'));
+  await press(second, 'reset-yes');
   // The first tab plays on, and counts its play time.
   await page.bringToFront();
   await page.click(key('again'));
