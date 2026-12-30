@@ -45,7 +45,7 @@ src/render/engine/, src/render/pip/   a few lines that hand this game's own thin
 src/ui/play/            sum card, three answers, pad, picture as SVG, end card
 src/ui/base/            colours, buttons, helpers; mostly pips-engine's
 src/audio/              the sounds and the music
-src/platform/           store: what is in the save, and under which key
+src/platform/           store: what is in the save, and under which key; pwa: the worker that makes it work offline
 src/i18n/               the languages, the signs, the words that belong to the sums
 tests/<same folders>/   tests/e2e/ runs in a browser; tests/tooling/ guards the rules below
 tools/                  the checks of pips-engine, and pictures.mjs
@@ -55,9 +55,10 @@ The privacy page is built from `tools/privacy/` into `privacy.html`; it opens fr
 
 Tasks add: `src/ui/choose/` (T03), `src/ui/home/` (T04), `src/shared/` (T08), `src/ui/settings/` (T11), `src/ui/prompts/` (T12), `src/render/places/` (T17), `tools/privacy/` (T13), `tools/brand/` (T20).
 
-Checked by `tests/tooling/`:
+Checked by `tests/tooling/`, mostly with pips-engine's rules (`testing/code-rules.js`, `page-rules.js`):
 - `core/` and `shared/` import only themselves: no DOM, no Three.js, no `Math.random()`. The dice come in as an argument.
 - `render/`, `audio/` and `platform/` do not import each other. Only `main.js` and `app/` import everything.
+- Every module keeps the names of `tests/tooling/modules.test.js`. No button is under 44 px. Nothing of Pip's Penguins is left in what is shipped.
 - A folder in `ui/` uses itself, `ui/base/`, `i18n/`, `core/` (the types and pure functions), `shared/`, `contracts.js` and the engine's `ui/`.
 - No file of this game names `localStorage`: only `platform/store.js` asks the engine's store for it, and nobody clears it.
 - `platform/` imports the engine's `platform/`.

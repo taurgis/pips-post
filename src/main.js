@@ -17,7 +17,7 @@ import { wanted } from './app/address.js';
 import { createGame } from './app/game.js';
 import { createAudio } from './audio/index.js';
 import { createMenus } from './app/menus.js';
-import { registerPwa } from './app/pwa.js';
+import { registerPwa } from './platform/pwa.js';
 import { createScreens } from './app/screens.js';
 import { createState } from './app/state.js';
 import { createEngine } from './render/engine/Engine.js';

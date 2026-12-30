@@ -151,7 +151,7 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onAgain, onNext, o
   function texts() {
     pad.texts();
     helpButton.setAttribute('aria-label', t('play.help'));
-    homeButton.setAttribute('aria-label', t('home.name'));
+    homeButton.setAttribute('aria-label', t('play.home'));
     if (step) nameTexts();
     sound.replaceChildren(icon(muted ? 'soundOff' : 'soundOn', 'play'));
     sound.setAttribute('aria-label', t(muted ? 'play.soundOn' : 'play.soundOff'));
