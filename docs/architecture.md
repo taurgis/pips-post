@@ -38,7 +38,8 @@ src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
 src/core/               steps, choices, round, picture, hint. Pure
 src/app/                game (one round after another), screens (which one is open), state (the save),
-                        menus (settings and cards), merge-saves (two tabs), address (a step in the link)
+                        menus (settings and cards), merge-saves (two tabs), address (a step in the link),
+                        input (what a finger and a key do)
 src/render/scene/       StreetScene, row, houses (letter box, flag, letter), plate, trip (Pip's walk), fit (the camera)
 src/render/places/      what each area looks like: village, town, the houses far off; index.js says which area gets which
 src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine
@@ -48,7 +49,7 @@ src/audio/              the sounds and the music
 src/platform/           store: what is in the save, and under which key; pwa: the worker that makes it work offline
 src/i18n/               the languages, the signs, the words that belong to the sums
 tests/<same folders>/   tests/e2e/ runs in a browser; tests/tooling/ guards the rules below
-tools/                  the checks of pips-engine, and pictures.mjs
+tools/                  the checks of pips-engine, screens.mjs (every screen looked at) and pictures.mjs
 ```
 
 The privacy page is built from `tools/privacy/` into `privacy.html`; it opens from the grown-ups corner, and says only what this game does.
@@ -85,7 +86,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.40.0, `c726710ccc784587c8764f60938ec11bbe315bd0` (moved in T11 and T10). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.41.0, `13608ce7d43227b96ad28b70c0a4e9ff831ffdb2` (moved in T11, T10 and R04). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |
@@ -100,6 +101,8 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 | State, preferences, loop, play time, what lies over the game (`app/around.js`), the back button | A game takes the state and the menus |
 | Ring and tick | A game answers |
 | A browser that is too old, the manifest, what is kept offline (`vite.config.js`) | A game takes the page and the pictures |
+| Rules of the code and the browser tests (`tests/tooling/`, `tests/e2e/game.mjs`) | A game takes the test kit |
+| Every screen looked at (`tools/screens.mjs`) | A game looks at its screens |
 
 **Pip's Penguins** (MIT, same author), commit `05f6a7b062d929ef2c05592ddfd53f766ac1648a`. The tasks say which files to copy from it. Do not take anything of floes, penguins, water, guests, levels, the map or the board buttons.
 

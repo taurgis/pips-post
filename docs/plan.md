@@ -56,7 +56,7 @@ While you wait, go on with a task that does not need the answer.
 | [T26](tasks/T26-release.md) | Release to `main` | all | says that it may go |
 
 ## What is done
-T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over by the first round:** T10 is done now, T13 is built and waits for the owner to look. A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them and **come before T15**; R01, R02 and R03 are done. T17 is done.
+T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over by the first round:** T10 is done now, T13 is built and waits for the owner to look. A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them; they are all done. T17 is done.
 
 Two agents can work side by side when their tasks touch other files. `src/main.js`, `src/contracts.js` and `src/app/` have one owner at a time.
 
@@ -84,5 +84,6 @@ Status: done            (or: not done, because ...)
 | `npm test` | tests without a browser | `# fail 0` |
 | `npm run deadcode` | files and exports that nobody uses | `No issues found` |
 | `npm run e2e` | builds, then plays in a browser | `# fail 0` |
+| `npm run screens` | builds, then looks at every screen on a phone and a tablet (`-- webkit` for Safari's engine) | `SCREENS OK` |
 | `npm run verify` | all of the above but `e2e`, and the build, the check for iOS 15 and the licences | the last line is `LICENSE CHECK OK` |
 | `npm run pictures` | writes `pictures.html` with a counting picture of every step (`-- nl` for Dutch) | |

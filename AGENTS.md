@@ -3,7 +3,7 @@
 An arithmetic app for children of about 6 to 9. Read [`START-HERE.md`](START-HERE.md) first. Work goes by the tasks of [`docs/plan.md`](docs/plan.md): one at a time, each with its own file in `docs/tasks/`. Read this file, then that task, then what the task names. These rules hold for every agent and every model.
 
 ## The engine
-Much of the code comes from [pips-engine](https://github.com/taurgis/pips-engine), which the Pip games share; `package.json` pins the commit (version 0.40.0; T10 moved it for the harder grown-ups question). The skill `using-pips-engine` (in `.agents/skills/`, and in `.claude/skills/` for Claude Code) says what comes from it and where a change belongs: read it before you touch anything that imports from `pips-engine`. Look in `node_modules/pips-engine/` for what this game has. **When the engine has it, take it:** never write or copy it here. Never edit `node_modules/`, and move the pin only when a task says so.
+Much of the code comes from [pips-engine](https://github.com/taurgis/pips-engine), which the Pip games share; `package.json` pins the commit (version 0.41.0; R04 moved it for the screen check). The skill `using-pips-engine` (in `.agents/skills/`, and in `.claude/skills/` for Claude Code) says what comes from it and where a change belongs: read it before you touch anything that imports from `pips-engine`. Look in `node_modules/pips-engine/` for what this game has. **When the engine has it, take it:** never write or copy it here. Never edit `node_modules/`, and move the pin only when a task says so.
 
 The skill is installed from the engine with [forward-nexus](https://www.npmjs.com/package/forward-nexus): do not edit it here. `npx forward-nexus@3 update -y` takes the newest text.
 
@@ -59,7 +59,7 @@ As `docs/plan.md` shows it. Short and honest: what you did not check is as usefu
 
 ## Before you call a change done
 - `npm run verify` is green. Never skip, weaken or delete a test to get there.
-- If you changed a screen, the street, `main.js` or `app/`, `npm run e2e` is green too.
+- If you changed a screen, the street, `main.js` or `app/`, `npm run e2e` is green too, and `npm run screens`.
 - Look at it in the real game (`npm run dev`), at 320x568, 375x667, 667x375 and 1024x768. Show pictures in your conversation, not in the repository.
 - State what you did not check. A phone-sized browser is not a phone, draw calls are not frames per second, and a simulated child is not a child.
 - Update the document your change makes wrong, in the same push.
