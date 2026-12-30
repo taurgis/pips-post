@@ -47,14 +47,16 @@ Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.m
 
 | Sum | Picture | Tip |
 | --- | --- | --- |
-| plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | over ten: "Make 10 first: 8 and 2 more." Within one ten: "Start at 13 and count on 4." |
-| filling up (7 + ? = 10) | the frames of ten: what is there full, what is still to come dashed | "Start at 7 and count on to 10." · past ten: "First to 10: that is 2. Then on to 14." |
-| plus and minus above that | jumps on a number line, first the tens, with a stop at the ten in between. The answer is a `?` | "The tens first, then the rest." |
+| plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | over ten: "Make 10 first: 8 and 2 more. Then another 4." Within one ten: "Start at 13 and count on 4." |
+| filling up (7 + ? = 10) | the frames of ten: what is there full, what is still to come dashed | "Start at 7 and count on to 10. How many more is that?" · past ten: "First to 10: that is 2. How many more to 14? Count them together." |
+| plus and minus above that | jumps on a number line, first the tens, with a stop at the ten in between. The answer is a `?` | "28 is 20 and 8. The tens first, then the ones." · with only ones, by way of the ten: "Jump to 50 first: that is 3. Then another 3." · one jump: "Start at 43 and jump 20 on." |
 | times | rows, with a little room after five | "4 rows of 6. Count in jumps of 6." |
-| times 10 and 100 | blocks of ten and hundred | "That is 6 tens." |
+| times 10 and 100 | blocks of ten and hundred | "That is 6 tens." · 23 × 10: "Every ten becomes a hundred, every one becomes a ten." |
 | dividing | rows of the number you divide by: 20 : 5 is four rows of five, the picture of 4 × 5 | "? × 5 = 20. How many rows of 5 make 20?" |
-| dividing by 10 and 100 | the blocks of ten and hundred | "Every hundred is 10 tens." · "How many hundreds are in 600?" |
+| dividing by 10 and 100 | the blocks of ten and hundred | "Every hundred is 10 tens. How many tens are in 230?" · "How many hundreds are in 600?" |
 | remainder, both ways | whole rows, and under them what is left as diamonds | "How many rows of 5 fit in 17? What is left over?" |
+
+A tip is about this very sum: it names its numbers and the same jumps as the picture, up to the last thing to work out, which it leaves to the child. `tests/core/help.test.js` works all of it out again.
 
 Dividing is explained at school both as sharing out and as "how many times does it fit"; a picture can say only one of the two, and this one says what the game asks: how many rows.
 

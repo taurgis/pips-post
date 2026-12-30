@@ -122,7 +122,7 @@ test('dividing by 10 and 100 has blocks, and mistakes of ten times too much or t
   for (const [key, size] of [['divide 340 10', 'hundred'], ['divide 600 100', 'hundred']]) {
     const sum = sumOf(key);
     assert.ok(picture(sum).things.some((thing) => thing.size === size), key);
-    assert.match(hint(sum).key, /^hint\.(tensInHundred|hundredsIn)$/);
+    assert.match(hint(sum).key, /^hint\.(tensIn|hundredsIn)$/);
   }
   const roll = dice(19);
   const seen = new Set();
@@ -154,8 +154,8 @@ test('the open place elsewhere: the new sums, their tips and their likely mistak
   const rest = Array.from({ length: 200 }, () => STEPS.find((step) => step.id === 'rest').sum(roll).op);
   assert.ok(rest.includes('rest') && rest.includes('whole'));
   setLocale('nl');
-  assert.equal(tipText(hint(sumOf('fill 7 10'))), 'Begin bij 7 en tel door tot 10.');
-  assert.equal(tipText(hint(sumOf('fill 8 14'))), 'Eerst tot 10: dat is 2. Dan verder tot 14.');
+  assert.equal(tipText(hint(sumOf('fill 7 10'))), 'Begin bij 7 en tel door tot 10. Hoeveel komen er bij?');
+  assert.equal(tipText(hint(sumOf('fill 8 14'))), 'Eerst tot 10: dat is 2. Hoeveel dan nog tot 14? Tel ze samen.');
   const seen = new Set();
   for (let i = 0; i < 500; i++) choices(sumOf('fill 8 14'), roll).forEach((n) => seen.add(n));
   assert.ok([5, 7, 14, 22].every((n) => seen.has(n)), [...seen].join(' '));

@@ -62,6 +62,7 @@ Nothing in the game comes a whole year too early or too late.
 | In the game | Beside the sources |
 | --- | --- |
 | Over ten by way of ten | the same (UCLL) |
+| 29 + 7 as 29 + 1 + 6: the tip names the ten to jump to, and what is left | the same: [lesson 52 of a second year](https://tweedeleerjaarbiddergem.jouwweb.be/_downloads/f97ee3df29f567573ef1c497576086dc) "fill up to the next ten", drawn with a small and a large arc |
 | 47 + 28 as 47, 67, 75, with 47 kept whole | the same: "rijgen" (UCLL, WI.292, goal 2.2.18) |
 | Things to count after a mistake, then numbers | the same direction. Schools **start** with things; the game shows them only after a mistake or a tap on `?` |
 | Mistakes come back in a later round | fits spaced repetition, which [OVSG](https://www.ovsg.be/volumes/general/Leerplannen-en-didactiek/Lager-onderwijs/260901-Visie-Wiskunde.pdf?v=1788248641) and the [Catholic network](https://pro.katholiekonderwijs.vlaanderen/opstap-leerroutes-voor-iedereen-wiskunde/visie) ask for |

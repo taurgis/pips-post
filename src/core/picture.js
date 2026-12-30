@@ -50,9 +50,10 @@ function blocks(size, count, each, y0 = 0) {
 
 /**
  * The jumps of a + b or a - b: first the tens, then the rest, with a stop at the ten in between.
- * 47 + 28: 47, 67, 70, 75. Whole tens go the same way, ten times as large.
+ * 47 + 28: 47, 67, 70, 75. Whole tens go the same way, ten times as large. The tip (hint.js) names the same jumps.
+ * @param {import('./steps.js').Sum} sum
  */
-function jumps({ op, a, b }) {
+export function jumps({ op, a, b }) {
   const unit = a % 10 === 0 && b % 10 === 0 ? 10 : 1;
   const way = op === 'plus' ? 1 : -1;
   const small = b / unit;
