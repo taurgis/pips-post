@@ -16,3 +16,10 @@ test('it goes well with seven of eight right at once, and fewer than eight say t
   assert.equal(goesWell('11111100'), false);
   assert.equal(goesWell(undefined), false);
 });
+
+test('only the last eight count, as the page for parents says', () => {
+  // All of the last eight right, and three wrong before them: it goes well.
+  assert.equal(goesWell('11000111111111'), true);
+  // Six of the last eight, and all right before them: still practising.
+  assert.equal(goesWell('1111111111111100'), false);
+});
