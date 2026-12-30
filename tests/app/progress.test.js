@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { progressOf } from '../../src/app/progress.js';
 import { keyOf, STEPS } from '../../src/core/steps.js';
-import { setLocale } from '../../src/i18n/index.js';
+import { LOCALES, setLocale, t } from '../../src/i18n/index.js';
 import { sanitize } from '../../src/platform/store.js';
 import { dice } from '../helpers/fakes.mjs';
 
@@ -58,6 +58,19 @@ test('every step can be named on the page, in both languages of the game', () =>
     for (const [id, keys] of Object.entries(kept)) {
       assert.deepEqual(unsaid(progressOf(sanitize({ kept: { [id]: keys } })).ask), [], `${locale} ${id}`);
     }
+  }
+  setLocale('en');
+});
+
+test('the words of the page itself are in all sixteen languages, none left in English', () => {
+  const words = () => ['well', 'wellHelp', 'busy', 'stamp', 'back', 'backHelp', 'askSum', 'askTip', 'askAny', 'askMore']
+    .map((key) => t(`progress.${key}`, { sum: '', tip: '' }));
+  setLocale('en');
+  const english = words();
+  for (const { id } of LOCALES) {
+    if (id === 'en') continue;
+    setLocale(id);
+    words().forEach((word, i) => assert.ok(word && !word.startsWith('progress.') && word !== english[i], `${id}: ${english[i]}`));
   }
   setLocale('en');
 });
