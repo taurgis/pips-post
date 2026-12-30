@@ -23,6 +23,7 @@ import { createGame } from './app/game.js';
 import { listen } from './app/input.js';
 import { watchContext } from './app/recovery.js';
 import { showStartupError } from './app/startup-error.js';
+import { areaOf } from './core/steps.js';
 import { getLocale } from './i18n/index.js';
 import { createAudio } from './audio/index.js';
 import { createMenus } from './app/menus.js';
@@ -52,7 +53,6 @@ async function start() {
   const root = document.getElementById('ui-root');
   keepStill(canvas);
   const engine = createEngine(canvas);
-  const street = createStreet(engine);
   const audio = createAudio();
   const marks = createTouchMarks({ sound: () => audio.sfx('tick'), calm: isCalm });
   const parts = {
@@ -73,6 +73,7 @@ async function start() {
       screens.fit();
     },
   });
+  const street = createStreet(engine, { area: areaOf(state.save.step) });
   const playTime = createPlayTime(() => state);
   const back = createBackNavigation();
   const reader = createReader({ getLocale, isEnabled: () => state.save.readAloud, isMuted: () => state.save.muted });
@@ -163,7 +164,7 @@ async function start() {
     onVisible: () => audio.resume(),
   });
 
-  listen({ canvas, marks, street, ui, game, screens });
+  listen({ canvas, marks, street, ui, game, screens, sfx: audio.sfx });
   // Kept while the sound wakes: the tap that asks for it is often the one that wakes it.
   watchButtons(document, () => audio.sfx('button', { keep: true }));
   // The browser may take the picture away and give it back; a refused shader is said to a grown-up.

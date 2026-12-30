@@ -12,12 +12,14 @@ import { SHAPES } from '../places/shapes.js';
 import { createAhead, shapesIn, streetJob } from './ahead.js';
 import { createBag } from './bag.js';
 import { fitCamera } from './fit.js';
+import { createGreet } from './greet.js';
+import { createHomeLife } from './home-life.js';
 import { createLetter } from './letter.js';
 import { createRow, PLACES, rowShapes, slitOf } from './row.js';
 import { createTaps } from './tap-fx.js';
 import { createTrip, HOME, standAt } from './trip.js';
 
-/** The letter boxes before the first round. */
+/** The letter boxes when a test picks the village and not the boxes. */
 const FIRST = ['frog', 'classic', 'birdhouse', 'robot', 'classic', 'toadstool'];
 /** How far to the side the next street waits, and how long it takes to come. */
 const AWAY = 12;
@@ -33,22 +35,25 @@ const WIDE_ONE = 1.7;
 const HALF = 1.17;
 const CHEER_S = 2.6;
 const SHAKE_S = 1.1;
+const CLOSE_S = 0.7;
 
 const smooth = (k) => k * k * (3 - 2 * k);
 
 /**
  * @param {ReturnType<typeof import('../engine/Engine.js').createEngine>} engine
+ * @param {{ area?: 'village'|'town'|'city' }} [start] where the child was: the start screen shows a house of it
  * @returns {import('../../contracts.js').Street}
  */
-export function createStreet(engine) {
+export function createStreet(engine, { area: first = 'village' } = {}) {
   const { scene, camera, canvas } = engine;
-  let look = PLACE_OF.village;
-  let shape = SHAPES.row;
   /** The area that was played last. */
-  let now = 'village';
+  let now = first;
   const ahead = createAhead();
+  const start = ahead.first(first);
+  let look = first === 'village' ? VILLAGES[start.village] : PLACE_OF[first];
+  let shape = SHAPES.row;
   /** The shapes of the one place that is shown. Sixteen villages may not fill an old iPad's memory. */
-  let loaded = streetJob(look, shape, FIRST).finish();
+  let loaded = streetJob(look, shape, start.boxes).finish();
   /** Places that were left, until no house wears their shapes any more. */
   const left = [];
   const free = () => {
@@ -67,6 +72,9 @@ export function createStreet(engine) {
   rows[1].group.visible = false;
   const taps = createTaps(scene, camera);
   engine.compile(taps.first);
+  const life = createHomeLife();
+  scene.add(life.group);
+  const greet = createGreet(camera, canvas);
 
   let calm = false;
   let count = 0;
@@ -76,6 +84,8 @@ export function createStreet(engine) {
   let mood = 0;
   /** After the last letter of a round his mouth is empty, until the next round. */
   let empty = false;
+  /** 1 to 0 while the box of the start screen goes back to rest. */
+  let closing = 0;
   /** How he posts the next letter. */
   const posting = createBag(Object.keys(POSTINGS), Math.random);
   /** @type {(import('./letter.js').Post & { way: ReturnType<typeof createTrip>, frames: any, place: number, done: () => void }) | null} */
@@ -125,8 +135,10 @@ export function createStreet(engine) {
     taps.stop();
     trip = null;
     mood = 0;
+    closing = 0;
     pip.act(null);
     pip.setPose(null);
+    life.show(null);
     pip.group.position.set(HOME.x, 0, HOME.z);
     pip.group.rotation.y = HOME.turn;
   }
@@ -147,6 +159,33 @@ export function createStreet(engine) {
     fit();
   }
 
+  /**
+   * Pip brings the letter to a house.
+   * @param {number} place @param {() => void} onDone @param {string} [how] one of POSTINGS
+   */
+  function bring(place, onDone, how = calm ? 'nose' : posting()) {
+    const house = rows[0].one ? 1 : place;
+    const spot = shapes.spots[house];
+    const slit = slitOf(spot, PLACES[house], rows[0].box(house));
+    const way = POSTINGS[how];
+    const { stop, toBox } = standAt(slit, spot.turn, way);
+    pip.setPose(null);
+    mood = 0;
+    closing = 0;
+    trip = { way: createTrip(HOME, stop, toBox, way), posting: way, slit, frames: framesOf(way, slit.y), place: house, done: onDone };
+  }
+
+  /** On the start screen he comes back with the next letter, and the box closes again. @param {() => void} onPosted */
+  function post(onPosted) {
+    bring(1, () => {
+      closing = 1;
+      onPosted();
+    });
+  }
+
+  /** What a finger touches beside the one house of the start screen. */
+  const under = (x, y) => (rows[0].one && slide >= 1 ? greet.at(x, y, { pip: pip.group.position, spot: shapes.spots[1], slit: slitOf(shapes.spots[1], PLACES[1], rows[0].box(1)) }) : null);
+
   return {
     setArea(area, village, form = 'row', boxes = FIRST) {
       now = area;
@@ -161,19 +200,11 @@ export function createStreet(engine) {
     next: showNext,
     home() {
       showNext(null);
+      life.show(look);
       ahead.prepare(now);
     },
     type: (text) => rows[0].write(text || '?'),
-    bring(place, onDone, how = calm ? 'nose' : posting()) {
-      const house = rows[0].one ? 1 : place;
-      const spot = shapes.spots[house];
-      const slit = slitOf(spot, PLACES[house], rows[0].box(house));
-      const way = POSTINGS[how];
-      const { stop, toBox } = standAt(slit, spot.turn, way);
-      pip.setPose(null);
-      mood = 0;
-      trip = { way: createTrip(HOME, stop, toBox, way), posting: way, slit, frames: framesOf(way, slit.y), place: house, done: onDone };
-    },
+    bring,
     shake: () => pose('shake', SHAKE_S),
     cheer(tired) {
       empty = true;
@@ -191,6 +222,21 @@ export function createStreet(engine) {
       const hit = ray.ray.intersectPlane(fronts, hitAt);
       return hit && !rows[0].one && slide >= 1 ? PLACES.findIndex((place) => Math.abs(place - hit.x) < HALF) : -1;
     },
+    under: (x, y) => under(x, y)?.who ?? null,
+    greet(x, y, onPosted) {
+      const found = under(x, y);
+      if (!found) return null;
+      if (found.who === 'pip') pip.poke(found.side);
+      // On his way he only looks up.
+      if (trip) return found.who;
+      if (found.who === 'house') taps.start(rows[0].home(1), look, calm);
+      else {
+        const does = found.who === 'box' ? 'post' : greet.answer();
+        if (does === 'post') post(onPosted);
+        else if (!calm) pose(does === 'leap' ? 'cheer' : 'wave', CHEER_S);
+      }
+      return found.who;
+    },
     poke(place) {
       if (slide >= 1) taps.start(rows[0].home(place), look, calm);
     },
@@ -203,7 +249,7 @@ export function createStreet(engine) {
       pip.setCalm(calm);
     },
     get moving() { return slide < 1 || trip !== null; },
-    get busy() { return slide < 1 || trip !== null || mood > 0 || pip.busy || taps.busy; },
+    get busy() { return slide < 1 || trip !== null || closing > 0 || mood > 0 || pip.busy || taps.busy; },
     update(dt) {
       if (slide < 1) {
         slide = Math.min(1, slide + (dt * pace) / SLIDE);
@@ -220,12 +266,17 @@ export function createStreet(engine) {
         if (give > 0) taps.stop();
         if (at.over) done = trip;
       }
+      if (closing > 0) {
+        closing = Math.max(0, closing - dt / CLOSE_S);
+        rows[0].answer(1, closing);
+      }
       if (mood > 0) {
         mood -= dt;
         if (mood <= 0) pip.setPose(null);
       }
       pip.update(dt);
       taps.update(dt);
+      life.update(dt, calm);
       letter.place(pip, trip, give, empty);
       if (!done) return;
       trip = null;
@@ -238,6 +289,7 @@ export function createStreet(engine) {
       free();
       ahead.dispose();
       taps.dispose();
+      life.dispose();
       letter.dispose();
       pip.dispose();
       scene.remove(ground, rows[0].group, rows[1].group, letter.mesh, pip.group);

@@ -18,6 +18,7 @@
 /* A tap between the buttons goes through to the street. */
 #ui-root > .home { pointer-events: none; }
 .home > * { pointer-events: auto; }
+.home > .home-title { pointer-events: none; }
 
 /* The top row stays at the top; the rest stands in the middle of what is left. */
 .home-top { display: flex; flex: none; gap: var(--space-2); margin-bottom: auto; }
@@ -27,18 +28,8 @@
 /* On a phone the globe says it alone. */
 .home-lang-name { display: none; }
 
-/* The name has room of its own, and a light rim so that it reads on the sky and on the trees. */
-.home-title {
-  flex: none;
-  margin: var(--space-2) 0 var(--space-3);
-  font-size: clamp(32px, 8vw, 56px);
-  font-weight: 800;
-  line-height: 1.1;
-  text-align: center;
-  color: var(--ink);
-  text-shadow: 2px 0 0 var(--paper), -2px 0 0 var(--paper), 0 2px 0 var(--paper), 0 -2px 0 var(--paper),
-    2px 2px 0 var(--paper), -2px -2px 0 var(--paper), 2px -2px 0 var(--paper), -2px 2px 0 var(--paper), 0 0 10px var(--paper);
-}
+/* The drawn name (base/brand.js): its size here sets how high it is. */
+.home-title { flex: none; width: 100%; margin: var(--space-2) 0 0; font-size: clamp(34px, 11vw, 44px); line-height: 1.1; }
 
 /* The stage reserves the room for the street on the page canvas. */
 .home-stage {
@@ -61,47 +52,59 @@
 
 .home-play {
   min-width: 240px;
-  min-height: 72px;
+  min-height: 80px;
   font-family: var(--display);
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 800;
   gap: var(--space-2);
 }
-.home-play .home-icon { width: 32px; height: 32px; }
+.home-play .home-icon { width: 34px; height: 34px; }
+.home-play-text { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+/* The sums of last time. */
+.home-play-level { font-size: 19px; }
+.home-play-level[hidden] { display: none; }
 
-.home-choose {
-  min-height: 52px;
-  padding: 0 var(--space-3);
-  font-family: var(--display);
-  font-size: 18px;
-  font-weight: 700;
-}
+/* Choose sums, as the map of the other games: a drawing over its name. */
+.home-place { position: relative; flex-direction: column; gap: 2px; min-width: 152px; min-height: 76px; padding: var(--space-1) var(--space-3); font-family: var(--display); font-size: 18px; font-weight: 700; }
+.home-sign { flex: none; width: 42px; height: 42px; }
 
-/* On its side: the stage on the left over the full height, the name and buttons on the right. */
+/* How many stamps were earned: a postmark on the corner, as on the steps of Choose sums. */
+.home-stamps { position: absolute; top: -12px; right: -14px; display: grid; place-items: center; width: 42px; height: 42px; border: 2.5px dashed var(--ink); border-radius: 50%; background: var(--paper); font-size: 17px; font-weight: 800; transform: rotate(-10deg); }
+.home-stamps::after { content: ''; position: absolute; inset: 3px; border: 2px solid #e4573d; border-radius: 50%; }
+.home-stamps[hidden] { display: none; }
+
+/* On its side: the stage on the left over the full height, the name and buttons on the right, the top row in
+   the two upper corners as in the other games. */
 @media (min-aspect-ratio: 115/100) {
   .home {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 1fr);
     align-items: stretch;
+    justify-items: center;
   }
-  .home-top { position: absolute; top: calc(10px + var(--safe-top)); right: calc(12px + var(--safe-right)); width: auto; margin: 0; z-index: 3; }
+  .home-top { grid-column: 1 / -1; grid-row: 1; margin: 0; z-index: 3; pointer-events: none; }
+  .home-top button { pointer-events: auto; }
   .home-stage { grid-column: 1; grid-row: 1 / -1; max-width: none; max-height: none; }
-  .home-title { grid-column: 2; grid-row: 3; align-self: center; margin: 0 var(--space-4) var(--space-3); }
+  .home-title { grid-column: 2; grid-row: 3; align-self: end; margin: 0 0 var(--space-3); }
   .home-actions { grid-column: 2; grid-row: 4; margin: 0 var(--space-4); justify-content: center; }
 }
 
 /* A phone on its side: less room from top to bottom. */
 @media (max-height: 480px) and (min-aspect-ratio: 115/100) {
-  .home-title { font-size: 28px; }
-  .home-play { min-height: 60px; font-size: 22px; }
-  .home-choose { min-height: 44px; font-size: 16px; }
+  .home-title { font-size: 34px; }
+  .home-actions { gap: var(--space-2); }
+  .home-play { min-height: 72px; font-size: 26px; }
+  .home-place { min-height: 66px; font-size: 16px; }
+  .home-sign { width: 34px; height: 34px; }
 }
 
 /* A small phone. */
 @media (max-width: 350px) {
-  .home-title { font-size: 28px; }
-  .home-play { min-width: 200px; min-height: 64px; font-size: 24px; }
+  .home-title { font-size: 32px; }
+  .home-play { min-width: 200px; min-height: 72px; font-size: 26px; }
+  .home-place { min-height: 68px; }
+  .home-sign { width: 36px; height: 36px; }
 }
 
 /* A tablet has room for larger things. */
@@ -109,23 +112,28 @@
   .home-top .btn { min-width: 64px; min-height: 64px; padding-left: var(--space-3); padding-right: var(--space-3); font-size: 19px; }
   .home-top .home-icon { width: 32px; height: 32px; }
   .home-lang-name { display: inline; }
-  .home-title { font-size: 64px; }
+  .home-title { font-size: 68px; }
   .home-stage { max-width: 640px; }
-  .home-play { min-width: 300px; min-height: 88px; font-size: 34px; }
-  .home-play .home-icon { width: 40px; height: 40px; }
-  .home-choose { min-height: 60px; font-size: 20px; }
+  .home-actions { gap: var(--space-4); }
+  .home-play { min-width: 320px; min-height: 108px; font-size: 40px; }
+  .home-play .home-icon { width: 44px; height: 44px; }
+  .home-play-level { font-size: 25px; }
+  .home-place { min-width: 196px; min-height: 100px; font-size: 22px; }
+  .home-sign { width: 52px; height: 52px; }
+  .home-stamps { width: 52px; height: 52px; font-size: 21px; }
 }
 @media (min-aspect-ratio: 115/100) and (min-width: 700px) and (min-height: 600px) {
   .home-stage { max-width: none; max-height: none; }
-  .home-actions { gap: var(--space-4); }
 }
 
-/* "New version": where the engine would hang it over the name, it gets a row of its own. */
+/* "New version": where the engine would hang it over the name, it gets a row of its own;
+   on a phone on its side it stands between the two corners of the top row. */
 @media (max-width: 599px), (max-height: 719px), (orientation: portrait) {
   .home > .update-banner.update-banner--screen { position: relative; top: auto; bottom: auto; left: auto; transform: none; flex: none; width: 100%; max-width: 440px; margin-top: var(--space-2); }
 }
 @media (min-aspect-ratio: 115/100) and (max-height: 719px) {
-  .home > .update-banner.update-banner--screen { grid-column: 2; grid-row: 5; align-self: end; justify-self: center; }
+  .home > .update-banner.update-banner--screen { grid-column: 1 / -1; grid-row: 1; align-self: center; justify-self: start; z-index: 4; width: calc(100% - 304px); margin: 0 0 0 64px; }
+  .home > .update-banner ~ .home-stage { margin-top: 68px; }
 }
 /* On the narrowest phone that row leaves the name nowhere but over the house and its `?`: it is only read then. */
 @media (max-width: 350px) {

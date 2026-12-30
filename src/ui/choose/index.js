@@ -12,8 +12,8 @@ import { AREAS, practiceOf, STEPS, stepsOf } from '../../core/steps.js';
 import { registerMessages, t } from '../../i18n/index.js';
 import { stepName } from '../../i18n/sums.js';
 import { el } from '../base/dom.js';
+import { exampleOf, signsOf } from '../base/examples.js';
 import { icon } from '../base/icons.js';
-import { exampleOf, signsOf } from './examples.js';
 import messages from './messages.js';
 
 registerMessages('choose', messages);

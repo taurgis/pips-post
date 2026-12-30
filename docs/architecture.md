@@ -100,6 +100,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 | Trees, houses far off, painted land | A game takes what its places are made with |
 | Music, effects, reading aloud | A game takes the sound |
 | Start screen: top row, name, Play | A game takes the start screen |
+| Icons, launch images, pictures of the game (`tools/brand/`, `npm run images`) | A game takes the page and the pictures |
 | Settings, grown-ups corner, dialogs, the update bar | A game takes the shared screens; A game takes the update bar |
 | The save, its copy, two tabs | A game takes the save; A game takes the platform and app parts |
 | State, preferences, loop, play time, what lies over the game (`app/around.js`), the back button | A game takes the state and the menus |
@@ -128,6 +129,6 @@ The floor is Safari/iOS 15 on an iPad Air 2. This picture is small, so it stays 
 - The six houses of an area share their shapes. In the Village the next one is made ahead, the ground and then a house at a time: behind the start screen, and from the end of a round while Pip cheers. What is not ready when a round starts is made then. A number plate is a small canvas that is drawn again only when its number changes; no plate and no shape is made between the first sum and the end card.
 - Measured for T19 (`docs/progress/T19.md`): long steps and programs, on a slowed machine, not on an iPad.
 - No step over 50 ms on the page; prepare behind the start screen. No shader program is made between the first answer and the end card.
-- Nothing moves: nothing is drawn, apart from Pip's breath at 30 a second.
+- Nothing moves: nothing is drawn, apart from Pip's breath at 30 a second, and on the start screen the butterflies and the snail (`scene/home-life.js`).
 - First download at most 1.5 MB compressed.
 - The space of the street: at 375x667 with three answers at least 40% of the height; the houses together as wide as the screen allows.

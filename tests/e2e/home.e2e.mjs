@@ -67,3 +67,61 @@ test('the home button in the round goes back to the start screen', async () => {
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+/** Where Pip, the letter box and the roof are on the screen, and a spot beside them all. */
+const spots = (page) => page.evaluate(() => {
+  const { street, engine } = /** @type {any} */ (window).__pip;
+  const { left, top, right, bottom } = engine.canvas.getBoundingClientRect();
+  const found = {};
+  for (let y = top + 90; y < bottom; y += 6) {
+    for (let x = left + 6; x < right; x += 6) {
+      if (document.elementFromPoint(x, y) !== engine.canvas) continue;
+      const who = street.under(x, y) ?? 'none';
+      (found[who] ??= []).push([x, y]);
+    }
+  }
+  return Object.fromEntries(Object.entries(found).map(([who, all]) => [who, all[Math.floor(all.length / 2)]]));
+});
+
+for (const size of [SMALL, SIDEWAYS, TABLET]) {
+  test(`Pip, the letter box and the house answer a finger at ${size.width}x${size.height}`, async () => {
+    const { page, problems } = await open(size);
+    await still(page);
+    const at = await spots(page);
+    for (const who of ['pip', 'box', 'house', 'none']) assert.ok(at[who], `${who} can be touched`);
+    const busy = () => page.evaluate(() => /** @type {any} */ (window).__pip.street.busy);
+    const rest = () => page.waitForFunction(() => !/** @type {any} */ (window).__pip.street.busy, null, { timeout: 60_000 });
+    await rest();
+    await page.touchscreen.tap(...at.pip);
+    assert.ok(await busy(), 'Pip leaps');
+    await rest();
+    // The letter goes into the box, and he comes back with the next one.
+    await page.touchscreen.tap(...at.box);
+    assert.ok(await page.evaluate(() => /** @type {any} */ (window).__pip.street.moving), 'Pip brings the letter');
+    await still(page);
+    await rest();
+    await page.touchscreen.tap(...at.house);
+    assert.ok(await busy(), 'the house moves');
+    // Play in the middle of it all still starts at once.
+    await page.tap(key('play'));
+    await page.waitForSelector(key('way-pick'));
+    assert.deepEqual(problems, []);
+    await page.close();
+  });
+}
+
+test('the start screen shows the sums of last time and the stamps, and nothing of them on a first visit', async () => {
+  const { page, problems } = await open(PHONE);
+  await still(page);
+  const shown = () => page.evaluate(() => ['.home-play-level', '.home-stamps'].map((name) => {
+    const node = document.querySelector(name);
+    return node.getClientRects().length ? node.textContent : null;
+  }));
+  assert.deepEqual(await shown(), [null, null]);
+  await page.evaluate(() => /** @type {any} */ (window).__pip.state.change({ step: 'plus-20', stamps: ['plus-10', 'minus-10'] }));
+  const [sums, stamps] = await shown();
+  assert.equal(sums, '8 + 6');
+  assert.match(stamps, /^2/);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

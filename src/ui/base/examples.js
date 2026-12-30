@@ -1,4 +1,4 @@
-/** @file One example sum per step, for who cannot read its name. Here, not in i18n/sums.js:
+/** @file One example sum per step, for who cannot read its name: on Choose sums and under Play. Here, not in i18n/sums.js:
  * the import rules (docs/architecture.md section 3) let i18n/ import no core/, and this needs sumOf. */
 
 import { sumOf } from '../../core/steps.js';

@@ -181,7 +181,7 @@ test('the start screen: top row, name, Play and the bar of a new version never l
       }
       await shot(page, `${name}-start${bar ? '-update' : ''}`);
       const wrong = await page.evaluate(() => {
-        const parts = [...document.querySelectorAll('.home-top button, .home-title, .home-play, .home-choose, .home .update-banner')]
+        const parts = [...document.querySelectorAll('.home-top button, .home-title, .home-play, .home-place, .home .update-banner')]
           .map((node) => ({ name: node.getAttribute('data-key') ?? node.classList[0], box: node.getBoundingClientRect() }))
           // A name that is only read takes no room.
           .filter(({ box }) => box.width > 1);

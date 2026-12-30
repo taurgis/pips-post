@@ -36,11 +36,12 @@ export default defineConfig({
           colour: '#bfe9f8',
         }),
         categories: ['education', 'games', 'kids'],
-        // One maskable icon until the icons are drawn (T20).
-        icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        // What the browser shows before it installs the game (tools/brand/screenshots.mjs).
+        screenshots: [
+          { src: 'screenshots/round-upright.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'A sum at the farm' },
+          { src: 'screenshots/start-upright.jpg', sizes: '1080x1920', type: 'image/jpeg', form_factor: 'narrow', label: 'Pip at the start' },
+          { src: 'screenshots/round-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'A sum in the Town' },
+          { src: 'screenshots/choose-wide.jpg', sizes: '1920x1080', type: 'image/jpeg', form_factor: 'wide', label: 'All the kinds of sums' },
         ],
       },
       // The privacy page is a page of its own, not an address inside the game.

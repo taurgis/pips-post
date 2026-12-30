@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { key, letter, serveGame, still, TABLET } from './game.mjs';
@@ -71,9 +71,13 @@ test('a resting street is drawn at most thirty times a second, and calm motion d
 
 test('the first download is at most 1.5 MB compressed', () => {
   const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
+  // Only fetched when the game is put on the device, so never by the page or its offline store.
+  const later = ['icons', 'splash', 'screenshots'];
+  const kept = readFileSync(join(dist, 'sw.js'), 'utf8');
+  for (const folder of later) assert.ok(!kept.includes(`${folder}/`), `${folder} is not kept offline`);
   const files = readdirSync(dist, { recursive: true }).map((name) => join(dist, String(name)))
     // Source maps are only fetched by the tools of a developer.
-    .filter((path) => statSync(path).isFile() && !path.endsWith('.map') && !relative(dist, path).startsWith('icons'));
+    .filter((path) => statSync(path).isFile() && !path.endsWith('.map') && !later.includes(relative(dist, path).split(sep)[0]));
   const bytes = files.reduce((sum, path) => sum + gzipSync(readFileSync(path)).length, 0);
   console.log(`first download: ${files.length} files, ${Math.round(bytes / 1024)} kB compressed`);
   assert.ok(bytes <= 1_500_000, `${bytes} bytes`);

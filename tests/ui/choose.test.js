@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { AREAS, STEPS } from '../../src/core/steps.js';
 import { setLocale } from '../../src/i18n/index.js';
 import { SIGNS } from '../../src/i18n/sums.js';
-import { exampleOf } from '../../src/ui/choose/examples.js';
+import { exampleOf } from '../../src/ui/base/examples.js';
 
 test('every step has an example sum with a sign of its language, and an equals sign only where the open place is elsewhere', () => {
   for (const lang of ['en', 'nl']) {
