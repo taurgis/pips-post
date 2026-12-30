@@ -70,9 +70,9 @@ Key `pip-post.v1`, with `pip-post.v1.backup`; the text of a copy names the game 
 | `stamps: string[]` | Steps with a stamp |
 | `rounds: { [step]: number }` | Rounds finished, only to know which steps were ever done. Never shown as a score |
 | `muted: true` | Sound starts off |
-| `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday` | Task T08 adds these, as in Penguins |
+| `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday` | The settings and today's counters, as in Penguins |
 
-- Only `app/state.js` calls the store. Never raise `VERSION` on its own: a new field needs no new version, but a line in `sanitize()`, `app/merge-saves.js` (T08) and `reset()`, with a test each.
+- Only `app/state.js` calls the store. Never raise `VERSION` on its own: a new field needs no new version, but a line in `sanitize()`, `app/merge-saves.js` and `reset()`, with a test each.
 - Two tabs: `stamps` are put together, `rounds` takes the higher number, `kept` is taken for each step from the tab that changed it.
 - A round that is left half done is not kept. It is two minutes at most.
 
