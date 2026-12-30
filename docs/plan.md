@@ -1,4 +1,4 @@
-# Plan: twenty-six small tasks and four repairs
+# Plan: twenty-six small tasks, four repairs and a wish
 
 The app plays already (see [`START-HERE.md`](../START-HERE.md)). These tasks make a finished game of it. Each task has a file of its own in [`tasks/`](tasks/) that says what to read, which files to touch, what to do step by step, what not to do, and how to see that it is done. **You need only that one file and what it tells you to read.**
 
@@ -44,6 +44,7 @@ While you wait, go on with a task that does not need the answer.
 | [R04](tasks/R04-checks.md) | The checks that the other games have | R03 | |
 | [T15](tasks/T15-read-aloud.md) | Reading aloud | R03 | |
 | [T16](tasks/T16-solid.md) | Back, zoom, a lost picture, an error at the start | R02 | |
+| [M01](tasks/M01-mix.md) | Several kinds of sums in one round | R04 | sees it first |
 | [T17](tasks/T17-town.md) | The street of the Town | T03 | sees it first |
 | [T18](tasks/T18-city.md) | The street of the City | T17 | sees it first |
 | [T19](tasks/T19-speed.md) | Smooth on an old iPad | T18 | |
