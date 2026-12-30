@@ -307,7 +307,10 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
       if (card.left > wide * 0.35) return { left: GAP, top: under, right: card.left - GAP, bottom: high - GAP };
       // Left-handed: the buttons stand at the left, the street at the right.
       if (card.right < wide * 0.65) return { left: card.right + GAP, top: under, right: wide - GAP, bottom: high - GAP };
-      return { left: GAP, top: under, right: wide - GAP, bottom: Math.max(card.top, high * LEAST) - GAP };
+      // Upright, the help lies over the street: the street then ends above it, so that no number is hidden.
+      const help = picCard.hidden ? null : picCard.getBoundingClientRect();
+      const whole = help !== null && help.top < card.top;
+      return { left: GAP, top: under, right: wide - GAP, bottom: Math.max(whole ? help.top : card.top, high * LEAST) - GAP, whole };
     },
   };
 }

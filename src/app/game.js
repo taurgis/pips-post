@@ -82,6 +82,8 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
       waiting = true;
       sfx('right');
       ui.right(place, sum);
+      // The help went, when it was open: the street gets its room back.
+      onRoom();
       const then = round.over ? close() : ask;
       const mine = visit;
       street.bring(place, () => {
@@ -99,6 +101,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     street.shake();
     sfx('wrong');
     ui.wrong(place, sum, out.what === 'told', dots());
+    onRoom();
   }
 
   /** One round of the row. @param {string} step @param {import('../contracts.js').Way} way */
@@ -170,7 +173,9 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
       else if (round.way === 'pick' && place >= 0) game.answer(letter().options[place], place);
     },
     help() {
-      if (!waiting) ui.help(letter().sum);
+      if (waiting) return;
+      ui.help(letter().sum);
+      onRoom();
     },
     again: () => game.start(round.step, round.way),
     next: () => game.start(stepAfter(round.step) ?? round.step, round.way),

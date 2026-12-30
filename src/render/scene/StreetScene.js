@@ -11,7 +11,7 @@ import { PLACE_OF, VILLAGES } from '../places/index.js';
 import { SHAPES } from '../places/shapes.js';
 import { createAhead, shapesIn, streetJob } from './ahead.js';
 import { createBag } from './bag.js';
-import { fitCamera } from './fit.js';
+import { createGlide, fitCamera } from './fit.js';
 import { createGreet } from './greet.js';
 import { createHit } from './hit.js';
 import { createHomeLife } from './home-life.js';
@@ -91,6 +91,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
   let trip = null;
   let room = { left: 0, top: 0, right: engine.width, bottom: engine.height };
   const hit = createHit(camera, canvas);
+  const glide = createGlide(camera);
 
   /** rows[0] is the street of now, rows[1] the one that goes. */
   function placeRows() {
@@ -106,8 +107,9 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
     const up = Math.max(...shapes.spots.map((spot) => spot.y));
     const out = shapes.spots.some((spot) => spot.turn) ? TURNED : 0;
     const seen = corners(rows[0].one ? WIDE_ONE : look.wide + out, look.high + up);
-    // Alone under the name of the game a house shows its whole roof, also the tallest.
+    // Alone under the name of the game, or above a card, a house shows its whole roof, also the tallest.
     if (rows[0].one) seen.push(...rows[0].peaks(1, camera.fov));
+    else if (room.whole) seen.push(...PLACES.flatMap((_, i) => rows[0].peaks(i, camera.fov)));
     fitCamera(camera, seen, room, engine.width, engine.height);
   }
 
@@ -155,7 +157,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
     slide = calm || count === 1 ? 1 : 0;
     pace = 1;
     placeRows();
-    fit();
+    glide.to(fit, false);
   }
 
   /**
@@ -248,15 +250,18 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
       if (slide >= 1) taps.start(rows[0].home(place), look, right, calm);
     },
     fit(next) {
+      // A card over the street came or went: the view glides, unless less motion is asked.
+      const soft = !calm && Boolean(next.whole) !== Boolean(room.whole);
       room = next;
-      fit();
+      if (calm) glide.stop();
+      glide.to(fit, soft);
     },
     setCalm(next) {
       calm = next;
       pip.setCalm(calm);
     },
     get moving() { return slide < 1 || trip !== null; },
-    get busy() { return slide < 1 || trip !== null || closing > 0 || mood > 0 || pip.busy || taps.busy; },
+    get busy() { return slide < 1 || trip !== null || closing > 0 || mood > 0 || pip.busy || taps.busy || glide.busy; },
     update(dt) {
       if (slide < 1) {
         slide = Math.min(1, slide + (dt * pace) / SLIDE);
@@ -273,6 +278,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
         if (give > 0) taps.stop();
         if (at.over) done = trip;
       }
+      glide.step(dt);
       if (closing > 0) {
         closing = Math.max(0, closing - dt / CLOSE_S);
         rows[0].answer(1, closing);

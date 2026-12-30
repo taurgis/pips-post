@@ -48,3 +48,49 @@ export function fitCamera(camera, corners, room, wide, high) {
   camera.setViewOffset(wide, high, x, y, wide, high);
   camera.updateMatrixWorld();
 }
+
+/** How long the view takes to another room, in seconds. */
+const GLIDE = 0.4;
+
+/**
+ * Takes the view over from one fit to the next without a jump. The camera looks down as steeply in both, so
+ * only where it stands and where the middle of the picture lies have to go over.
+ * @param {import('three').PerspectiveCamera} camera
+ */
+export function createGlide(camera) {
+  const now = () => ({ at: camera.position.clone(), x: camera.view.offsetX, y: camera.view.offsetY });
+  /** @type {{ from: ReturnType<typeof now>, to: ReturnType<typeof now>, k: number } | null} */
+  let way = null;
+  function place() {
+    const k = way.k * way.k * (3 - 2 * way.k);
+    camera.position.lerpVectors(way.from.at, way.to.at, k);
+    camera.view.offsetX = way.from.x + (way.to.x - way.from.x) * k;
+    camera.view.offsetY = way.from.y + (way.to.y - way.from.y) * k;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+  return {
+    get busy() { return way !== null; },
+    /**
+     * Fits the view with `fit`. `soft`: glide there from where it is now. A fit while it glides only moves
+     * where it goes, so that a new street does not make it jump.
+     * @param {() => void} fit @param {boolean} soft
+     */
+    to(fit, soft) {
+      // Before the first fit there is nowhere to come from.
+      const from = soft && camera.view ? now() : way?.from;
+      const k = soft ? 0 : way?.k;
+      fit();
+      way = from ? { from, to: now(), k } : null;
+      if (way) place();
+    },
+    stop() { way = null; },
+    /** @param {number} dt in seconds */
+    step(dt) {
+      if (!way) return;
+      way.k = Math.min(1, way.k + dt / GLIDE);
+      place();
+      if (way.k === 1) way = null;
+    },
+  };
+}
