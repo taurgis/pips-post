@@ -40,20 +40,20 @@ const smooth = (k) => k * k * (3 - 2 * k);
  */
 export function createStreet(engine) {
   const { scene, camera, canvas } = engine;
-  const place = PLACE_OF.village;
+  let look = PLACE_OF.village;
   /** The shapes of each place that has been shown: made when it is first opened, and kept. */
   const made = new Map();
   const shapesOf = (of) => {
     if (!made.has(of)) made.set(of, { houses: houseShapes(of), ground: of.ground() });
     return made.get(of);
   };
-  const shapes = rowShapes(shapesOf(place).houses);
+  const shapes = rowShapes(shapesOf(look).houses);
   const rows = [createRow(shapes), createRow(shapes)];
-  const ground = new Mesh(shapesOf(place).ground, sceneryMaterial);
+  const ground = new Mesh(shapesOf(look).ground, sceneryMaterial);
   ground.receiveShadow = true;
   const letter = figure(letterShape());
   const pip = createPip({ preset: engine.preset });
-  engine.setBackground(place.sky);
+  engine.setBackground(look.sky);
   scene.add(ground, rows[0].group, rows[1].group, letter, pip.group);
   pip.group.position.set(HOME.x, 0, HOME.z);
   pip.group.rotation.y = HOME.turn;
@@ -86,7 +86,7 @@ export function createStreet(engine) {
 
   function fit() {
     engine.resize();
-    fitCamera(camera, corners(rows[0].one ? WIDE_ONE : place.wide, place.high), room, engine.width, engine.height);
+    fitCamera(camera, corners(rows[0].one ? WIDE_ONE : look.wide, look.high), room, engine.width, engine.height);
   }
 
   function pose(name, seconds) {
@@ -137,6 +137,16 @@ export function createStreet(engine) {
   }
 
   return {
+    setArea(area) {
+      if (PLACE_OF[area] === look) return;
+      look = PLACE_OF[area];
+      const next = shapesOf(look);
+      shapes.houses = next.houses;
+      ground.geometry = next.ground;
+      engine.setBackground(look.sky);
+      // Another place does not slide in beside the old one: its first street is there at once.
+      count = 0;
+    },
     next: showNext,
     home() {
       showNext(null);

@@ -4,7 +4,7 @@
  */
 
 import { answer, outcome, startRound } from '../core/round.js';
-import { stepAfter } from '../core/steps.js';
+import { stepAfter, stepOf } from '../core/steps.js';
 
 /** The highest answer has four digits. */
 const DIGITS = 4;
@@ -98,6 +98,7 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
       state.chose(step, way);
       round = startRound(step, { way, dice, kept: state.save.kept[step] });
       ui.setStep(step);
+      street.setArea(stepOf(step).area);
       ask();
     },
     /** The child went away from the round: nothing of it happens any more. */

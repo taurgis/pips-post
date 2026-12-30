@@ -10,7 +10,7 @@ function setUp(seed = 5, playTime = undefined) {
   const said = [];
   const note = (who, names) => Object.fromEntries(names.map((name) => [name, (...args) => { said.push([`${who}.${name}`, ...args]); }]));
   let arrive = null;
-  const street = { ...note('street', ['next', 'type', 'shake', 'cheer', 'hurry']), bring(place, done) { said.push(['street.bring', place]); arrive = done; } };
+  const street = { ...note('street', ['setArea', 'next', 'type', 'shake', 'cheer', 'hurry']), bring(place, done) { said.push(['street.bring', place]); arrive = done; } };
   const ui = note('ui', ['ask', 'type', 'right', 'wrong', 'help', 'end', 'setStep']);
   const state = newState();
   const heard = [];
