@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { city } from '../../src/render/places/city.js';
+import { VILLAGES } from '../../src/render/places/index.js';
 import { town } from '../../src/render/places/town.js';
 import { village } from '../../src/render/places/village.js';
 
@@ -11,7 +12,7 @@ const sound = (geometry) => geometry.attributes.position.array.every(Number.isFi
 const BACK = -1.35;
 const FRONT = 0.85;
 
-for (const [name, place] of Object.entries({ village, town, city })) {
+for (const [name, place] of Object.entries({ village, town, city, ...VILLAGES })) {
   test(`${name}: six houses that stay behind Pip's way and are cheap to draw`, () => {
     assert.equal(place.walls.length, 6);
     assert.equal(place.roofs.length, 6);

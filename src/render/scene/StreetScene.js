@@ -6,7 +6,7 @@
 import { Mesh, Raycaster, Plane, Vector2, Vector3 } from 'three';
 import { sceneryMaterial } from 'pips-engine/look/materials.js';
 import { createPip } from '../pip/Pip.js';
-import { PLACE_OF } from '../places/index.js';
+import { PLACE_OF, VILLAGES } from '../places/index.js';
 import { fitCamera } from './fit.js';
 import { figure, letterShape } from './houses.js';
 import { BOX, createRow, houseShapes, PLACES, rowShapes } from './row.js';
@@ -137,9 +137,10 @@ export function createStreet(engine) {
   }
 
   return {
-    setArea(area) {
-      if (PLACE_OF[area] === look) return;
-      look = PLACE_OF[area];
+    setArea(area, variant) {
+      const wanted = (area === 'village' && VILLAGES[variant]) || PLACE_OF[area];
+      if (wanted === look) return;
+      look = wanted;
       const next = shapesOf(look);
       shapes.houses = next.houses;
       ground.geometry = next.ground;

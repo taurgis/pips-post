@@ -53,6 +53,7 @@ While you wait, go on with a task that does not need the answer.
 | [T23](tasks/T23-languages-middle.md) | Polish, Turkish, Russian, Arabic | T22 | |
 | [T24](tasks/T24-languages-asia.md) | Hindi, Chinese, Japanese, Korean | T23 | |
 | [T25](tasks/T25-child-test.md) | What the child test shows | the owner's notes | tests |
+| [T27](tasks/T27-villages.md) | Many villages | T18 | sees it first |
 | [T26](tasks/T26-release.md) | Release to `main` | all | says that it may go |
 
 ## What is done

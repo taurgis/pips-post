@@ -18,7 +18,7 @@
 /**
  * The street in 3D: `createStreet(engine)` in render/scene/StreetScene.js. It knows no rules.
  * @typedef {Object} Street
- * @property {(area: 'village'|'town'|'city') => void} setArea the look of the street, set before its sum is asked
+ * @property {(area: 'village'|'town'|'city', variant?: string) => void} setArea the look of the street, set before its sum is asked; the Village has more than one
  * @property {(numbers: number[] | null) => void} next the next houses slide in; null: one house with a `?`
  * @property {() => void} home the start screen: one house with a `?`, Pip before it with his letter
  * @property {(text: string) => void} type what is typed, on the one house; '' gives the `?` back
