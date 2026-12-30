@@ -7,6 +7,7 @@ import { Group } from 'three';
 import { merge } from 'pips-engine/look/geo.js';
 import { boxShape, figure, flagShape } from './houses.js';
 import { createPlate } from './plate.js';
+import { lamp } from './tap-fx.js';
 
 /** Where the houses stand, from left to right. */
 export const PLACES = [-2.35, 0, 2.35];
@@ -58,10 +59,11 @@ export function createRow(shapes) {
     plate.mesh.rotation.x = -0.3;
     const flag = figure(shapes.flag);
     flag.position.set(BOX.x + HINGE[0], HINGE[1], BOX.z + HINGE[2]);
+    const lights = lamp();
     house.add(flag);
-    home.add(house, plate.mesh);
+    home.add(house, plate.mesh, lights);
     group.add(home);
-    return { x, home, house, line, plate, flag };
+    return { x, home, house, line, plate, flag, lights, kind: i };
   });
   let one = false;
   return {
@@ -71,7 +73,9 @@ export function createRow(shapes) {
     /** @param {string[]} texts three, or one @param {number} count of streets so far: the houses take turns */
     fill(texts, count) {
       one = texts.length === 1;
-      homes.forEach(({ x, home, house, line, plate, flag }, i) => {
+      homes.forEach((entry, i) => {
+        const { x, home, house, line, plate, flag } = entry;
+        entry.kind = i + (count % 2) * PLACES.length;
         const spot = shapes.spots[i];
         home.position.set(x, 0, HOUSE_Z + spot.z);
         home.rotation.y = spot.turn;
@@ -87,6 +91,13 @@ export function createRow(shapes) {
     },
     /** @param {string} text on the one house */
     write: (text) => homes[1].plate.write(text),
+    /** What a tap on a house moves and lights. @param {number} place */
+    home(place) {
+      const at = one ? 1 : place;
+      const { x, home, lights, kind } = homes[at];
+      const spot = shapes.spots[at];
+      return { home, lights, kind, x, y: spot.y, z: HOUSE_Z + spot.z, turn: spot.turn, shape: shapes.houses[at][kind < PLACES.length ? 0 : 1] };
+    },
     /** @param {number} place @param {number} up 0 down, 1 up */
     raise(place, up) {
       homes[place].flag.rotation.x = DOWN * (1 - up);

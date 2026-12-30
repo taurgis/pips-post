@@ -5,7 +5,7 @@
 
 ## 1. One round
 1. The street slides in. On the card stands a sum with an empty place: `8 + 6 = ?`, or `7 + ? = 10`.
-2. **Choose:** three houses, three numbers, and three large buttons with the same numbers. A tap on a house does the same as its button. **Type:** one house without a number and a number pad.
+2. **Choose:** three houses, three numbers, and three large buttons with the same numbers. A tap on a house does the same as its button. A touched house answers at once, in its own way for each village: it moves, its windows light up and small things fly up. The same for right and wrong. When the answer is typed, the one house does it at OK (`docs/research/touch.md`). **Type:** one house without a number and a number pad.
 3. **Right:** the button and the card turn green, Pip walks to the house, puts the letter in the box, the flag goes up. The number stays in the sum, so that the whole sum can be read once more. Then the next street. Two to three and a half seconds, depending on the house; a tap makes it go faster, it never cuts it off.
 4. **Wrong, the first time:** Pip shakes his head, that button greys out, and a picture to count comes up with a short tip. The child tries again. The same sum comes back at the end of the round.
 5. **Wrong, the second time:** Pip says the answer. The child still taps or types it, so the right one is always the last thing done.
@@ -95,7 +95,7 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 - House numbers are large, on a cream plate, and turned to the child.
 - Pip walks with his own steps from the engine, carries the letter in his mouth, stops to the left of the box and gives it.
 - **Icon:** Pip with an envelope. The ground colour must differ from the others of the series: `#173f45`, `#8fd0c2`, `#353c82`, `#1d6f91`, `#c6e9fb`, `#ffc53d`, `#7a4b9d` are taken. Proposal: a soft rose, `#f5b5c4`. The owner sees it first.
-- Calm motion: no sliding street, Pip steps to the house without bouncing, no confetti.
+- Calm motion: no sliding street, Pip steps to the house without bouncing, no confetti; a touched house only lights its windows.
 
 ## 8. Languages
 The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian, Dutch, Polish, Portuguese, Turkish, Russian, Arabic, Hindi, Chinese, Japanese, Korean.

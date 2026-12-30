@@ -132,7 +132,11 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     /** One of the three. While something moves, a tap makes it go quicker. @param {number} value @param {number} place */
     answer(value, place) {
       if (waiting) street.hurry();
-      else if (round.way === 'pick' && !tried.has(place)) give(value, place);
+      else if (round.way === 'pick') {
+        // Also a house that was tried before answers the finger.
+        street.poke(place);
+        if (!tried.has(place)) give(value, place);
+      }
     },
     /** A key of the pad or the keyboard. @param {string} key '0' to '9', 'wipe' or 'ok' */
     key(key) {
@@ -149,7 +153,10 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
         return;
       }
       if (key === 'ok') {
-        if (typed) give(Number(typed), 0);
+        if (typed) {
+          street.poke(0);
+          give(Number(typed), 0);
+        }
         return;
       }
       if (key === 'wipe') typed = typed.slice(0, -1);

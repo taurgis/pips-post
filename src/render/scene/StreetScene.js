@@ -12,6 +12,7 @@ import { createAhead, streetJob } from './ahead.js';
 import { fitCamera } from './fit.js';
 import { figure, letterShape } from './houses.js';
 import { atBox, createRow, PLACES, rowShapes } from './row.js';
+import { createTaps } from './tap-fx.js';
 import { createTrip } from './trip.js';
 
 const HOME = { x: 0, z: 2.1, turn: 0.22 };
@@ -66,6 +67,8 @@ export function createStreet(engine) {
   pip.group.position.set(HOME.x, 0, HOME.z);
   pip.group.rotation.y = HOME.turn;
   rows[1].group.visible = false;
+  const taps = createTaps(scene, camera);
+  engine.compile(taps.first);
 
   let calm = false;
   let count = 0;
@@ -102,6 +105,7 @@ export function createStreet(engine) {
 
   /** Another place, or another village. */
   function show(next) {
+    taps.stop();
     [look, shape] = [next.look, next.shape];
     left.push(loaded);
     loaded = next.loaded;
@@ -136,6 +140,7 @@ export function createStreet(engine) {
 
   /** Whatever Pip was doing for the sum before, it is over: he is in his place, without a word of it. */
   function toPlace() {
+    taps.stop();
     trip = null;
     mood = 0;
     pip.act(null);
@@ -202,6 +207,9 @@ export function createStreet(engine) {
       const hit = ray.ray.intersectPlane(fronts, mouth);
       return hit && !rows[0].one && slide >= 1 ? PLACES.findIndex((place) => Math.abs(place - hit.x) < HALF) : -1;
     },
+    poke(place) {
+      if (slide >= 1) taps.start(rows[0].home(place), look, calm);
+    },
     fit(next) {
       room = next;
       fit();
@@ -211,7 +219,7 @@ export function createStreet(engine) {
       pip.setCalm(calm);
     },
     get moving() { return slide < 1 || trip !== null; },
-    get busy() { return slide < 1 || trip !== null || mood > 0 || pip.busy; },
+    get busy() { return slide < 1 || trip !== null || mood > 0 || pip.busy || taps.busy; },
     update(dt) {
       if (slide < 1) {
         slide = Math.min(1, slide + (dt * pace) / SLIDE);
@@ -224,6 +232,8 @@ export function createStreet(engine) {
         give = at.give ?? 0;
         pip.act(/** @type {any} */ (at.how), at.k, { x: at.x, y: 0, z: at.z, turn: at.turn, far: at.far ?? 0 });
         rows[0].raise(trip.place, smooth(give));
+        // The letter goes to where the slit stands at rest.
+        if (give > 0) taps.stop();
         if (at.over) done = trip;
       }
       if (mood > 0) {
@@ -231,6 +241,7 @@ export function createStreet(engine) {
         if (mood <= 0) pip.setPose(null);
       }
       pip.update(dt);
+      taps.update(dt);
       placeLetter(give);
       if (!done) return;
       trip = null;
@@ -242,6 +253,7 @@ export function createStreet(engine) {
       left.push(loaded);
       free();
       ahead.dispose();
+      taps.dispose();
       for (const one of [shapes.flag, letter.geometry]) one.dispose();
       pip.dispose();
       scene.remove(ground, rows[0].group, rows[1].group, letter, pip.group);
