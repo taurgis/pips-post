@@ -1,6 +1,6 @@
 # L01 The steps that school has and the game had not
 
-**Goal.** Ten new steps, four old ones that keep only the hard sums, all tables really all, and a tip for dividing that starts from the times table. The owner chose all eight proposals of [`research/belgium.md`](../research/belgium.md) on 2026-12-30; this task does 1, 3, 4, 5, 6 and 7. L02 does 2 and 8.
+**Goal.** Eleven new steps, four old ones that keep only the hard sums, all tables really all, and a tip for dividing that starts from the times table. The owner chose all eight proposals of [`research/belgium.md`](../research/belgium.md) on 2026-12-30; this task does 1, 3, 4, 5, 6 and 7. L02 does 2 and 8.
 **Needs.** R04. Not at the same time as M01: both change `core/steps.js` and the Choose screen. Before T15 and T22, so that the new words are read aloud and translated along.
 **Read first.** `docs/research/belgium.md`, `docs/design.md` sections 2 to 4 and 6. `src/core/steps.js`, `src/core/hint.js`, `src/core/picture.js`, `src/core/choices.js`.
 
@@ -29,7 +29,7 @@
 8 goes before 6, 9 and 7: it is the double of 4, 6 of 3, 9 is one row less than 10, and 7 is what is left. That order is ours; methods differ. "Brug" is the word of Flemish schools; the example sum on the button says it to who does not know the word.
 
 ## Sums that were tried
-This was run 20,000 times a step: every step has at least 54 different sums (a table has ten), nothing passes the highest number of its area, no easy sum has a bridge, and the right answer stands about as often left, in the middle and right. Take it over, and write it as the file beside it is written.
+This was run 20,000 times a step: every new step but the tables has at least 54 different sums (a table has ten), nothing passes the highest number of its area, no easy sum has a bridge, and the right answer stands about as often left, in the middle and right. Take it over, and write it as the file beside it is written.
 
 ```js
 /** The same dice again until a sum fits. */
@@ -74,7 +74,7 @@ dice() < 0.5 ? divide(int(dice, 2, 10), 100) : divide(int(dice, 11, 60), 10)
 ## Steps
 1. `core/steps.js` with its tests. Then `core/choices.js`, `core/hint.js`, `core/picture.js`.
 2. `i18n/sums-messages.js` and `ui/choose/examples.js`. An example of an easy step has no bridge, one of a hard step has.
-3. The Choose screen grows from 18 buttons to 28. It keeps its look, and **opens with the step of now in sight**. Look at the names on two lines at 320 px.
+3. The Choose screen grows from 18 buttons to 29. It keeps its look, and **opens with the step of now in sight**. Look at the names on two lines at 320 px.
 4. Documents: `docs/design.md` sections 2, 4, 6 and 9 ("eighteen"), `START-HERE.md`, the table of `docs/research/arithmetic.md`, the verdicts and proposals of `docs/research/belgium.md`, and the words "all eighteen" in the tests.
 
 ## Traps
@@ -92,4 +92,4 @@ dice() < 0.5 ? divide(int(dice, 2, 10), 100) : divide(int(dice, 11, 60), 10)
 - [ ] You looked at the picture and tip of every new step and of both dividing steps (`npm run pictures -- nl`), and at Choose at 320x568, 375x667, 667x375 and 1024x768.
 - [ ] `npm run verify`, `npm run e2e` and `npm run screens` are green.
 
-**Commit messages:** `L01: ten steps more`, `L01: dividing starts from the times table`
+**Commit messages:** `L01: eleven steps more`, `L01: dividing starts from the times table`
