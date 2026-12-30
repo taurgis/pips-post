@@ -3,12 +3,13 @@
 import { blob, cyl, merge, slab, soft } from 'pips-engine/look/geo.js';
 import { block } from './block.js';
 import { cityline } from './skyline-city.js';
+import { tram } from './tram.js';
 
 const walls = ['#cfd9e6', '#f0cfae', '#c3dcd0', '#e6c1c6', '#dcd6ef', '#f3e4b8'];
 const roofs = ['#3f5f78', '#a3553f', '#3d7a6c', '#8b4c62', '#5b4f8c', '#8d6a2f'];
 const FRAME = '#fffaf0';
 const GLASS = '#5f87a0';
-const STONE = '#eef0f2';
+const STONE = '#f6eede';
 const METAL = '#4a5566';
 /** Which kinds of house have a shop on the ground floor. */
 const SHOPS = [1, 4];
@@ -60,7 +61,7 @@ const house = (kind) => {
 
 /** A slim tree in a square bed. */
 const tree = (x) => [
-  flat([x, 0.08, -4.2], [0.7, 0.16, 0.7], '#8a93a3'),
+  flat([x, 0.08, -4.2], [0.7, 0.16, 0.7], '#9a8a78'),
   cyl({ c: [x, 0.42, -4.2], r: 0.07, len: 0.56, sides: 6 }, soft('#7a5a45')),
   blob({ c: [x, 1.18, -4.2], r: [0.36, 0.66, 0.36], seg: [10, 7] }, soft('#5fa877')),
 ];
@@ -76,12 +77,14 @@ const lamp = (x) => [
 const NEAR = 3.5;
 const OVER = 6.3;
 const CROSSING = 1.5;
+/** Where the tram waits: left of the crossing. */
+const TRAM = -1.6;
 
 /** The road: tram rails, a crossing, a kerb on both sides and posts on the near one. */
 const road = () => [
-  flat([0, 0.012, (NEAR + OVER) / 2], [90, 0.01, OVER - NEAR], '#9ca7bb'),
-  ...[4.35, 4.95].map((z) => flat([0, 0.02, z], [90, 0.01, 0.07], '#77808f')),
-  ...Array.from({ length: 6 }, (_, i) => flat([CROSSING - 1.1 + i * 0.44, 0.026, (NEAR + OVER) / 2], [0.24, 0.01, OVER - NEAR - 0.36], '#f4f5f7')),
+  flat([0, 0.012, (NEAR + OVER) / 2], [90, 0.01, OVER - NEAR], '#a49ea6'),
+  ...[4.35, 4.95].map((z) => flat([0, 0.02, z], [90, 0.01, 0.07], '#6f6872')),
+  ...Array.from({ length: 6 }, (_, i) => flat([CROSSING - 1.1 + i * 0.44, 0.026, (NEAR + OVER) / 2], [0.24, 0.01, OVER - NEAR - 0.36], '#fbf5e8')),
   flat([0, 0.04, NEAR], [90, 0.08, 0.16], STONE),
   flat([0, 0.04, OVER], [90, 0.08, 0.16], STONE),
   ...[-6.8, -5.2, -3.6, -2, -0.4, 3.4, 5, 6.6, 8.2].map((x) => cyl({ c: [x, 0.2, NEAR - 0.16], r: 0.06, len: 0.3, sides: 7 }, soft(METAL))),
@@ -89,17 +92,18 @@ const road = () => [
 
 /** Lines between the big paving stones: always the same. */
 const joints = () => [
-  ...[2.98, -0.9, -2.4, -3.6].map((z) => flat([0, 0.003, z], [90, 0.006, 0.03], '#c3c8d1')),
-  ...Array.from({ length: 19 }, (_, i) => flat([-9 + i, 0.004, 3.05], [0.03, 0.006, 0.66], '#c3c8d1')),
+  ...[2.98, -0.9, -2.4, -3.6].map((z) => flat([0, 0.003, z], [90, 0.006, 0.03], '#cfc0a5')),
+  ...Array.from({ length: 19 }, (_, i) => flat([-9 + i, 0.004, 3.05], [0.03, 0.006, 0.66], '#cfc0a5')),
 ];
 
 /** The pavement, the road and what stands on them: one drawing, and it never moves. */
 const ground = () => merge([
-  slab({ c: [0, -0.05, 11.5], size: [90, 0.1, 37] }, '#d3d7de'),
-  slab({ c: [0, 0.004, 1.75], size: [90, 0.01, 1.9] }, '#bfb9ae'),
-  slab({ c: [0, 0.01, 1.75], size: [90, 0.01, 1.6] }, '#e9e3d6'),
+  slab({ c: [0, -0.05, 11.5], size: [90, 0.1, 37] }, '#e3d6c0'),
+  slab({ c: [0, 0.004, 1.75], size: [90, 0.01, 1.9] }, '#c6ae8c'),
+  slab({ c: [0, 0.01, 1.75], size: [90, 0.01, 1.6] }, '#f4e7ca'),
   ...joints(),
   ...road(),
+  ...tram(TRAM, (NEAR + OVER) / 2 - 0.25),
   ...[-3.4, 3.4].flatMap(lamp),
   ...[-8.6, -6.8, 5.4, 7.2, 9].flatMap(tree),
   ...cityline(-6.6),
