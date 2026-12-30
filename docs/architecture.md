@@ -37,13 +37,14 @@ What happens in a round, from tap to next sum:
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
 src/core/               steps, choices, round, picture, hint. Pure
-src/app/                game (one round after another), state (the save), loop
+src/app/                game (one round after another), screens (which one is open), state (the save),
+                        menus (settings and cards), merge-saves (two tabs), address (a step in the link)
 src/render/scene/       StreetScene, row, houses, plate, trip (Pip's walk), fit (the camera)
 src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine
 src/ui/play/            sum card, three answers, pad, picture as SVG, end card
 src/ui/base/            colours, buttons, helpers; mostly pips-engine's
 src/audio/              the sounds and the music
-src/platform/           store
+src/platform/           store: what is in the save, and under which key
 src/i18n/               the languages, the signs, the words that belong to the sums
 tests/<same folders>/   tests/e2e/ runs in a browser; tests/tooling/ guards the rules below
 tools/                  the checks of pips-engine, and pictures.mjs
@@ -55,13 +56,16 @@ Checked by `tests/tooling/`:
 - `core/` and `shared/` import only themselves: no DOM, no Three.js, no `Math.random()`. The dice come in as an argument.
 - `render/`, `audio/` and `platform/` do not import each other. Only `main.js` and `app/` import everything.
 - A folder in `ui/` uses itself, `ui/base/`, `i18n/`, `core/` (the types and pure functions), `shared/`, `contracts.js` and the engine's `ui/`.
-- Only `platform/store.js` touches `localStorage`, and nobody clears it.
+- No file of this game names `localStorage`: only `platform/store.js` asks the engine's store for it, and nobody clears it.
+- `platform/` imports the engine's `platform/`.
 - No file in `src/` over 400 lines.
 
 **Messages:** each feature has its own `messages.js`; Dutch and English there, `messages-{west,middle,asia}.js` for the others where one file would pass 400 lines. **Styles:** each feature its own CSS file. **Browser tests** find buttons by `data-key`, never by text.
 
 ## 4. The save
-Key `pip-post.v1`, with `pip-post.v1.backup`; the text of a copy names the game (`pips-post`), and the name is part of its checksum.
+Key `pip-post.v1`, with `pip-post.v1.backup`. The storing, the backup, the copy, putting back and starting again are the engine's (`platform/store.js`); `src/platform/store.js` says what is in the save. A text is `{ game: 'pips-post', version, checksum, data }`, and the name is part of the checksum.
+
+Saves and copies from before the engine's store were `{ game, version, data, seal }`. They are read as they are (`beforeEnvelopes`), and written in the new form at the next change. `tests/platform/old-saves.json` holds four of them; never write that file anew.
 
 | Field | |
 | --- | --- |
@@ -72,8 +76,8 @@ Key `pip-post.v1`, with `pip-post.v1.backup`; the text of a copy names the game 
 | `muted: true` | Sound starts off |
 | `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday` | The settings and today's counters, as in Penguins |
 
-- Only `app/state.js` calls the store. Never raise `VERSION` on its own: a new field needs no new version, but a line in `sanitize()`, `app/merge-saves.js` and `reset()`, with a test each.
-- Two tabs: `stamps` are put together, `rounds` takes the higher number, `kept` is taken for each step from the tab that changed it.
+- Only `app/state.js` stores the save (pips-engine's `app/state.js` with this game's `chose`, `keepSums` and `finished`); `app/menus.js` hands the engine's menus the store's copy, put back and start again. Never raise `VERSION` on its own: a new field needs no new version, but a line in `sanitize()`, with a test, and one in `fresh` when starting again empties it. A field that two tabs may both add to also needs a line in `app/merge-saves.js`.
+- Two tabs: `stamps` are put together, `rounds` takes the higher number (after starting again in one tab, only what the other played since), `kept` is taken for each step from the tab that changed it, and today's play time is added up. Every other field goes to the tab that changed it.
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
@@ -87,6 +91,8 @@ Key `pip-post.v1`, with `pip-post.v1.backup`; the text of a copy names the game 
 | Trees, houses far off, painted land | A game takes what its places are made with |
 | Music, effects, reading aloud | A game takes the sound |
 | Settings, grown-ups corner, dialogs, the update bar | A game takes the shared screens; A game takes the update bar |
+| The save, its copy, two tabs | A game takes the save; A game takes the platform and app parts |
+| State, preferences, loop, play time, what lies over the game (`app/around.js`), the back button | A game takes the state and the menus |
 | Ring and tick | A game answers |
 
 **Pip's Penguins** (MIT, same author), commit `05f6a7b062d929ef2c05592ddfd53f766ac1648a`. The tasks say which files to copy from it. Do not take anything of floes, penguins, water, guests, levels, the map or the board buttons.

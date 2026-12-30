@@ -56,7 +56,7 @@ While you wait, go on with a task that does not need the answer.
 | [T26](tasks/T26-release.md) | Release to `main` | all | says that it may go |
 
 ## What is done
-T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over and are still open.** A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them and **come before T15**; R01 is done. T10 and T13 can be done beside them: T10 is in another repository, and T13 comes after R02.
+T01 to T09, T11, T12 and T14 are done. **T10 and T13 were passed over and are still open.** A check of the finished tasks on 2026-12-30 found faults that their own tests did not see; R01 to R04 mend them and **come before T15**; R01 and R02 are done. T10 and T13 can be done beside them: T10 is in another repository, and T13 can start now that R02 is done.
 
 Two agents can work side by side when their tasks touch other files. `src/main.js`, `src/contracts.js` and `src/app/` have one owner at a time.
 
