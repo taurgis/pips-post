@@ -1,5 +1,7 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { manifest, offline } from 'pips-engine/page/install.mjs';
+import { unsupportedPlugin } from 'pips-engine/page/plugin.mjs';
 import { privacy } from './tools/privacy/plugin.mjs';
 
 export default defineConfig({
@@ -18,43 +20,31 @@ export default defineConfig({
   },
   plugins: [
     privacy(),
+    // The script for a browser that is too old, written into the build.
+    unsupportedPlugin('Post'),
     VitePWA({
       // 'prompt': a new version waits, so a child is never reloaded in the middle of a round.
       registerType: 'prompt',
       injectRegister: null,
       includeManifestIcons: false,
       manifest: {
-        // Resolved against the origin, which the other Pip games share: keep the folder in it.
-        id: '/pips-post/',
-        name: "Pip's Post",
-        short_name: "Pip's Post",
-        lang: 'en',
-        dir: 'ltr',
-        description: 'Sums for children, one letter at a time. No ads, no tracking, plays offline.',
-        start_url: './',
-        scope: './',
-        display: 'standalone',
-        orientation: 'any',
-        background_color: '#bfe9f8',
-        theme_color: '#bfe9f8',
-        prefer_related_applications: false,
-        launch_handler: { client_mode: 'focus-existing' },
+        ...manifest({
+          folder: 'pips-post',
+          name: "Pip's Post",
+          shortName: "Pip's Post",
+          description: 'Sums for children, one letter at a time. No ads, no tracking, plays offline.',
+          colour: '#bfe9f8',
+        }),
         categories: ['education', 'games', 'kids'],
+        // One maskable icon until the icons are drawn (T20).
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2,webp,txt}'],
-        globIgnores: ['**/node_modules/**/*', '**/icons/**'],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/privacy\.html$/],
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-      },
+      // The privacy page is a page of its own, not an address inside the game.
+      workbox: offline({ denylist: [/privacy\.html$/] }),
     }),
   ],
 });

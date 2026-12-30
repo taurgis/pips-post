@@ -49,6 +49,6 @@
       }
     }
   ],
-  // public/unsupported.js is ES5 on purpose; tools/compat-lint.mjs checks it.
+  // public/ holds files that are served as they are.
   "ignorePatterns": ["dist/**", "dev-dist/**", "node_modules/**", "docs/**", "public/**", "tools/*.html"]
 }
