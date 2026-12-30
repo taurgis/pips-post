@@ -232,7 +232,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
       if (found.who === 'pip') pip.poke(found.side);
       // On his way he only looks up.
       if (trip) return found.who;
-      if (found.who === 'house') taps.start(rows[0].home(1), look, calm);
+      if (found.who === 'house') taps.start(rows[0].home(1), look, true, calm);
       else {
         const does = found.who === 'box' ? 'post' : greet.answer();
         if (does === 'post') post(onPosted);
@@ -240,8 +240,8 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
       }
       return found.who;
     },
-    poke(place) {
-      if (slide >= 1) taps.start(rows[0].home(place), look, calm);
+    poke(place, right) {
+      if (slide >= 1) taps.start(rows[0].home(place), look, right, calm);
     },
     fit(next) {
       room = next;

@@ -8,6 +8,7 @@
  */
 
 import { createFields, isObject } from 'pips-engine/platform/save-fields.js';
+import { cleanLog } from 'pips-engine/platform/play-log.js';
 import { createStore } from 'pips-engine/platform/store.js';
 import { MOST_KEPT, ROUND_CHOICES } from '../core/round.js';
 import { practiceOf, STEPS, sumOf } from '../core/steps.js';
@@ -35,6 +36,8 @@ const fields = createFields({
  * @property {Record<string, string[]>} kept for each step, the sums to ask again (`keyOf`)
  * @property {string[]} stamps the steps with a stamp
  * @property {Record<string, number>} rounds how many rounds were finished. Never shown as a score
+ * @property {Record<string, string>} recent for each step, the last first tries (`addRecent`)
+ * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, four weeks
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
@@ -85,6 +88,9 @@ export function sanitize(input) {
     rounds: perStep(raw.rounds, (n) => (Number.isInteger(n) && n > 0 ? Math.min(n, 99999) : undefined)),
     // This game has always taken `muted: false` for sound on, with or without `soundChosen`.
     ...fields.settings({ ...raw, muted: raw.muted !== false, soundChosen: raw.soundChosen === true || raw.muted === false }),
+    // New fields go last: an old save has none of them, and keeps its checksum.
+    recent: perStep(raw.recent, (value) => (typeof value === 'string' && /^[01]{1,16}$/.test(value) ? value : undefined)),
+    playLog: cleanLog(raw.playLog),
   };
 }
 
@@ -109,5 +115,5 @@ export const {
   sanitize,
   beforeEnvelopes: isOld,
   // What starting again empties; the grown-up's choices and today's play time stay.
-  fresh: () => ({ step: '', kept: {}, stamps: [], rounds: {} }),
+  fresh: () => ({ step: '', kept: {}, stamps: [], rounds: {}, recent: {}, playLog: {} }),
 });

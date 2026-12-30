@@ -36,13 +36,13 @@ What happens in a round, from tap to next sum:
 ```text
 src/contracts.js        the types
 src/main.js             under 200 lines: makes the parts and connects them
-src/core/               steps, choices, round, picture, hint. Pure
+src/core/               steps, choices, round, recent, picture, hint. Pure
 src/app/                game (one round after another), screens (which one is open), state (the save),
-                        menus (settings and cards), merge-saves (two tabs), address (a step in the link),
+                        menus (settings and cards), progress (what the grown-ups corner says), merge-saves (two tabs), address (a step in the link),
                         input (what a finger and a key do), button-sound, recovery and startup-error
                         (pips-engine's, with what differs here)
 src/render/scene/       StreetScene, row, ahead (the next village), houses (what a house is drawn with), letter, plate, trip (Pip's walk), fit (the camera),
-                        bag (everything once before anything comes again), tap, tap-fx, bits (a touched house)
+                        bag (everything once before anything comes again), tap, tap-fx, bits (a picked house)
 src/render/boxes/       the letter boxes, each on its own; kit.js holds what they are made with
 src/render/places/      what each area looks like: village, town and city, each with what stands far off; index.js says which area gets which.
                         villages/ has fifteen more villages, shapes.js the shapes of their streets, pick.js chooses both for a round
@@ -82,6 +82,8 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 | `kept: { [step]: string[] }` | Sums to ask again, as `keyOf` gives them (`"times 7 8"`), twelve a step at most. Read back with `sumOf`, which refuses anything else |
 | `stamps: string[]` | Steps with a stamp |
 | `rounds: { [step]: number }` | Rounds finished, only to know which steps were ever done. Never shown as a score |
+| `recent: { [step]: string }` | The last sixteen first tries of a step, `1` right at once and `0` not (`core/recent.js`). For "How it is going" only |
+| `playLog: { [day]: [seconds, rounds] }` | The days before today, four weeks (the engine's `platform/play-log.js`) |
 | `muted: true` | Sound starts off |
 | `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday` | The settings and today's counters, as in Penguins |
 
@@ -90,7 +92,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.44.0, `65c7e77d71d9182f1db73c81aadd0940607b7f33` (moved in T11, T10, R04 and T28). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.46.0, `3f7dfa029c685c1b30965f727c85c699e5c3452d` (moved in T11, T10, R04, T28 and for the page "How it is going"). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |

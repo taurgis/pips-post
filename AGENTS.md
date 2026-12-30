@@ -3,7 +3,7 @@
 An arithmetic app for children of about 6 to 9. Read [`START-HERE.md`](START-HERE.md) first. Work goes by the tasks of [`docs/plan.md`](docs/plan.md): one at a time, each with its own file in `docs/tasks/`. Read this file, then that task, then what the task names. These rules hold for every agent and every model.
 
 ## The engine
-Much of the code comes from [pips-engine](https://github.com/taurgis/pips-engine), which the Pip games share; `package.json` pins the commit (version 0.44.0; T28 moved it for Pip's ways of posting). The skill `using-pips-engine` (in `.agents/skills/`, and in `.claude/skills/` for Claude Code) says what comes from it and where a change belongs: read it before you touch anything that imports from `pips-engine`. Look in `node_modules/pips-engine/` for what this game has. **When the engine has it, take it:** never write or copy it here. Never edit `node_modules/`, and move the pin only when a task says so.
+Much of the code comes from [pips-engine](https://github.com/taurgis/pips-engine), which the Pip games share; `package.json` pins the commit (version 0.46.0; moved for the page "How it is going"). The skill `using-pips-engine` (in `.agents/skills/`, and in `.claude/skills/` for Claude Code) says what comes from it and where a change belongs: read it before you touch anything that imports from `pips-engine`. Look in `node_modules/pips-engine/` for what this game has. **When the engine has it, take it:** never write or copy it here. Never edit `node_modules/`, and move the pin only when a task says so.
 
 The skill is installed from the engine with [forward-nexus](https://www.npmjs.com/package/forward-nexus): do not edit it here. `npx forward-nexus@3 update -y` takes the newest text.
 

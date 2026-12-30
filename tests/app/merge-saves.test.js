@@ -58,3 +58,12 @@ test('play time of two tabs adds up', () => {
   const merged = mergeSaves(save({ playToday: today(100, 1) }), save({ playToday: today(160, 2) }), save({ playToday: today(130, 1) }));
   assert.deepEqual(merged.playToday, today(190, 2));
 });
+
+test('the last tries go to the tab that changed the step, and the days of both tabs stay', () => {
+  const base = save({ recent: { 'plus-10': '1' }, playLog: { '2026-12-27': [60, 1] } });
+  const ours = save({ recent: { 'plus-10': '11' }, playLog: { '2026-12-27': [60, 1], '2026-12-28': [90, 1] } });
+  const theirs = save({ recent: { 'plus-10': '1', 'times-5': '0' }, playLog: { '2026-12-27': [60, 1] } });
+  const merged = mergeSaves(base, ours, theirs);
+  assert.deepEqual(merged.recent, { 'plus-10': '11', 'times-5': '0' });
+  assert.deepEqual(Object.keys(merged.playLog), ['2026-12-27', '2026-12-28']);
+});

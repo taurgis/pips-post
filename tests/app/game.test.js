@@ -179,14 +179,14 @@ test('a tried answer is not taken twice by a number key', () => {
   // Now the number key for that same place does nothing.
   const before = play.said.length;
   play.game.key(String(wrongPlace + 1));
-  assert.deepEqual(play.names().slice(before), ['street.poke'], 'the tried place is ignored, only its house answers the finger');
+  assert.deepEqual(play.said.slice(before), [['street.poke', wrongPlace, false]], 'the tried place is ignored, its house says no again');
   // But a different place still works.
   const otherPlace = [0, 1, 2].find((p) => p !== wrongPlace);
   play.game.key(String(otherPlace + 1));
   assert.equal(play.said.at(-1)[1], otherPlace, 'the other place was given');
 });
 
-test('a tapped house answers the same way, right or wrong, and before anything else', () => {
+test('a picked house hears whether it was the one, before anything else happens on the street', () => {
   for (const wanted of [true, false]) {
     const play = setUp();
     play.game.start('plus-10', 'pick');
@@ -194,16 +194,16 @@ test('a tapped house answers the same way, right or wrong, and before anything e
     const place = options.findIndex((n) => (n === sum.answer) === wanted);
     const before = play.said.length;
     play.game.house(place);
-    assert.deepEqual(play.said[before], ['street.poke', place]);
+    assert.deepEqual(play.said.slice(before).find(([name]) => name.startsWith('street.')), ['street.poke', place, wanted]);
   }
 });
 
-test('a typed answer wakes the one house', () => {
+test('the one house hears it too when the answer is typed', () => {
   const play = setUp();
   play.game.start('plus-10', 'type');
   const before = play.said.length;
   for (const key of [...String(play.letter().sum.answer), 'ok']) play.game.key(key);
-  assert.ok(play.names().slice(before).includes('street.poke'));
+  assert.deepEqual(play.said.slice(before).find(([name]) => name === 'street.poke'), ['street.poke', 0, true]);
 });
 
 test('what Pip brings for a round that was left is ignored', () => {
@@ -310,4 +310,19 @@ test('the number picked with the step is remembered, and going on does nothing d
   const asked = play.said.length;
   play.game.further();
   assert.equal(play.said.length, asked);
+});
+
+test('only the first try of a letter counts for how a step goes', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'pick');
+  const { sum, options } = play.letter();
+  const missed = options.findIndex((value) => value !== sum.answer);
+  play.game.answer(options[missed], missed);
+  assert.equal(play.state.save.recent['plus-10'], '0');
+  right(play);
+  play.arrive();
+  assert.equal(play.state.save.recent['plus-10'], '0', 'the second try says nothing');
+  right(play);
+  play.arrive();
+  assert.equal(play.state.save.recent['plus-10'], '01');
 });
