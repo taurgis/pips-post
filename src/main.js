@@ -129,7 +129,7 @@ async function start() {
 
   // A test may hand in dice of its own.
   const hook = /** @type {any} */ (window).__PIP_TEST__;
-  const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, playTime, onRoom: () => screens.fit(), sfx: audio.sfx });
+  const game = createGame({ ui, street, state, dice: hook?.dice ?? Math.random, playTime, onRoom: () => screens.fit(), sfx: audio.sfx, music: (area) => audio.scene(area) });
 
   screens = createScreens({
     home: homeUi,

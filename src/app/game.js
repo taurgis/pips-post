@@ -17,9 +17,10 @@ const DIGITS = 4;
  * @param {() => number} parts.dice a number from 0 up to 1
  * @param {ReturnType<typeof import('pips-engine/app/play-time.js').createPlayTime>} [parts.playTime] counts the time a round is open
  * @param {(name: string) => void} [parts.sfx] plays a sound of audio/effects.js
+ * @param {(area: string) => void} [parts.music] plays the music of an area
  * @param {() => void} [parts.onRoom] the buttons left another part of the screen free
  */
-export function createGame({ ui, street, state, dice, playTime, onRoom = () => {}, sfx = () => {} }) {
+export function createGame({ ui, street, state, dice, playTime, onRoom = () => {}, sfx = () => {}, music = () => {} }) {
   /** @type {import('../contracts.js').Round | null} */
   let round = null;
   let typed = '';
@@ -111,6 +112,8 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
     round = startRound(step, { way, dice, kept: state.save.kept });
     ui.setStep(step);
     street.setArea(areaOf(step));
+    // Here and not at the button: "Next step" on the end card may cross into another area too.
+    music(areaOf(step));
     ask();
   }
 

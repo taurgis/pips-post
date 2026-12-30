@@ -14,9 +14,10 @@ function setUp(seed = 5, playTime = undefined) {
   const ui = note('ui', ['ask', 'type', 'right', 'wrong', 'help', 'end', 'setStep']);
   const state = newState();
   const heard = [];
-  const game = createGame(/** @type {any} */ ({ ui, street, state, playTime, dice: dice(seed), sfx: (name) => { heard.push(name); } }));
+  const music = [];
+  const game = createGame(/** @type {any} */ ({ ui, street, state, playTime, dice: dice(seed), sfx: (name) => { heard.push(name); }, music: (area) => { music.push(area); } }));
   return {
-    game, heard, said, state,
+    game, heard, music, said, state,
     letter: () => { const { round } = game.now(); return round.letters[round.at]; },
     /** Pip is back. */
     arrive() { const done = arrive; arrive = null; done(); },
@@ -63,6 +64,18 @@ test('right, wrong, a letter in the box and the end of a round each have a sound
   }
   assert.deepEqual(play.heard.slice(-3), ['right', 'letter', 'done']);
   assert.ok(play.heard.every((name) => name in SOUNDS));
+});
+
+test('the music is that of the area of the round, also after "Next step" into another area', () => {
+  const play = setUp();
+  // The last step of the Village, then the first of the Town.
+  play.game.start('fill-20', 'pick');
+  for (let i = 0; i < 8; i += 1) {
+    right(play);
+    play.arrive();
+  }
+  play.game.next();
+  assert.deepEqual(play.music, ['village', 'town']);
 });
 
 test('after a good round the next step is offered, and it can be taken', () => {

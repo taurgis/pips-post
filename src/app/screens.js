@@ -4,7 +4,6 @@
  * Gets everything handed in, so a test runs it without a page.
  */
 
-import { areaOf } from '../core/steps.js';
 import { limitReached } from '../shared/play-time.js';
 
 /**
@@ -15,7 +14,7 @@ import { limitReached } from '../shared/play-time.js';
  * @param {{ start(step: string, way: import('../contracts.js').Way, turns?: import('../contracts.js').InARow): void, leave(): void }} parts.game one round after another
  * @param {{ home(): void, next(numbers: number[] | null): void, fit(room: import('../contracts.js').Room): void }} parts.street the 3D picture
  * @param {ReturnType<typeof import('./state.js').createState>} parts.state the save
- * @param {{ scene(name: string): void }} parts.audio the music
+ * @param {{ scene(name: string): void }} parts.audio the music of the start screen; a round picks its own (game.js)
  * @param {(again: () => void) => void} parts.tired says that today's time is used up; `again` is what was asked for
  * @param {() => void} parts.onRoom the open screen left another part free
  * @param {() => void} [parts.onRound] a round starts: playing without answering the question about sound is a no
@@ -62,7 +61,6 @@ export function createScreens({
     leaveRound ??= onLayer('round', showHome);
     home.hide();
     play.show();
-    audio.scene(areaOf(step));
     game.start(step, way, turns);
     fit();
   }
