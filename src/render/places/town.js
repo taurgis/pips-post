@@ -2,6 +2,7 @@
 
 import { blob, cyl, merge, slab, soft } from 'pips-engine/look/geo.js';
 import { block } from './block.js';
+import { skyline } from './skyline.js';
 
 const walls = ['#e9b38f', '#f2d9a6', '#b9d3d8', '#e8a79a', '#d5dfb0', '#d9c3e6'];
 const roofs = ['#8a4a3a', '#5d7f96', '#a35d3f', '#4f7d74', '#7a5f9c', '#8a4a3a'];
@@ -64,21 +65,8 @@ const tub = ([x, z], i) => [
 /** A low row behind the houses. */
 const TUBS = [-9.8, -8.4, -7, -5.6, 5.6, 7, 8.4, 9.8].map((x) => [x, -4.2]);
 
-/** Far behind: x, wide, high and a pale colour. */
-const FAR = [
-  [-4.6, 2.7, 1.7, '#e6d0c4'], [-1.7, 2.8, 2.3, '#e9e2cb'], [1.3, 2.9, 1.9, '#d3e0e2'],
-  [4.3, 2.8, 2.4, '#e6cdc9'], [7.2, 2.7, 1.8, '#dde3cf'],
-];
+/** Where the houses across the street stand. */
 const FAR_Z = -6.6;
-
-/** One block far off: a flat front with a stepped top and its windows. */
-const far = ([x, wide, high, colour]) => [
-  flat([x, high / 2, FAR_Z], [wide - 0.04, high, 0.3], colour),
-  flat([x, high + 0.14, FAR_Z], [wide * 0.6, 0.28, 0.3], colour),
-  flat([x, high + 0.4, FAR_Z], [wide * 0.28, 0.24, 0.3], colour),
-  ...[-0.28, 0, 0.28].flatMap((at) => [0.45, 0.78]
-    .map((up) => flat([x + at * wide, up * high, FAR_Z + 0.17], [0.32, 0.4, 0.01], '#f6f3ea'))),
-];
 
 /** Where the canal begins and ends, seen from the houses. */
 const NEAR = 3.55;
@@ -86,7 +74,7 @@ const OVER = 5.75;
 const SETTS = ['#c9bda2', '#e5dcc8', '#cfc4ac'];
 
 /** Rows of cobbles on both quays: always the same, as a stone does not move. */
-const cobbles = [2.92, 3.22, 6.2, 6.6, 7].flatMap((z, row) => Array.from({ length: 31 }, (_, i) => flat(
+const cobbles = [2.92, 3.22, 6.2].flatMap((z, row) => Array.from({ length: 31 }, (_, i) => flat(
   [-8 + i * 0.52 + (row % 2) * 0.26, 0.004, z],
   [0.4, 0.008, 0.2],
   SETTS[(i * 2 + row) % 3],
@@ -130,7 +118,7 @@ const ground = () => merge([
   ...boat(-6.4, 4.75),
   ...[-3.4, 3.4, -7.2, 7.2].flatMap(lamp),
   ...TUBS.flatMap(tub),
-  ...FAR.flatMap(far),
+  ...skyline(FAR_Z),
 ]);
 
 /** @type {import('./village.js').Place} */
