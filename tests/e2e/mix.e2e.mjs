@@ -1,0 +1,48 @@
+/** Several steps mixed, at four sizes: tick, play, and the ticks are there again. */
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PHONE, SIDEWAYS, SMALL, TABLET, key, serveGame, shot, still } from './game.mjs';
+
+const open = serveGame();
+const pressed = (page, name) => page.getAttribute(key(name), 'aria-pressed');
+/** At a child's pace: the series drops a second tap that comes too soon (`ghost-taps.js`). */
+const tap = async (page, name) => {
+  await page.locator(key(name)).scrollIntoViewIfNeeded();
+  await page.tap(key(name));
+  await page.waitForTimeout(500);
+};
+
+describe('mixing', { concurrency: 4 }, () => {
+  for (const size of [SMALL, PHONE, SIDEWAYS, TABLET]) {
+    test(`at ${size.width}x${size.height}`, async () => {
+      const { page, problems } = await open(size, 'times-5');
+      await still(page);
+      await tap(page, 'choose');
+      await tap(page, 'mix');
+      // Nothing comes along unasked, and without a tick Play does nothing.
+      assert.equal(await pressed(page, 'step-times-5'), 'false');
+      assert.equal(await page.getAttribute(key('play-mix'), 'aria-disabled'), 'true');
+      await page.tap(key('play-mix'), { force: true });
+      await page.waitForTimeout(500);
+      await tap(page, 'all-village');
+      assert.equal(await pressed(page, 'step-minus-20'), 'true');
+      await tap(page, 'all-village');
+      assert.equal(await pressed(page, 'step-minus-20'), 'false');
+      for (const id of ['plus-100', 'times-5', 'divide-2-5-10']) await tap(page, `step-${id}`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+      await shot(page, `mix-${size.width}x${size.height}`);
+      await tap(page, 'play-mix');
+      await page.waitForSelector('.choose', { state: 'detached' });
+      assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.game.now().round.step), 'plus-100+times-5+divide-2-5-10');
+      await still(page);
+      await tap(page, 'choose');
+      assert.equal(await pressed(page, 'step-times-5'), 'true');
+      // One kind again: a tap on a step starts it.
+      await tap(page, 'mix');
+      await tap(page, 'step-plus-10');
+      assert.equal(await page.evaluate(() => /** @type {any} */ (window).__pip.game.now().round.step), 'plus-10');
+      assert.deepEqual(problems, []);
+      await page.close();
+    });
+  }
+});

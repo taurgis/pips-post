@@ -232,3 +232,18 @@ test('Pip does not cheer when the round used up the day', () => {
     assert.equal(play.said.at(-1)[4], rest);
   }
 });
+
+test('a mix is played to the end: no next step, no stamp, and no step counts a round', () => {
+  const play = setUp();
+  play.game.start('plus-20+times-5', 'type');
+  assert.deepEqual(play.said.find(([name]) => name === 'street.setArea'), ['street.setArea', 'town']);
+  for (let i = 0; i < 8; i += 1) {
+    right(play);
+    play.arrive();
+  }
+  const [name, result, , next] = play.said.at(-1);
+  assert.deepEqual([name, result.first, next], ['ui.end', 8, null]);
+  assert.deepEqual([play.state.save.step, play.state.save.rounds, play.state.save.stamps], ['plus-20+times-5', {}, []]);
+  play.game.again();
+  assert.equal(play.game.now().round.step, 'plus-20+times-5');
+});

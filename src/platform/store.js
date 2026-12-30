@@ -10,7 +10,7 @@
 import { createFields, isObject } from 'pips-engine/platform/save-fields.js';
 import { createStore } from 'pips-engine/platform/store.js';
 import { MOST_KEPT } from '../core/round.js';
-import { STEPS, stepOf, sumOf } from '../core/steps.js';
+import { practiceOf, STEPS, sumOf } from '../core/steps.js';
 import { LOCALE_IDS } from '../i18n/index.js';
 import { BREAK_CHOICES, LIMIT_CHOICES } from '../shared/play-time.js';
 import { DEFAULT_VOLUMES, QUALITY_CHOICES } from '../shared/settings.js';
@@ -29,7 +29,7 @@ const fields = createFields({
 
 /**
  * @typedef {Object} Save
- * @property {string} step what was practised last; '' on the first visit
+ * @property {string} step what was practised last, a step or a mix (`practiceOf`); '' on the first visit
  * @property {import('../contracts.js').Way} way how it was answered
  * @property {Record<string, string[]>} kept for each step, the sums to ask again (`keyOf`)
  * @property {string[]} stamps the steps with a stamp
@@ -75,7 +75,8 @@ export function sanitize(input) {
   // A save from before the engine's store arrives with its envelope: `isOld` has checked its seal.
   const raw = 'seal' in outer ? (isObject(outer.data) ? outer.data : {}) : outer;
   return {
-    step: stepOf(raw.step) ? raw.step : '',
+    // Also a mix in another order, or with a step that is no longer there.
+    step: typeof raw.step === 'string' ? practiceOf(raw.step.split('+')) : '',
     way: raw.way === 'type' ? 'type' : 'pick',
     kept: perStep(raw.kept, keptList),
     stamps: STEPS.map(({ id }) => id).filter((id) => Array.isArray(raw.stamps) && raw.stamps.includes(id)),

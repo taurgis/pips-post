@@ -25,6 +25,7 @@ export default {
       'times-10-100': 'Times 10 and times 100',
       'plus-1000': 'Plus up to 1000',
       'minus-1000': 'Minus up to 1000',
+      mixed: 'Mixed',
     },
     sum: {
       rest: 'r',
@@ -69,6 +70,7 @@ export default {
       'times-10-100': 'Maal 10 en maal 100',
       'plus-1000': 'Plus tot 1000',
       'minus-1000': 'Min tot 1000',
+      mixed: 'Door elkaar',
     },
     sum: {
       rest: 'rest',

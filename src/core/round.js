@@ -3,7 +3,7 @@
  * No clock, no lives, and nothing is ever taken away.
  */
 import { choices } from './choices.js';
-import { keyOf, stepOf, sumOf } from './steps.js';
+import { keyOf, stepsOf, sumOf } from './steps.js';
 
 // Only the tests take these from here.
 // fallow-ignore-next-line unused-export
@@ -18,15 +18,15 @@ export const MOST_KEPT = 12;
 
 /**
  * @typedef {'pick'|'type'} Way  tap one of three, or type it
- * @typedef {{ sum: import('./steps.js').Sum, options: number[]|null, back: boolean }} Letter
+ * @typedef {{ sum: import('./steps.js').Sum, options: number[]|null, back: boolean, step: string }} Letter  `step`: the step this sum is of
  * @typedef {Object} Round
- * @property {string} step its id in steps.js
+ * @property {string} step what is practised: a step, or a mix of them (`practiceOf` in steps.js)
  * @property {Way} way how it is answered
  * @property {Letter[]} letters eight, and at the end those that come back
  * @property {number} at        which letter is next
  * @property {number} misses    at this letter
  * @property {number} first     how many of the eight were right at once
- * @property {string[]} kept    sums to ask again another time (`keyOf`), the oldest first
+ * @property {Record<string, string[]>} kept for each step of it, the sums to ask again another time (`keyOf`), the oldest first
  * @property {boolean} over all letters are brought
  */
 
@@ -39,31 +39,51 @@ const shuffle = (list, dice) => {
   return out;
 };
 
-const letter = (sum, way, dice, back = false) => ({ sum, options: way === 'pick' ? choices(sum, dice) : null, back });
+const letter = (sum, step, way, dice, back = false) => ({ sum, step, options: way === 'pick' ? choices(sum, dice) : null, back });
+
+/** Three of the same step after each other: that is no mix. */
+const threeAlike = (asked) => asked.some(({ step }, i) => i > 1 && step === asked[i - 1].step && step === asked[i - 2].step);
+
+/** In an order of the dice. A mix changes often: only that makes a child look at the sign. */
+function inOrder(asked, dice, mixed) {
+  let out = shuffle(asked, dice);
+  if (!mixed) return out;
+  for (let tries = 0; threeAlike(out) && tries < 100; tries++) out = shuffle(asked, dice);
+  return out;
+}
 
 /**
- * @param {string} stepId
- * @param {{ way: Way, dice: () => number, kept?: string[] }} options `kept`: what an earlier round of this step gave back
+ * @param {string} practice a step, or a mix: then every step gets as many of the eight sums, or one more
+ * @param {{ way: Way, dice: () => number, kept?: Record<string, string[]> }} options `kept`: what earlier rounds gave back, for each step
  * @returns {Round}
  */
-export function startRound(stepId, { way, dice, kept = [] }) {
-  const step = stepOf(stepId);
-  const sums = kept.map(sumOf).filter(Boolean).slice(0, FROM_BEFORE);
-  const have = new Set(sums.map(keyOf));
-  for (let tries = 0; sums.length < LETTERS && tries < 1000; tries++) {
-    const sum = step.sum(dice);
-    if (have.has(keyOf(sum))) continue;
+export function startRound(practice, { way, dice, kept = {} }) {
+  const steps = shuffle(stepsOf(practice), dice);
+  /** @type {{ sum: import('./steps.js').Sum, step: string }[]} */
+  const asked = [];
+  const have = new Set();
+  const add = (step, sum) => {
+    if (!sum || have.has(keyOf(sum))) return;
     have.add(keyOf(sum));
-    sums.push(sum);
+    asked.push({ sum, step });
+  };
+  // Those of before first, the oldest of each step in turn.
+  for (let i = 0; i < MOST_KEPT; i++) {
+    for (const { id } of steps) if (asked.length < FROM_BEFORE) add(id, sumOf(kept[id]?.[i] ?? ''));
+  }
+  const many = (id) => asked.filter(({ step }) => step === id).length;
+  for (let tries = 0; asked.length < LETTERS && tries < 1000; tries++) {
+    const step = steps.reduce((least, other) => (many(other.id) < many(least.id) ? other : least));
+    add(step.id, step.sum(dice));
   }
   return {
-    step: stepId,
+    step: practice,
     way,
-    letters: shuffle(sums, dice).map((sum) => letter(sum, way, dice)),
+    letters: inOrder(asked, dice, steps.length > 1).map(({ sum, step }) => letter(sum, step, way, dice)),
     at: 0,
     misses: 0,
     first: 0,
-    kept: [...kept],
+    kept: Object.fromEntries(steps.map(({ id }) => [id, [...(kept[id] ?? [])]])),
     over: false,
   };
 }
@@ -82,6 +102,8 @@ export function startRound(stepId, { way, dice, kept = [] }) {
 export function answer(round, value, dice) {
   const now = round.letters[round.at];
   const key = keyOf(now.sum);
+  const mine = round.kept[now.step];
+  const keep = (list) => ({ ...round.kept, [now.step]: list });
   if (value === now.sum.answer) {
     const atOnce = round.misses === 0 && !now.back;
     const at = round.at + 1;
@@ -92,7 +114,7 @@ export function answer(round, value, dice) {
         at,
         misses: 0,
         first: round.first + (atOnce ? 1 : 0),
-        kept: atOnce ? round.kept.filter((k) => k !== key) : round.kept,
+        kept: atOnce ? keep(mine.filter((k) => k !== key)) : round.kept,
         over: at === round.letters.length,
       },
     };
@@ -105,14 +127,14 @@ export function answer(round, value, dice) {
     round: {
       ...round,
       misses,
-      letters: back < MOST_BACK && !now.back ? [...round.letters, letter(now.sum, round.way, dice, true)] : round.letters,
-      kept: [...round.kept.filter((k) => k !== key), key].slice(-MOST_KEPT),
+      letters: back < MOST_BACK && !now.back ? [...round.letters, letter(now.sum, now.step, round.way, dice, true)] : round.letters,
+      kept: keep([...mine.filter((k) => k !== key), key].slice(-MOST_KEPT)),
     },
   };
 }
 
-/** What the card at the end may say. `stamp`: eight at once and typed, a real achievement. `ready`: the next step may be offered. */
+/** What the card at the end may say. `stamp`: eight at once of one step, and typed, a real achievement. `ready`: the next step may be offered. */
 export function outcome(round) {
   const all = round.first === LETTERS;
-  return { first: round.first, of: LETTERS, stamp: all && round.way === 'type', ready: round.first >= LETTERS - 1 };
+  return { first: round.first, of: LETTERS, stamp: all && round.way === 'type' && stepsOf(round.step).length === 1, ready: round.first >= LETTERS - 1 };
 }

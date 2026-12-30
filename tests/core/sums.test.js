@@ -130,7 +130,7 @@ test('eight different sums, and a round without mistakes', () => {
       const { round, asked } = play(startRound(step.id, { way, dice: roll }), roll);
       assert.equal(new Set(asked).size, LETTERS);
       assert.deepEqual(outcome(round), { first: 8, of: 8, stamp: way === 'type', ready: true });
-      assert.deepEqual(round.kept, []);
+      assert.deepEqual(round.kept, { [step.id]: [] });
     }
 });
 
@@ -140,7 +140,7 @@ test('a sum that went wrong comes back once at the end, three at most', () => {
   assert.equal(one.asked.length, 9);
   assert.equal(one.asked[8], one.asked[2]);
   assert.equal(outcome(one.round).first, 7);
-  assert.deepEqual(one.round.kept, [one.asked[2]]);
+  assert.deepEqual(one.round.kept, { 'plus-20': [one.asked[2]] });
   const all = play(startRound('times-all', { way: 'type', dice: roll }), roll, () => 1);
   assert.equal(all.asked.length, LETTERS + MOST_BACK);
   assert.equal(outcome(all.round).first, 0);
@@ -149,10 +149,10 @@ test('a sum that went wrong comes back once at the end, three at most', () => {
 test('what went wrong before is asked again, and goes when it is right at once', () => {
   const roll = dice(3);
   const kept = ['times 7 8', 'times 6 7', 'times 9 6', 'times 4 8'];
-  const { round, asked } = play(startRound('times-all', { way: 'type', dice: roll, kept }), roll);
+  const { round, asked } = play(startRound('times-all', { way: 'type', dice: roll, kept: { 'times-all': kept } }), roll);
   for (const key of kept.slice(0, 3)) assert.ok(asked.includes(key));
-  assert.ok(round.kept.every((key) => key === 'times 4 8'));
-  let long = startRound('times-all', { way: 'type', dice: roll, kept: Array.from({ length: MOST_KEPT }, (_, i) => `times ${i + 1} 3`) });
+  assert.ok(round.kept['times-all'].every((key) => key === 'times 4 8'));
+  let long = startRound('times-all', { way: 'type', dice: roll, kept: { 'times-all': Array.from({ length: MOST_KEPT }, (_, i) => `times ${i + 1} 3`) } });
   long = answer(long, -1, roll).round;
-  assert.equal(long.kept.length, MOST_KEPT);
+  assert.equal(long.kept['times-all'].length, MOST_KEPT);
 });
