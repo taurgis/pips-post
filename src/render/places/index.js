@@ -2,6 +2,8 @@
 
 import { city } from './city.js';
 import { town } from './town.js';
+import { TOWN_LOOKS } from './town-looks.js';
+import { CITY_LOOKS } from './city-looks.js';
 import { village } from './village.js';
 import { beach } from './villages/beach.js';
 import { castle } from './villages/castle.js';
@@ -26,3 +28,12 @@ export const VILLAGES = {
   meadow: village, ghost: ghostVillage, farm, christmas, beach, mountains, igloos, desert,
   treehuts, mushrooms, sweets, castle, pirates, moon, circus, lanterns,
 };
+
+/** The Town along its canal and in its other looks. */
+export const TOWNS = { canal: town, ...TOWN_LOOKS };
+
+/** The City with its tram and in its other looks. */
+export const CITIES = { tram: city, ...CITY_LOOKS };
+
+/** The looks of each area. */
+export const LOOKS = { village: VILLAGES, town: TOWNS, city: CITIES };

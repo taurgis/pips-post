@@ -7,8 +7,8 @@ import { Mesh } from 'three';
 import { sceneryMaterial } from 'pips-engine/look/materials.js';
 import { createPip } from '../pip/Pip.js';
 import { framesOf, POSTINGS } from '../pip/posting.js';
-import { PLACE_OF, VILLAGES } from '../places/index.js';
-import { SHAPES } from '../places/shapes.js';
+import { LOOKS, PLACE_OF } from '../places/index.js';
+import { STREETS } from '../places/shapes.js';
 import { createAhead, shapesIn, streetJob } from './ahead.js';
 import { createBag } from './bag.js';
 import { createGlide, fitCamera } from './fit.js';
@@ -49,8 +49,8 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
   let now = first;
   const ahead = createAhead();
   const start = ahead.first(first);
-  let look = first === 'village' ? VILLAGES[start.village] : PLACE_OF[first];
-  let shape = SHAPES.row;
+  let look = LOOKS[first][start.village];
+  let shape = STREETS[first].row;
   /** The shapes of the one place that is shown. Sixteen villages may not fill an old iPad's memory. */
   let loaded = streetJob(look, shape, start.boxes).finish();
   /** Places that were left, until no house wears their shapes any more. */
@@ -190,12 +190,12 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
   return {
     setArea(area, village, form = 'row', boxes = FIRST) {
       now = area;
-      // Every round has other letter boxes, and in the Village another village and shape, unless a test says which.
+      // Every round has other letter boxes, another look of its area and another shape, unless a test says which.
       if (!village) {
         show(ahead.take(area));
         return;
       }
-      const [place, wanted] = [VILLAGES[village], SHAPES[form]];
+      const [place, wanted] = [LOOKS[area][village] ?? PLACE_OF[area], STREETS[area][form]];
       show({ look: place, shape: wanted, loaded: streetJob(place, wanted, boxes).finish() });
     },
     next: showNext,

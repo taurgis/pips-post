@@ -1,19 +1,20 @@
 /**
- * The thought over a wrong house, on the real screen: in every village and shape, the Town and the City, over
+ * The thought over a wrong house, on the real screen: in every look of every area and shape of street, over
  * any of the three houses and beside the one house, it is whole: clear of the number plate, inside the screen
  * and under no button, also while the house shakes its head. Over three houses it is under no card either,
  * and beside the one house on a tablet.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VILLAGES } from '../../src/render/places/index.js';
+import { CITIES, TOWNS, VILLAGES } from '../../src/render/places/index.js';
 import { SHAPES } from '../../src/render/places/shapes.js';
 import { key, letter, PHONE, serveGame, SIDEWAYS, still, TABLET } from './game.mjs';
 
 const open = serveGame();
 const PLACES = [
   ...Object.keys(VILLAGES).flatMap((village) => Object.keys(SHAPES).map((shape) => ['village', village, shape])),
-  ['town', null, null], ['city', null, null],
+  ...Object.keys(TOWNS).flatMap((town) => Object.keys(SHAPES).map((shape) => ['town', town, shape])),
+  ...Object.keys(CITIES).flatMap((city) => Object.keys(SHAPES).map((shape) => ['city', city, shape])),
 ];
 
 /**

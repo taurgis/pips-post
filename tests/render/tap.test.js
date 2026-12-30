@@ -8,12 +8,10 @@ import assert from 'node:assert/strict';
 import { Group, PerspectiveCamera, Scene, Shape } from 'three';
 import { BURST_SHAPES } from 'pips-engine/feel/burst.js';
 import { BOXES } from '../../src/render/boxes/index.js';
-import { city } from '../../src/render/places/city.js';
-import { VILLAGES } from '../../src/render/places/index.js';
+import { CITIES, TOWNS, VILLAGES } from '../../src/render/places/index.js';
 import { TAPS, tapOf } from '../../src/render/places/taps.js';
-import { town } from '../../src/render/places/town.js';
 import { BITS } from '../../src/render/scene/bits.js';
-import { SHAPES } from '../../src/render/places/shapes.js';
+import { BLOCKS, SHAPES } from '../../src/render/places/shapes.js';
 import { streetJob } from '../../src/render/scene/ahead.js';
 import { PLACES } from '../../src/render/scene/row.js';
 import { MOVES, poseAt, RIGHT_MOVES, ROOM, within, WRONG_MOVES } from '../../src/render/scene/tap.js';
@@ -23,7 +21,12 @@ import { createTaps, lamp, lightShape, sizeOf, TAP_S, thought, THOUGHT } from '.
 let next = 0;
 const take6 = () => Array.from({ length: 6 }, () => Object.keys(BOXES)[next++ % 24]);
 
-const places = { ...VILLAGES, town, city };
+const places = { ...VILLAGES, town: TOWNS.canal, city: CITIES.tram };
+
+test('every look of the Town and the City answers as its area does', () => {
+  for (const look of Object.values(TOWNS)) assert.equal(tapOf(look), TAPS.town);
+  for (const look of Object.values(CITIES)) assert.equal(tapOf(look), TAPS.city);
+});
 
 test('every place has three glad answers, three moves of its own, and no two answers are alike', () => {
   for (const [name, place] of Object.entries(places)) assert.equal(tapOf(place), TAPS[name], name);
@@ -144,7 +147,7 @@ test('every shape and move that is named exists, and every light is a sound shap
 test('no house comes nearer to its neighbour than it stands, however it moves', () => {
   assert.equal(ROOM, (PLACES[1] - PLACES[0]) / 2);
   for (const [name, place] of Object.entries(places)) {
-    const forms = name === 'town' || name === 'city' ? [SHAPES.row] : Object.values(SHAPES);
+    const forms = Object.values(name === 'town' || name === 'city' ? BLOCKS : SHAPES);
     const tap = tapOf(place);
     for (const { spots, way } of forms) {
       const { houses, ground } = streetJob(place, { spots, way }, take6()).finish();

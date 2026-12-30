@@ -1,9 +1,15 @@
-/** @file The City: high houses with flat roofs and three rows of windows, a shop here and there, and a wide street. */
+/**
+ * @file The City: high houses with flat roofs and three rows of windows, a shop here and there. Here are its
+ * houses, what every City has on the ground, and its first look, with the tram. The others are in `city-looks.js`.
+ */
 
 import { blob, cyl, merge, slab, soft } from 'pips-engine/look/geo.js';
 import { block } from './block.js';
+import { banked } from './layouts.js';
 import { cityline } from './skyline-city.js';
 import { tram } from './tram.js';
+import { land } from './villages/parts.js';
+import { beside, WAYS } from './ways.js';
 
 const walls = ['#cfd9e6', '#f0cfae', '#c3dcd0', '#e6c1c6', '#dcd6ef', '#f3e4b8'];
 const roofs = ['#3f5f78', '#a3553f', '#3d7a6c', '#8b4c62', '#5b4f8c', '#8d6a2f'];
@@ -41,9 +47,9 @@ const home = () => [
 ];
 
 /** House number `kind`, 0 to 5. Its front is at z = 0.6; the plate goes between the first windows. */
-const house = (kind) => {
-  const wall = walls[kind];
-  const roof = roofs[kind];
+const houses = (paints, tiles) => (kind) => {
+  const wall = paints[kind];
+  const roof = tiles[kind];
   return merge([
     block([0, 1.6, 0], [2.33, 3.2, 1.2], 0.04, wall),
     // The flat roof with its edge, and on every other one a small room on top.
@@ -60,54 +66,64 @@ const house = (kind) => {
 };
 
 /** A slim tree in a square bed. */
-const tree = (x) => [
+export const tree = (x) => [
   flat([x, 0.08, -4.2], [0.7, 0.16, 0.7], '#9a8a78'),
   cyl({ c: [x, 0.42, -4.2], r: 0.07, len: 0.56, sides: 6 }, soft('#7a5a45')),
   blob({ c: [x, 1.18, -4.2], r: [0.36, 0.66, 0.36], seg: [10, 7] }, soft('#5fa877')),
 ];
 
-/** A street lamp with two heads, on the pavement. */
-const lamp = (x) => [
+/** Street lamps with two heads on the pavement, but not where the path goes. @param {import('./ways.js').Way} way */
+export const lamps = (way) => [-3.4, 3.4].filter((x) => beside(way, x, 3.02, 0.2)).flatMap((x) => [
   cyl({ c: [x, 0.66, 3.02], r: 0.05, len: 1.32, sides: 6 }, soft(METAL)),
   flat([x, 1.3, 3.02], [0.5, 0.05, 0.05], METAL),
   ...[-0.24, 0.24].map((at) => blob({ c: [x + at, 1.2, 3.02], r: [0.12, 0.11, 0.12], seg: [8, 5] }, soft('#ffe28a'))),
-];
+]);
 
-/** Where the road begins and ends, seen from the houses, and where the crossing is. */
-const NEAR = 3.5;
-const OVER = 6.3;
+/** Where what is before the pavement begins and ends, seen from the houses, and where the crossing is. */
+export const NEAR = 3.5;
+export const OVER = 6.3;
 const CROSSING = 1.5;
 /** Where the tram waits: left of the crossing. */
 const TRAM = -1.6;
 
-/** The road: tram rails, a crossing, a kerb on both sides and posts on the near one. */
-const road = () => [
+/** A kerb of stone on both sides. */
+export const kerbs = () => [NEAR, OVER].map((z) => flat([0, 0.04, z], [90, 0.08, 0.16], STONE));
+
+/** The road: tram rails, a crossing, a kerb on both sides and posts on the near one. @param {import('./ways.js').Way} way */
+const road = (way) => [
   flat([0, 0.012, (NEAR + OVER) / 2], [90, 0.01, OVER - NEAR], '#a49ea6'),
   ...[4.35, 4.95].map((z) => flat([0, 0.02, z], [90, 0.01, 0.07], '#6f6872')),
   ...Array.from({ length: 6 }, (_, i) => flat([CROSSING - 1.1 + i * 0.44, 0.026, (NEAR + OVER) / 2], [0.24, 0.01, OVER - NEAR - 0.36], '#fbf5e8')),
-  flat([0, 0.04, NEAR], [90, 0.08, 0.16], STONE),
-  flat([0, 0.04, OVER], [90, 0.08, 0.16], STONE),
-  ...[-6.8, -5.2, -3.6, -2, -0.4, 3.4, 5, 6.6, 8.2].map((x) => cyl({ c: [x, 0.2, NEAR - 0.16], r: 0.06, len: 0.3, sides: 7 }, soft(METAL))),
+  ...kerbs(),
+  ...[-6.8, -5.2, -3.6, -2, -0.4, 3.4, 5, 6.6, 8.2].filter((x) => beside(way, x, NEAR - 0.16, 0.06))
+    .map((x) => cyl({ c: [x, 0.2, NEAR - 0.16], r: 0.06, len: 0.3, sides: 7 }, soft(METAL))),
 ];
 
 /** Lines between the big paving stones: always the same. */
-const joints = () => [
-  ...[2.98, -0.9, -2.4, -3.6].map((z) => flat([0, 0.003, z], [90, 0.006, 0.03], '#cfc0a5')),
-  ...Array.from({ length: 19 }, (_, i) => flat([-9 + i, 0.004, 3.05], [0.03, 0.006, 0.66], '#cfc0a5')),
+export const joints = (colour) => [
+  ...[2.98, -0.9, -2.4, -3.6].map((z) => flat([0, 0.003, z], [90, 0.006, 0.03], colour)),
+  ...Array.from({ length: 19 }, (_, i) => flat([-9 + i, 0.004, 3.05], [0.03, 0.006, 0.66], colour)),
 ];
 
 /** The pavement, the road and what stands on them: one drawing, and it never moves. */
-const ground = () => merge([
-  slab({ c: [0, -0.05, 11.5], size: [90, 0.1, 37] }, '#e3d6c0'),
-  slab({ c: [0, 0.004, 1.75], size: [90, 0.01, 1.9] }, '#c6ae8c'),
-  slab({ c: [0, 0.01, 1.75], size: [90, 0.01, 1.6] }, '#f4e7ca'),
-  ...joints(),
-  ...road(),
+const ground = (way = WAYS.straight) => merge([
+  ...land('#e3d6c0', '#b09470', '#f4e7ca', way),
+  ...joints('#cfc0a5'),
+  ...road(way),
   ...tram(TRAM, (NEAR + OVER) / 2 - 0.25),
-  ...[-3.4, 3.4].flatMap(lamp),
+  ...lamps(way),
   ...[-8.6, -6.8, 5.4, 7.2, 9].flatMap(tree),
   ...cityline(-6.6),
 ]);
 
-/** @type {import('./village.js').Place} */
-export const city = { walls, roofs, house, ground, sky: '#c6e2f7', high: 3.4, wide: 3.55 };
+/**
+ * One look of the City: the same houses in its own colours, on its own ground.
+ * @param {{ walls: string[], roofs: string[], sky: string, ground: (way?: import('./ways.js').Way) => import('three').BufferGeometry,
+ *   bank?: [string, string] }} recipe
+ * @returns {import('./village.js').Place}
+ */
+export const cityOf = ({ walls: paint, roofs: tiles, sky, ground: lay, bank = ['#c6ae8c', '#f4e7ca'] }) => ({
+  walls: paint, roofs: tiles, house: houses(paint, tiles), ground: lay, sky, high: 3.4, wide: 3.55, base: banked(...bank),
+});
+
+export const city = cityOf({ walls, roofs, sky: '#c6e2f7', ground });

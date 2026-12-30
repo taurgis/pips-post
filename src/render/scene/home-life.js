@@ -7,10 +7,11 @@
 import { Group } from 'three';
 import { butterflies } from 'pips-engine/world/life/butterflies.js';
 import { snail } from 'pips-engine/world/life/snails.js';
-import { PLACE_OF, VILLAGES } from '../places/index.js';
+import { CITIES, TOWNS, VILLAGES } from '../places/index.js';
 
 /** Where it is too cold, too dry, at sea or on the moon for them. */
-const NONE = new Set([VILLAGES.christmas, VILLAGES.igloos, VILLAGES.desert, VILLAGES.beach, VILLAGES.pirates, VILLAGES.moon, PLACE_OF.city]);
+const NONE = new Set([VILLAGES.christmas, VILLAGES.igloos, VILLAGES.desert, VILLAGES.beach, VILLAGES.pirates, VILLAGES.moon,
+  TOWNS.winter, CITIES.tram, CITIES.harbour]);
 /** They are flat drawings: turned up to the camera as the number plates are. */
 const TIP = -0.3;
 /** Where a butterfly sits: on the roof, the window box, the letter box and in the grass before the path. */

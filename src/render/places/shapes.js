@@ -4,7 +4,7 @@
  */
 
 import { LAYOUTS } from './layouts.js';
-import { WAYS } from './ways.js';
+import { kept, WAYS } from './ways.js';
 
 /** @typedef {{ spots: import('./layouts.js').Spot[], way: import('./ways.js').Way }} Shape */
 
@@ -19,3 +19,18 @@ export const SHAPES = {
   hill: { spots: LAYOUTS.knoll, way: WAYS.round },
   zigzag: { spots: LAYOUTS.down, way: WAYS.zigzag },
 };
+
+/**
+ * The same shapes in the Town and the City. Their houses stand against each other, so none is turned, and
+ * no way goes further forward than where the water or the road begins.
+ * @type {Record<string, Shape>}
+ */
+export const BLOCKS = Object.fromEntries(Object.entries(SHAPES).map(([name, { spots, way }]) => [name, {
+  // With no turn to see, a house that stands back stands twice as far back.
+  spots: spots.map((spot) => ({ y: spot.y, z: spot.z < 0 ? spot.z * 2 : spot.z, turn: 0 })),
+  // The straight way and the square are never too wide; they stay themselves, so that a ground knows them.
+  way: name === 'square' || name === 'row' ? way : kept(way, 3.25),
+}]));
+
+/** The shapes of each area. */
+export const STREETS = { village: SHAPES, town: BLOCKS, city: BLOCKS };
