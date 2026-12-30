@@ -210,10 +210,11 @@ export function openChoose({ step, way, inARow, stamps, onPick, onClose }) {
     el('div', { class: 'choose-head' }, [
       el('h2', { text: t('choose.title') }),
       el('div', { class: 'choose-ways' }, ways),
-      el('div', { class: 'choose-many', role: 'group', 'aria-label': t('choose.manyLabel') }, [
-        el('span', { class: 'choose-many-name', 'aria-hidden': 'true', text: t('choose.rounds') }),
-        ...counts,
-      ]),
+    ]),
+    // Under the head and not in it: a phone on its side has no height to hold them in sight too.
+    el('div', { class: 'choose-many', role: 'group', 'aria-label': t('choose.manyLabel') }, [
+      el('span', { class: 'choose-many-name', 'aria-hidden': 'true', text: t('choose.rounds') }),
+      ...counts,
     ]),
     mix,
     help,

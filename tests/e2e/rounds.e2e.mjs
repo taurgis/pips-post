@@ -61,6 +61,16 @@ test('three rounds in a row are picked, played and counted together', async () =
   await page.close();
 });
 
+test('on the smallest phone on its side the card stands beside the street, and Pip is in sight', async () => {
+  const { page, problems } = await open(LOW, 'plus-10');
+  await playRound(page);
+  const room = await page.evaluate(() => /** @type {any} */ (window).__pip.play.room());
+  assert.ok(room.right - room.left > 200 && room.bottom - room.top > 200, `the street has ${JSON.stringify(room)}`);
+  await shot(page, 'end-low');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 describe('the number of rounds on Choose', { concurrency: 4 }, () => {
   for (const size of [SMALL, SIDEWAYS, LOW]) {
     test(`fits at ${size.width}x${size.height}, with a row of steps in sight`, async () => {

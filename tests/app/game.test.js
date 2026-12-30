@@ -265,14 +265,14 @@ test('rounds in a row: one card after each, one button to go on, and the whole r
   const { sum, options } = play.letter();
   const wrong = options.find((option) => option !== sum.answer);
   play.game.answer(wrong, options.indexOf(wrong));
-  let [name, card, , following] = playOut(play);
-  assert.deepEqual([name, card.turn, card.turns, card.first, card.of, following], ['ui.end', 1, 3, 7, 8, null]);
+  const [name, first, , none] = playOut(play);
+  assert.deepEqual([name, first.turn, first.turns, first.first, first.of, none], ['ui.end', 1, 3, 7, 8, null]);
   play.game.further();
   assert.deepEqual(play.said.findLast(([who]) => who === 'ui.ask')[2], { at: 0, of: 8, turn: 2, turns: 3 });
-  [, card, , following] = playOut(play);
-  assert.deepEqual([card.turn, card.first, card.of, following], [2, 8, 8, null]);
+  const [, second, , still] = playOut(play);
+  assert.deepEqual([second.turn, second.first, second.of, still], [2, 8, 8, null]);
   play.game.further();
-  [, card, , following] = playOut(play);
+  const [, card, , following] = playOut(play);
   assert.deepEqual([card.turn, card.first, card.of, card.ready, following], [3, 23, 24, true, 'minus-10']);
   assert.equal(play.state.save.rounds['plus-10'], 3);
   // There is no fourth round, and "once more" is a new row.
