@@ -4,6 +4,7 @@
  */
 
 import { createMerge, mergeList, same } from 'pips-engine/app/merge.js';
+import { mergeLog } from 'pips-engine/platform/play-log.js';
 
 /**
  * Lays a field of one value for each step together, step by step: what this tab did not change goes to
@@ -23,5 +24,7 @@ export const mergeSaves = createMerge({
     // The higher number. After starting again in the other tab, only what was played here since.
     rounds: byStep((base = 0, ours = 0, theirs = 0) => (theirs < base ? theirs + ours - base : Math.max(ours, theirs))),
     kept: byStep((_base, ours) => ours),
+    recent: byStep((_base, ours) => ours),
+    playLog: mergeLog,
   },
 });

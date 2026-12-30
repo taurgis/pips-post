@@ -311,3 +311,18 @@ test('the number picked with the step is remembered, and going on does nothing d
   play.game.further();
   assert.equal(play.said.length, asked);
 });
+
+test('only the first try of a letter counts for how a step goes', () => {
+  const play = setUp();
+  play.game.start('plus-10', 'pick');
+  const { sum, options } = play.letter();
+  const missed = options.findIndex((value) => value !== sum.answer);
+  play.game.answer(options[missed], missed);
+  assert.equal(play.state.save.recent['plus-10'], '0');
+  right(play);
+  play.arrive();
+  assert.equal(play.state.save.recent['plus-10'], '0', 'the second try says nothing');
+  right(play);
+  play.arrive();
+  assert.equal(play.state.save.recent['plus-10'], '01');
+});

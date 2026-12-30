@@ -73,9 +73,10 @@ export function createGame({ ui, street, state, dice, playTime, onRoom = () => {
   function give(value, place) {
     const { sum, step } = letter();
     if (round.way === 'pick') tried.add(place);
+    const firstTry = round.misses === 0 && !letter().back;
     const out = answer(round, value, dice);
     round = out.round;
-    state.keepSums(step, round.kept[step]);
+    state.keepSums(step, round.kept[step], firstTry ? out.what === 'right' : null);
     street.poke(place, out.what === 'right');
     if (out.what === 'right') {
       waiting = true;

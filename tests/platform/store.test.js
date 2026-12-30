@@ -30,8 +30,8 @@ test('saves from before are read, every field as it was', () => {
   for (const name of ['empty', 'half', 'full']) {
     device({ [KEY]: OLD[name] });
     const { step, way, kept, stamps, rounds, ...settings } = held(OLD[name]);
-    // Rounds in a row came later: a save without it is for one round, as before.
-    assert.deepEqual(loadStore(), { step, way, kept, stamps, rounds, ...settings, inARow: 1 }, name);
+    // What came later is empty, and rounds in a row is one, as before. Every field of before is as it was.
+    assert.deepEqual(loadStore(), { step, way, kept, stamps, rounds, ...settings, inARow: 1, recent: {}, playLog: {} }, name);
   }
   device({ [KEY]: OLD.full });
   assert.equal(loadStore().playToday.seconds, 754);

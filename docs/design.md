@@ -65,7 +65,7 @@ Dividing is explained at school both as sharing out and as "how many times does 
 Two looks tell the groups apart in shape too: a full dot, and a dot with a dark heart. The picture is SVG on a card, not 3D. On a phone it covers the houses for a moment, which is fine: the sum and the buttons stay free.
 
 ## 5. Sums that went wrong come back
-The save keeps, for each step, up to twelve sums that were not right at once. The next round of that step starts with up to three of them, mixed among the others. Right at once: it goes. The child is not told, there is no list of mistakes, and parents do not get a score.
+The save keeps, for each step, up to twelve sums that were not right at once. The next round of that step starts with up to three of them, mixed among the others. Right at once: it goes. The child is not told, and there is no list of mistakes. A grown-up sees at most six of these sums, and no score (section 6).
 
 A sum of a mix is kept with its own step: a mix asks up to three of all its steps, and what went wrong there comes back in a round of that step alone too.
 
@@ -77,6 +77,9 @@ A sum of a mix is kept with its own step: a mix asks up to three of all its step
 | **The round** | The street above, the sum below it, then the buttons. Above: home, the step (opens Choose), sound. On its side the buttons stand beside the street, so that it gets the height |
 | **The end card** | See section 1 |
 | **Settings, grown-ups corner, cards** | Those of the engine, as in the other games |
+| **How it is going** (first part of the grown-ups corner, behind the sum) | Tiles to see in one look: the last seven days, how many steps go well, how many are being practised, and a question to ask the child. A tap opens the details |
+
+**How it is going** (`app/progress.js`; the page is the engine's, its rules in `docs/parents.md` there). A step *goes well* when at least 7 of the last 8 first tries of it were right, out of the last sixteen that are kept (`core/recent.js`); a second try says nothing, and a sum that comes back within the same round does not count. A step of a mix counts for that step. Behind "practising" stand up to six sums that come back, with their answers, and the question is about one of them, with the tip of the game. Never a score, a percentage, a time per sum or a school year. The button to the corner says "how it is going", so the child knows. Only on this device; starting over erases it.
 
 **What lives on the start screen.** It stands in the area of the last step, and in the Village in another village each time the game opens, and always beside another letter box. A tap on Pip: he looks at the finger, and in turn leaps, waves or posts his letter in one of his six ways, after which he has a new one. A tap on the box sends him there at once; a tap on the house makes it cheer, as a right one does in a round. Beside these a tap only rings and ticks. In the villages where they belong two butterflies fly about and a snail crosses the path; none of it in a round, where nothing may draw the eye from the sum. The camera keeps the whole roof under the name, for every house. With calm motion the butterflies and the snail are still, and Pip only turns to the finger or walks to the box.
 

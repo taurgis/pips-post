@@ -3,6 +3,7 @@
 import { createAround } from 'pips-engine/app/around.js';
 import { levelLimits } from 'pips-engine/platform/play-limits.js';
 import { exportSave, importSave, resetProgress, storageWorks } from '../platform/store.js';
+import { progressOf } from './progress.js';
 import { createPrompts } from '../ui/prompts/index.js';
 import { createSettings } from '../ui/settings/index.js';
 
@@ -36,6 +37,7 @@ export function createMenus({ root, back, install, state, playing, sfx, onClose,
     // This game sends no crash reports.
     crashAvailable: () => false,
     onSettingsClosed: onClose,
+    more: { progress: () => progressOf(state().save) },
   });
   around.mountSettings();
   return around;
