@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AREAS, STEPS } from '../../src/core/steps.js';
 import { BOXES } from '../../src/render/boxes/index.js';
-import { VILLAGES } from '../../src/render/places/index.js';
+import { LOOKS } from '../../src/render/places/index.js';
 import { key, letter, serveGame, still, TABLET } from './game.mjs';
 
 const open = serveGame();
@@ -64,20 +64,20 @@ for (const [quality, [calls, triangles]] of Object.entries(BUDGET)) {
   }
 }
 
-test('every Village stays under the budget of the lightest quality while its street moves', async () => {
+test('every look of every area stays under the budget of the lightest quality while its street moves', async () => {
   const [calls, triangles] = BUDGET.saver;
   const { page, problems } = await open(TABLET, 'plus-20');
   await page.evaluate(() => /** @type {any} */ (window).__pip.state.change({ quality: 'saver' }));
   await still(page);
   let worst = 0;
   // The shapes that draw the most: every house on a bank, the paved square, and the zigzag.
-  for (const name of Object.keys(VILLAGES)) {
+  for (const [area, name] of Object.entries(LOOKS).flatMap(([id, looks]) => Object.keys(looks).map((look) => [id, look]))) {
     for (const shape of ['winding', 'square', 'zigzag']) {
-      const most = await page.evaluate(([village, form, boxes]) => new Promise((done) => {
+      const most = await page.evaluate(([of, village, form, boxes]) => new Promise((done) => {
         const { engine, street } = /** @type {any} */ (window).__pip;
         const found = { calls: 0, triangles: 0, pictures: 0 };
         // The first street of another village is there at once; the one after it slides in.
-        street.setArea('village', village, form, boxes);
+        street.setArea(of, village, form, boxes);
         street.next([100, 888, 640]);
         street.next([101, 889, 641]);
         const count = () => {
@@ -89,13 +89,13 @@ test('every Village stays under the budget of the lightest quality while its str
           else requestAnimationFrame(count);
         };
         requestAnimationFrame(count);
-      }), [name, shape, HEAVIEST]);
+      }), [area, name, shape, HEAVIEST]);
       worst = Math.max(worst, most.triangles);
       assert.ok(most.calls <= calls, `${name} ${shape}: ${most.calls} draw calls`);
       assert.ok(most.triangles <= triangles, `${name} ${shape}: ${most.triangles} triangles`);
     }
   }
-  console.log(`the heaviest Village: ${worst} triangles`);
+  console.log(`the heaviest street: ${worst} triangles`);
   assert.deepEqual(problems, []);
   await page.close();
 });

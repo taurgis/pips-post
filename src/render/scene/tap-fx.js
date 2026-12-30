@@ -192,8 +192,8 @@ export function createTaps(scene, camera, dice = Math.random) {
       } else {
         how = no();
         home.lights.geometry = shapeFor('hmm', thought);
-        const at = home.alone ? THOUGHT.beside : THOUGHT.above;
-        home.lights.position.set(at.x, home.y + at.y, THOUGHT.z);
+        const [at, higher] = home.alone ? [THOUGHT.beside, 0] : [THOUGHT.above, tapOf(look).higher ?? 0];
+        home.lights.position.set(at.x, home.y + at.y + higher, THOUGHT.z);
       }
       home.lights.visible = true;
       now = { home, size, move: how, calm, at: 0 };

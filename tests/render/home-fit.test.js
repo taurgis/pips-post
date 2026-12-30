@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3 } from 'three';
-import { PLACE_OF, VILLAGES } from '../../src/render/places/index.js';
+import { CITIES, TOWNS, VILLAGES } from '../../src/render/places/index.js';
 import { SHAPES } from '../../src/render/places/shapes.js';
 import { streetJob } from '../../src/render/scene/ahead.js';
 import { fitCamera } from '../../src/render/scene/fit.js';
@@ -19,7 +19,7 @@ const HOUSE_Z = -0.6;
 
 test('the highest point of every house is inside the room of the start screen', () => {
   const point = new Vector3();
-  for (const [name, look] of Object.entries({ ...VILLAGES, town: PLACE_OF.town, city: PLACE_OF.city })) {
+  for (const [name, look] of Object.entries({ ...VILLAGES, ...TOWNS, ...CITIES })) {
     const { houses } = streetJob(look, SHAPES.row, BOXES).finish();
     for (const house of houses[1]) {
       const at = house.getAttribute('position');

@@ -34,3 +34,15 @@ export const WAYS = {
   // Sharp corners, one way and the other.
   zigzag: along((x) => 1.25 + 0.65 * abs((((x / 2.5 + 1) % 2) + 2) % 2 - 1), 0.92),
 };
+
+/** A way that goes no nearer than `most`: in the Town and the City something else begins there. @param {Way} way @returns {Way} */
+export const kept = (way, most) => (x) => {
+  const [back, face] = way(x);
+  return [back, min(face, most)];
+};
+
+/** Whether a thing that stands at `x`, `z` and reaches `r` round it is clear of the path and its edge. @param {Way} way */
+export const beside = (way, x, z, r) => {
+  const [back, face] = way(x);
+  return z + r < back - 0.15 || z - r > face + 0.15;
+};

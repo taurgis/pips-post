@@ -1,13 +1,11 @@
 /**
- * What every street must keep to, in every village and every shape a village street can have: sound shapes,
+ * What every street must keep to, in every look of every area and every shape of street: sound shapes,
  * nothing on the path or where the houses slide, Pip on the path, and few triangles.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { city } from '../../src/render/places/city.js';
-import { VILLAGES } from '../../src/render/places/index.js';
-import { SHAPES } from '../../src/render/places/shapes.js';
-import { town } from '../../src/render/places/town.js';
+import { CITIES, TOWNS, VILLAGES } from '../../src/render/places/index.js';
+import { BLOCKS, SHAPES } from '../../src/render/places/shapes.js';
 import { streetJob } from '../../src/render/scene/ahead.js';
 import { BOXES } from '../../src/render/boxes/index.js';
 import { POSTINGS } from '../../src/render/pip/posting.js';
@@ -25,14 +23,12 @@ const APART = 2.35;
 const FLAT = 0.03;
 /** The path has an edge of its own colour, so wide (`land` of villages/parts.js). */
 const EDGE = 0.15;
-/** Town and City have their canal and their tram: their street is straight. */
-const STRAIGHT = { town, city };
-
 const boxes = Object.keys(BOXES);
 
 /** Every place with every shape it can have. */
 const streets = [
-  ...Object.entries(STRAIGHT).map(([name, place]) => ({ name, place, forms: { row: SHAPES.row } })),
+  ...Object.entries(TOWNS).map(([name, place]) => ({ name: `town ${name}`, place, forms: BLOCKS })),
+  ...Object.entries(CITIES).map(([name, place]) => ({ name: `city ${name}`, place, forms: BLOCKS })),
   ...Object.entries(VILLAGES).map(([name, place]) => ({ name, place, forms: SHAPES })),
 ];
 
@@ -47,6 +43,7 @@ for (const { name, place, forms } of streets) {
       const { min, max } = house.boundingBox;
       assert.ok(max.z <= 0.76 + 1e-6, `house ${kind} reaches ${max.z}`);
       assert.ok(max.y <= place.high + 0.1, `house ${kind} is ${max.y} high`);
+      // In the Town and the City the houses stand against each other.
       if (name in VILLAGES) assert.ok(max.x - min.x <= APART, `house ${kind} is ${max.x - min.x} wide`);
       assert.ok(triangles(house) <= 1800, `house ${kind} has ${triangles(house)} triangles`);
     }
@@ -65,8 +62,7 @@ for (const { name, place, forms } of streets) {
         const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
         const where = `${form}: something ${y.toFixed(2)} high at ${x.toFixed(2)}, ${z.toFixed(2)}`;
         assert.ok(!(y > 0.1 && z > back && z < front), `${where} stands where the houses slide`);
-        // Town and City are as they were: only a village changes its path.
-        if (!(name in VILLAGES) || y <= FLAT) continue;
+        if (y <= FLAT) continue;
         const [near, far] = way(x);
         assert.ok(z < near || z > far, `${where} stands on the path`);
       }

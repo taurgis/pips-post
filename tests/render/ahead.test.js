@@ -4,8 +4,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLACE_OF } from '../../src/render/places/index.js';
-import { SHAPES } from '../../src/render/places/shapes.js';
+import { TOWNS } from '../../src/render/places/index.js';
+import { BLOCKS } from '../../src/render/places/shapes.js';
 import { createAhead } from '../../src/render/scene/ahead.js';
 
 /** Frames and timers of a page that does nothing else. */
@@ -48,6 +48,21 @@ test('what was prepared for one area is not shown in another', () => {
   const ahead = createAhead();
   ahead.prepare('village');
   const { look, shape } = ahead.take('town');
-  assert.equal(look, PLACE_OF.town);
-  assert.equal(shape, SHAPES.row);
+  assert.ok(Object.values(TOWNS).includes(look));
+  assert.ok(Object.values(BLOCKS).includes(shape));
+});
+
+test('the Town and the City take turns too: never the same look or shape twice in a row', () => {
+  const ahead = createAhead();
+  for (const area of ['town', 'city']) {
+    let before = ahead.take(area);
+    for (let round = 0; round < 12; round += 1) {
+      // A round in the Village in between does not make the Town forget what it had.
+      if (round % 3 === 0) ahead.take('village');
+      const next = ahead.take(area);
+      assert.notEqual(villageOf(next), villageOf(before), area);
+      assert.notEqual(next.shape, before.shape, area);
+      before = next;
+    }
+  }
 });

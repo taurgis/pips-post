@@ -1,14 +1,14 @@
 /**
  * @file The street of the next round, made ahead: a piece at a time while nothing is played, so that its
- * first sum does not hitch. It picks the letter boxes, and in the Village also the village and the shape,
- * and knows what came last.
+ * first sum does not hitch. It picks the letter boxes, the look of the area and the shape of the street, and
+ * knows what came last in each area.
  */
 
 import { createWarmUp } from 'pips-engine/look/warm.js';
 import { BOXES } from '../boxes/index.js';
-import { PLACE_OF, VILLAGES } from '../places/index.js';
+import { LOOKS } from '../places/index.js';
 import { pickLook } from '../places/pick.js';
-import { SHAPES } from '../places/shapes.js';
+import { STREETS } from '../places/shapes.js';
 import { createBag } from './bag.js';
 import { houseShape, PLACES } from './row.js';
 
@@ -49,7 +49,8 @@ export function streetJob(look, shape, names) {
 export const shapesIn = ({ houses, parts, ground }) => [...houses.flat(), ...parts.flat(), ground];
 
 export function createAhead() {
-  let last = { village: '', shape: 'row' };
+  /** What each area had last; its look is called `village`, as in the first one. */
+  const had = { village: { village: '', shape: 'row' }, town: { village: '', shape: 'row' }, city: { village: '', shape: 'row' } };
   const box = createBag(Object.keys(BOXES), Math.random);
   /** @type {(ReturnType<typeof streetJob> & { area: string, name: typeof last, warm: ReturnType<typeof createWarmUp> }) | null} */
   let next = null;
@@ -67,8 +68,8 @@ export function createAhead() {
   function prepare(area) {
     if (next?.area === area) return;
     drop();
-    const name = area === 'village' ? pickLook(last, Math.random) : last;
-    const [look, shape] = area === 'village' ? [VILLAGES[name.village], SHAPES[name.shape]] : [PLACE_OF[area], SHAPES.row];
+    const name = pickLook(had[area], Math.random, LOOKS[area]);
+    const [look, shape] = [LOOKS[area][name.village], STREETS[area][name.shape]];
     const job = streetJob(look, shape, Array.from({ length: 6 }, box));
     const warm = createWarmUp(function* steps() {
       // Taken only when it runs: what `take` finds still waiting, it makes itself.
@@ -81,13 +82,13 @@ export function createAhead() {
   return {
     prepare,
     /**
-     * What the start screen shows: another village and other letter boxes each time the game opens. The first
+     * What the start screen shows: a look of the area and other letter boxes each time the game opens. The first
      * round gets others again.
      * @param {string} area
      */
     first(area) {
-      if (area === 'village') last = { village: pickLook(last, Math.random).village, shape: 'row' };
-      return { village: last.village, boxes: Array.from({ length: 6 }, box) };
+      had[area] = { village: pickLook(had[area], Math.random, LOOKS[area]).village, shape: 'row' };
+      return { village: had[area].village, boxes: Array.from({ length: 6 }, box) };
     },
     /** The street of the round that starts now. @param {string} area */
     take(area) {
@@ -95,7 +96,7 @@ export function createAhead() {
       const job = next;
       next = null;
       job.warm.stop();
-      last = job.name;
+      had[area] = job.name;
       return { look: job.look, shape: job.shape, loaded: job.finish() };
     },
     dispose: drop,
