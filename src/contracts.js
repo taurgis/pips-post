@@ -19,7 +19,11 @@
  * @typedef {{ first: number, of: number, stamp: boolean, ready: boolean, turn: number, turns: number }} Outcome
  */
 
-/** The part of the screen that no button covers, in CSS pixels. @typedef {{ left: number, top: number, right: number, bottom: number }} Room */
+/**
+ * The part of the screen that no button covers, in CSS pixels. With `whole` it ends above a card that lies over
+ * the street: every roof then stays inside it too, and the view glides there and back.
+ * @typedef {{ left: number, top: number, right: number, bottom: number, whole?: boolean }} Room
+ */
 
 /**
  * The street in 3D: `createStreet(engine)` in render/scene/StreetScene.js. It knows no rules.
