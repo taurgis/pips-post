@@ -17,8 +17,6 @@ import { CITIES, TOWNS, VILLAGES } from './index.js';
  * @typedef {Object} Tap
  * @property {Cheer[]} right three, taken in turns
  * @property {(kind: number) => number[][]} lights where the lit windows and lamps of one kind of house are
- * @property {number} [higher] how much higher the thought over a wrong house hangs: over the tall houses of
- *   the City it would else go under the help card on a phone, when the street has banks
  */
 
 const at = (...lights) => () => lights;
@@ -103,7 +101,6 @@ export const TAPS = {
   city: {
     right: [['wobble', 'note', ['#ffd23a', '#ff6fa0', '#6fd0ff'], -1], ['stretch', 'star', ['#ffd23a', '#ffffff']], ['hop', 'square', ['#ff6fa0', '#6fd0ff', '#5fd36a']]],
     lights: cityLights,
-    higher: 0.4,
   },
 };
 

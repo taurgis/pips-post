@@ -19,6 +19,8 @@ registerMessages('play', messages);
 const GAP = 8;
 /** The street gets at least this part of the height, also when a high card then covers some of it. */
 const LEAST = 0.36;
+/** How high the street must be above the help to be worth moving there, in CSS px. */
+const LOWEST = 96;
 
 /**
  * @param {HTMLElement} root
@@ -304,13 +306,17 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
       const card = (end.hidden ? sumCard : end).getBoundingClientRect();
       const under = bar.getBoundingClientRect().bottom + GAP;
       // On its side the buttons stand beside the street (play.css), and it gets the whole height.
-      if (card.left > wide * 0.35) return { left: GAP, top: under, right: card.left - GAP, bottom: high - GAP };
+      const onSide = card.left > wide * 0.35;
       // Left-handed: the buttons stand at the left, the street at the right.
-      if (card.right < wide * 0.65) return { left: card.right + GAP, top: under, right: wide - GAP, bottom: high - GAP };
-      // Upright, the help lies over the street: the street then ends above it, so that no number is hidden.
+      const atLeft = !onSide && card.right < wide * 0.65;
+      const [left, right] = [atLeft ? card.right + GAP : GAP, onSide ? card.left - GAP : wide - GAP];
+      const bottom = onSide || atLeft ? high - GAP : Math.max(card.top, high * LEAST) - GAP;
+      // The help can lie over the street: above the sum upright, beside it on a phone on its side. The street
+      // then ends above it, so that no number is hidden. Where hardly any street is left there, it stays.
       const help = picCard.hidden ? null : picCard.getBoundingClientRect();
-      const whole = help !== null && help.top < card.top;
-      return { left: GAP, top: under, right: wide - GAP, bottom: Math.max(whole ? help.top : card.top, high * LEAST) - GAP, whole };
+      const over = help !== null && (onSide ? help.right <= card.left : atLeft ? help.left >= card.right : help.top < card.top);
+      const whole = over && help.top - GAP - under >= LOWEST;
+      return { left, top: under, right, bottom: whole ? help.top - GAP : bottom, whole };
     },
   };
 }

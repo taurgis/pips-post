@@ -1,14 +1,14 @@
 /**
- * The thought over a wrong house, on the real screen: in every look of every area and shape of street, over
+ * The help and the thought over a wrong house, on the real screen: in every look of every area and shape of street, over
  * any of the three houses and beside the one house, it is whole: clear of the number plate, inside the screen
  * and under no button, also while the house shakes its head. Over three houses it is under no card either,
- * and beside the one house on a tablet.
+ * and beside the one house on a tablet. With the help open over three houses, every number and roof is in sight.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CITIES, TOWNS, VILLAGES } from '../../src/render/places/index.js';
 import { SHAPES } from '../../src/render/places/shapes.js';
-import { key, letter, PHONE, serveGame, SIDEWAYS, still, TABLET } from './game.mjs';
+import { houseSpot, key, letter, PHONE, serveGame, SIDEWAYS, still, TABLET } from './game.mjs';
 
 const open = serveGame();
 const PLACES = [
@@ -37,6 +37,19 @@ const look = (page, places, numbers, under = 'button, .card') => page.evaluate((
       return [canvas.left + ((at.x + 1) / 2) * canvas.width, canvas.top + ((1 - at.y) / 2) * canvas.height];
     });
   };
+  /** How high on the screen a figure reaches. */
+  const highest = (mesh) => {
+    mesh.updateWorldMatrix(true, false);
+    const canvas = engine.renderer.domElement.getBoundingClientRect();
+    const points = mesh.geometry.attributes.position;
+    const at = mesh.position.clone();
+    let top = Infinity;
+    for (let i = 0; i < points.count; i += 1) {
+      at.fromBufferAttribute(points, i).applyMatrix4(mesh.matrixWorld).project(engine.camera);
+      top = Math.min(top, canvas.top + ((1 - at.y) / 2) * canvas.height);
+    }
+    return top;
+  };
   const corners = (r) => [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]];
   /** Whether two four-cornered shapes overlap: no side of either has them wholly on its two sides. */
   const meet = (a, b) => [a, b].every((shape) => shape.every(([x, y], i) => {
@@ -51,6 +64,17 @@ const look = (page, places, numbers, under = 'button, .card') => page.evaluate((
     street.setArea(area, village ?? undefined, shape ?? undefined);
     street.next(three ? [10, 100, 1000] : null);
     step(2);
+    // Over three houses the help hides no number and the buttons of the bar no roof.
+    if (three) {
+      const bar = Math.max(...[...document.querySelectorAll('.play-bar button')].map((node) => node.getBoundingClientRect().bottom));
+      engine.scene.traverse((mesh) => {
+        if (mesh.name !== 'plate' || !mesh.parent.visible || !mesh.parent.parent.visible) return;
+        const plate = onScreen(mesh);
+        if (seen().some((r) => meet(plate, corners(r)))) wrong.push(`${village} ${shape}: a number plate under a button or card`);
+        const top = highest(mesh.parent.children[0]);
+        if (top < bar) wrong.push(`${village} ${shape}: a roof ${Math.round(bar - top)}px under the bar`);
+      });
+    }
     for (let place = 0; place < (three ? 3 : 1); place += 1) {
       // Twice, so that both ways to say no are seen.
       for (let turn = 0; turn < 2; turn += 1) {
@@ -118,3 +142,21 @@ for (const [name, viewport] of Object.entries({ PHONE, TABLET, SIDEWAYS })) {
     await page.close();
   });
 }
+
+test('PHONE: a house that stands above the help is still a tap away', async () => {
+  const { page, problems } = await open(PHONE, 'plus-1000');
+  await still(page);
+  const { sum, options } = await letter(page);
+  await page.click(key(`answer-${options.findIndex((n) => n !== sum.answer)}`));
+  await page.waitForSelector('.play-picture:not([hidden])');
+  // The view glides above the card.
+  await page.waitForTimeout(900);
+  const spot = await houseSpot(page, options.indexOf(sum.answer));
+  assert.ok(spot, 'the right house is to be hit');
+  const card = await page.locator('.play-picture').boundingBox();
+  assert.ok(spot.y < card.y, 'it stands above the card');
+  await page.touchscreen.tap(spot.x, spot.y);
+  await page.waitForFunction(() => /** @type {any} */ (window).__pip.game.now().round.at === 1);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

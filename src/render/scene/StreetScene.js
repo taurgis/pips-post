@@ -16,8 +16,8 @@ import { createGreet } from './greet.js';
 import { createHit } from './hit.js';
 import { createHomeLife } from './home-life.js';
 import { createLetter } from './letter.js';
-import { createRow, PLACES, rowShapes, slitOf } from './row.js';
-import { createTaps } from './tap-fx.js';
+import { createRow, HOUSE_Z, PLACES, rowShapes, slitOf } from './row.js';
+import { createTaps, THOUGHT } from './tap-fx.js';
 import { createTrip, HOME, standAt } from './trip.js';
 
 /** The letter boxes when a test picks the village and not the boxes. */
@@ -32,6 +32,8 @@ const corners = (wide, high) => [[-wide, 0, 2.7], [wide, 0, 2.7], [-wide, high, 
 const TURNED = 0.12;
 /** With one house there is no need to show the empty places on both sides. */
 const WIDE_ONE = 1.7;
+/** From the middle of the thought over a wrong house to its top, with a little room. */
+const THOUGHT_HALF = 0.45;
 const CHEER_S = 2.6;
 const SHAKE_S = 1.1;
 const CLOSE_S = 0.7;
@@ -109,7 +111,11 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
     const seen = corners(rows[0].one ? WIDE_ONE : look.wide + out, look.high + up);
     // Alone under the name of the game, or above a card, a house shows its whole roof, also the tallest.
     if (rows[0].one) seen.push(...rows[0].peaks(1, camera.fov));
-    else if (room.whole) seen.push(...PLACES.flatMap((_, i) => rows[0].peaks(i, camera.fov)));
+    else if (room.whole) {
+      seen.push(...PLACES.flatMap((_, i) => rows[0].peaks(i, camera.fov)));
+      // And the thought that may hang over a house: it goes under no button either.
+      seen.push(...shapes.spots.map((spot, i) => [PLACES[i], spot.y + THOUGHT.above.y + THOUGHT_HALF, HOUSE_Z + spot.z + THOUGHT.z]));
+    }
     fitCamera(camera, seen, room, engine.width, engine.height);
   }
 

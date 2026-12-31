@@ -14,7 +14,7 @@ import { lamp } from './tap-fx.js';
 /** Where the houses stand, from left to right. */
 export const PLACES = [-2.35, 0, 2.35];
 /** The middle of a house in a straight street. */
-const HOUSE_Z = -0.6;
+export const HOUSE_Z = -0.6;
 /** The box stands to the right of its door, so far before the middle of its house. */
 const BOX = { x: 0.62, z: 1.22 };
 /** It looks a little to its left, where Pip comes from. */
