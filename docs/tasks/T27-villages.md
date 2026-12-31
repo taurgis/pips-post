@@ -31,7 +31,7 @@
 | 16 | Lantern feast | houses with curved roofs | mountains in blossom | red lanterns, blossom trees |
 
 ## The shapes
-Recht, plein, bocht, slinger, schuin, helling, heuvel and zigzag: `row`, `square`, `bend`, `winding`, `slant`, `slope`, `hill` and `zigzag` in `src/render/places/shapes.js`. A house on a bank keeps its letter box on the ground, so Pip's way stays flat and short. Town and City stay straight, with their canal and tram.
+Recht, plein, bocht, slinger, schuin, helling, heuvel and zigzag: `row`, `square`, `bend`, `winding`, `slant`, `slope`, `hill` and `zigzag` in `src/render/places/shapes.js`. A house on a bank keeps its letter box on the ground, so Pip's way stays flat and short. Town and City kept one look and a straight street at first; since 2026-12-31 they take the eight shapes too and have three looks each (`town-looks.js`, `city-looks.js`, `BLOCKS` in `shapes.js`).
 
 ## Files
 | File | What |
