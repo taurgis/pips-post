@@ -34,12 +34,18 @@ export function strip(way, y, colour, from = ALONG) {
 }
 
 /**
- * The ground and the path that Pip walks on. The ground lies a little under zero: it is two huge triangles,
- * and a path that lies close over them shows through in pieces.
- * @param {string} ground @param {string} edge @param {string} path
+ * The ground, from behind the far hills to behind the child, in bands: as one slab of two huge triangles a
+ * browser that draws without a graphics chip let it cover paths and whole houses.
+ * @param {string} colour
  */
+const field = (colour) => Array.from({ length: 6 }, (_, i) => {
+  const [from, to] = [-8 + (i * 38) / 6, -8 + ((i + 1) * 38) / 6];
+  return strip(() => [from, to], 0, colour, [-45, 0, 45]);
+});
+
+/** The ground and the path that Pip walks on. @param {string} ground @param {string} edge @param {string} path */
 export const land = (ground, edge, path, way = WAYS.straight) => [
-  slab({ c: [0, -0.07, 11], size: [90, 0.1, 38] }, ground),
+  ...field(ground),
   strip((x) => { const [back, face] = way(x); return [back - 0.15, face + 0.15]; }, 0.009, edge),
   strip(way, 0.015, path),
   ...(way === WAYS.square ? paving(edge, path) : []),
