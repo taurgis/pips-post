@@ -93,7 +93,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.47.0, `766470e288fee8b644783b1b8d976288b0c820bb` (moved in T11, T10, R04, T28, for the page "How it is going" and for the engine's mending of 0.46.1 and 0.47.0). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.48.0, `1dbc03d80c9b634253312cd716791ae3e267d307` (moved in T11, T10, R04, T28, for the page "How it is going", for the engine's mending of 0.46.1 and 0.47.0, and for the fox's knees and elbows). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |
