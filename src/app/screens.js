@@ -20,9 +20,11 @@ import { limitReached } from '../shared/play-time.js';
  * @param {() => void} [parts.onRound] a round starts: playing without answering the question about sound is a no
  * @param {(kind: string, onBack: () => void) => () => void} [parts.onLayer] puts a round on the device's back
  *   button; the start screen is not on it, so back leaves the app there
+ * @param {() => void} [parts.onHome] the start screen is there
  */
 export function createScreens({
   home, play, choose, game, street, state, audio, tired, onRoom, onRound = () => {}, onLayer = () => () => {},
+  onHome = () => {},
 }) {
   let open = 'home';
   /** Whether a screen was drawn yet: the first time there is a street to make. */
@@ -50,6 +52,7 @@ export function createScreens({
       audio.scene('menu');
     }
     fit();
+    onHome();
   }
 
   /** @param {string} step @param {import('../contracts.js').Way} way @param {import('../contracts.js').InARow} [turns] */

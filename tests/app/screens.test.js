@@ -5,7 +5,8 @@ import { createScreens } from '../../src/app/screens.js';
 import { localDay } from '../../src/shared/play-time.js';
 import { newState } from '../helpers/fakes.mjs';
 
-function setUp() {
+/** @param {{ onHome?: () => void }} [more] */
+function setUp(more = {}) {
   const calls = [];
   /** What lies on the device's back button, the top one last. */
   const layers = [];
@@ -27,7 +28,7 @@ function setUp() {
   const started = [];
   const game = { start: (step, way) => { started.push([step, way]); calls.push(['game.start', step, way]); }, leave: () => calls.push(['game.leave']) };
   const tired = (again) => { asked.push(again); };
-  const screens = createScreens({ home, play, choose, game, street, state, audio, tired, onLayer, onRoom: () => calls.push(['onRoom']) });
+  const screens = createScreens({ home, play, choose, game, street, state, audio, tired, onLayer, onRoom: () => calls.push(['onRoom']), ...more });
   /** Fifteen minutes a day, and they are used. */
   const useUp = () => state.change({
     parental: { limitMin: 15, breakEvery: 0 },
@@ -49,6 +50,18 @@ test('the start screen opens with no valid step in the address', () => {
     ['street.fit', { left: 0, top: 0, right: 100, bottom: 100 }],
     ['onRoom'],
   ]);
+});
+
+test('each time the start screen comes it is said, also on the way back from a round', () => {
+  let told = 0;
+  const { screens, layers, state } = setUp({ onHome: () => { told += 1; } });
+  screens.showHome();
+  assert.equal(told, 1);
+  state.chose('times-5', 'type');
+  screens.play();
+  layers.at(-1).onBack();
+  assert.equal(screens.open, 'home');
+  assert.equal(told, 2);
 });
 
 test('Play on a first visit opens Choose', () => {

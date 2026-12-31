@@ -152,6 +152,8 @@ async function start() {
     tired: (again) => menus.tired(again),
     onRound: () => { menus.noIfUnasked(); clearAddress(window); },
     onLayer: back.push,
+    // On a device that can save nothing, a grown-up is told there, once.
+    onHome: () => menus.warnUnsaved(),
     // The street's room changed: the next picture is drawn, also when nothing moves.
     onRoom: () => {
       loop.cover('room', true);

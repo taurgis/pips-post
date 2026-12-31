@@ -84,7 +84,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 | `stamps: string[]` | Steps with a stamp |
 | `rounds: { [step]: number }` | Rounds finished, only to know which steps were ever done. Never shown as a score |
 | `recent: { [step]: string }` | The last sixteen first tries of a step, `1` right at once, `h` right at once with the `?`, `0` not (`core/recent.js`). For "How it is going" only |
-| `playLog: { [day]: [seconds, rounds] }` | The days before today, four weeks (the engine's `platform/play-log.js`) |
+| `playLog: { [day]: [seconds, rounds] }` | The days before today, the last 28 with play (the engine's `platform/play-log.js`) |
 | `muted: true` | Sound starts off |
 | `soundChosen`, `mix`, `locale`, `localeChosen`, `quality`, `calm`, `extraClear`, `readAloud`, `leftHanded`, `parental`, `playToday` | The settings and today's counters, as in Penguins |
 
@@ -93,7 +93,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.46.0, `3f7dfa029c685c1b30965f727c85c699e5c3452d` (moved in T11, T10, R04, T28 and for the page "How it is going"). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.47.0, `766470e288fee8b644783b1b8d976288b0c820bb` (moved in T11, T10, R04, T28, for the page "How it is going" and for the engine's mending of 0.46.1 and 0.47.0). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |

@@ -37,7 +37,7 @@ const fields = createFields({
  * @property {string[]} stamps the steps with a stamp
  * @property {Record<string, number>} rounds how many rounds were finished. Never shown as a score
  * @property {Record<string, string>} recent for each step, the last first tries (`addRecent`)
- * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, four weeks
+ * @property {import('pips-engine/platform/play-log.js').PlayLog} playLog the days before today, the last 28 with play
  * @property {boolean} muted sound starts off, so that nothing plays unasked
  * @property {boolean} soundChosen someone switched the sound on or off themselves
  * @property {{ master: number, music: number, sfx: number }} mix the volume sliders, each from 0 to 1
