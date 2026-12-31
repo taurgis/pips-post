@@ -176,6 +176,32 @@ test('on a low phone the help stays under the buttons of the bar, for every step
   }
 });
 
+test('sharing a tip over its lines never gives it a line more', async () => {
+  // 9 + 7 has a tip that fills one line to a fraction of a pixel on a phone on its side.
+  const sums = [...STEPS.map((step) => ({ id: step.id, sum: widest(step) })), { id: '9 + 7', sum: { op: 'plus', a: 9, b: 7, answer: 16 } }];
+  for (const size of [PHONE, SIDEWAYS, TABLET]) {
+    const { page, problems } = await open(size, 'plus-20');
+    await still(page);
+    await page.evaluate(() => document.fonts.ready);
+    const wrong = await page.evaluate((list) => {
+      const { play } = /** @type {any} */ (window).__pip;
+      const out = [];
+      for (const { id, sum } of list) {
+        play.ask({ sum, options: [sum.answer, sum.answer + 1, sum.answer + 2] }, { at: 0, of: 8 });
+        play.help(sum);
+        const tip = /** @type {HTMLElement} */ (document.querySelector('.play-tip'));
+        const shared = tip.offsetHeight;
+        tip.style.maxWidth = '';
+        if (shared > tip.offsetHeight) out.push(`${id}: ${shared}px instead of ${tip.offsetHeight}px`);
+      }
+      return out;
+    }, sums);
+    assert.deepEqual(wrong, [], `${size.width}x${size.height}`);
+    assert.deepEqual(problems, []);
+    await page.close();
+  }
+});
+
 test('no dot of a picture is smaller than 9 px, and no label of a number line touches another', async () => {
   const counted = [{ op: 'times', a: 9, b: 2, answer: 18 }, { op: 'divide', a: 80, b: 10, answer: 8 }];
   const lines = [{ op: 'minus', a: 84, b: 62, answer: 22 }, { op: 'plus', a: 47, b: 28, answer: 75 }, { op: 'minus', a: 100, b: 98, answer: 2 }];
