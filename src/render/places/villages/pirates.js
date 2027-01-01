@@ -71,4 +71,4 @@ const ground = (way = WAYS.straight) => merge([
   ...chest(1.4, 4.6),
 ]);
 
-export const pirates = villageOf({ walls, roofs, house, ground, sky: '#bfe6f5', base: banked('#6f4a36', '#c99a66') });
+export const pirates = villageOf({ walls, roofs, house, ground, shore: true, sky: '#bfe6f5', base: banked('#6f4a36', '#c99a66') });

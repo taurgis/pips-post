@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TOWNS } from '../../src/render/places/index.js';
 import { BLOCKS } from '../../src/render/places/shapes.js';
-import { createAhead } from '../../src/render/scene/ahead.js';
+import { createAhead, groundOf } from '../../src/render/scene/ahead.js';
 
 /** Frames and timers of a page that does nothing else. */
 globalThis.window = /** @type {any} */ ({
@@ -65,4 +65,18 @@ test('the Town and the City take turns too: never the same look or shape twice i
       before = next;
     }
   }
+});
+
+test('where the light is rich the ground comes dressed, and battery saver keeps it plain', () => {
+  const { loaded, look, shape } = createAhead(() => true).take('village');
+  assert.ok(loaded.dressed);
+  assert.equal(groundOf(loaded, look, shape, 'saver'), loaded.ground);
+  assert.equal(groundOf(loaded, look, shape, 'high'), loaded.dressed);
+  assert.equal(loaded.dressed.drawRange.count, loaded.dressed.userData.counts.high);
+  groundOf(loaded, look, shape, 'balanced');
+  assert.equal(loaded.dressed.drawRange.count, loaded.dressed.userData.counts.balanced);
+  // A street made while the saver was on is dressed when the quality goes up.
+  const plain = createAhead().take('village');
+  assert.equal(plain.loaded.dressed, undefined);
+  assert.ok(groundOf(plain.loaded, plain.look, plain.shape, 'high').userData.counts);
 });

@@ -96,7 +96,7 @@ export function prism(outline, back, face, colour) {
 
 /**
  * A village as the street takes it: six houses in their colours and one ground.
- * @param {{ walls: string[], roofs: string[], sky: string, base: (y: number) => import('three').BufferGeometry[], house: (kind: number) => import('three').BufferGeometry, ground: (way?: import('../ways.js').Way) => import('three').BufferGeometry }} recipe
+ * @param {{ walls: string[], roofs: string[], sky: string, shore?: boolean, base: (y: number) => import('three').BufferGeometry[], house: (kind: number) => import('three').BufferGeometry, ground: (way?: import('../ways.js').Way) => import('three').BufferGeometry }} recipe
  * @returns {import('../village.js').Place} as high and wide as the first village, before a shape lifts or turns its houses
  */
 export const villageOf = (recipe) => ({ ...recipe, high: 2.3, wide: 3.45 });

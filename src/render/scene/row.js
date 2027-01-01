@@ -5,6 +5,7 @@
 
 import { Group } from 'three';
 import { merge } from 'pips-engine/look/geo.js';
+import { houseShade } from './light.js';
 import { setDown } from '../boxes/kit.js';
 import { PITCH } from './fit.js';
 import { figure } from './houses.js';
@@ -56,6 +57,7 @@ export const houseShape = (place, { y }, i, turn, box) => merge([
  * @typedef {Object} Loaded
  * @property {import('three').BufferGeometry[][]} houses @property {import('three').BufferGeometry[][]} parts
  * @property {import('../boxes/kit.js').Box[][]} boxes @property {import('three').BufferGeometry} ground
+ * @property {import('three').BufferGeometry} [dressed] the ground of High and Balanced, once it is made
  */
 
 /** What both rows share: what is shown, and where the houses stand.
@@ -100,9 +102,10 @@ export function createRow(shapes) {
     stand.rotation.y = YAW;
     stand.add(part);
     const lights = lamp();
-    home.add(house, stand, plate.mesh, lights);
+    const shade = houseShade();
+    home.add(house, stand, plate.mesh, lights, shade);
     group.add(home);
-    return { x, home, house, plate, part, lights, kind: i, box: shapes.boxes[i][0] };
+    return { x, home, house, plate, part, lights, shade, kind: i, box: shapes.boxes[i][0] };
   });
   let one = false;
   /** @param {(typeof homes)[number]} home @param {number} k 0 at rest, 1 the letter is in */
@@ -144,6 +147,8 @@ export function createRow(shapes) {
       const spot = shapes.spots[at];
       return { home, lights, kind, alone: one, x, y: spot.y, z: HOUSE_Z + spot.z, turn: spot.turn, shape: shapes.houses[at][kind < PLACES.length ? 0 : 1] };
     },
+    /** Whether a soft shade lies under the houses. @param {boolean} on */
+    shade(on) { for (const { shade } of homes) shade.visible = on; },
     /** What a finger can touch of each house: it, its number and its letter box. */
     solid: () => (one ? [] : homes.map(({ house, plate, part }) => [house, plate.mesh, part])),
     /** The highest points of a house on the screen. @param {number} place @param {number} fov of the camera */

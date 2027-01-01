@@ -66,6 +66,8 @@ const ground = (way) => merge([
  * @property {number} high how high the camera must see, without a bank
  * @property {number} wide how far to each side, with three houses in a row
  * @property {(y: number) => import('three').BufferGeometry[]} [base] what a house stands on when it is higher
+ * @property {boolean} [shore] a sea meets the sand at the back: dressing the ground adds foam (`shore.js`)
+ * @property {boolean} [paved] the ground is paving (the Town and the City): what stands on it throws a small shade
  */
 
 /** @type {Place} */

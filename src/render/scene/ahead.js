@@ -6,6 +6,7 @@
 
 import { createWarmUp } from 'pips-engine/look/warm.js';
 import { BOXES } from '../boxes/index.js';
+import { dress, dressing } from '../places/dress.js';
 import { LOOKS } from '../places/index.js';
 import { pickLook } from '../places/pick.js';
 import { STREETS } from '../places/shapes.js';
@@ -13,11 +14,13 @@ import { createBag } from './bag.js';
 import { houseShape, PLACES } from './row.js';
 
 /**
- * The shapes of one street, and the small jobs that make them: the ground, then each house with its letter box.
+ * The shapes of one street, and the small jobs that make them: the ground, then each house with its letter box,
+ * and for High and Balanced the dressed ground, in a few steps.
  * @param {import('../places/village.js').Place} look @param {import('../places/shapes.js').Shape} shape
  * @param {string[]} names of its six letter boxes: three for turn 0, three for turn 1
+ * @param {boolean} [rich] whether the ground is dressed too; without it, `groundOf` does that if it is asked for
  */
-export function streetJob(look, shape, names) {
+export function streetJob(look, shape, names, rich = false) {
   /** @type {import('./row.js').Loaded} */
   const made = {
     houses: PLACES.map(() => []),
@@ -33,22 +36,47 @@ export function streetJob(look, shape, names) {
       made.parts[i][turn] = box.part();
     })),
   ];
+  if (rich) {
+    let steps = null;
+    const dressOn = () => {
+      steps ??= dressing(made.ground, look, shape.way);
+      const { done, value } = steps.next();
+      if (done) made.dressed = value || undefined;
+      // Not ready: the same again, before anything else.
+      else jobs.unshift(dressOn);
+    };
+    jobs.push(dressOn);
+  }
   return {
     look,
     shape,
     jobs,
     /** What is left is made at once. */
     finish() {
-      for (const job of jobs.splice(0)) job();
+      while (jobs.length) jobs.shift()();
       return made;
     },
   };
 }
 
-/** Everything of a street that the graphics chip holds. @param {import('./row.js').Loaded} loaded */
-export const shapesIn = ({ houses, parts, ground }) => [...houses.flat(), ...parts.flat(), ground];
+/**
+ * The ground of a street as this quality draws it. Dressed now if that was not done ahead.
+ * @param {import('./row.js').Loaded} loaded @param {import('../places/village.js').Place} look
+ * @param {import('../places/shapes.js').Shape} shape @param {string} preset
+ */
+export function groundOf(loaded, look, shape, preset) {
+  if (preset === 'saver') return loaded.ground;
+  loaded.dressed ??= dress(loaded.ground, look, shape.way);
+  const { high, balanced } = loaded.dressed.userData.counts;
+  loaded.dressed.setDrawRange(0, preset === 'high' ? high : balanced);
+  return loaded.dressed;
+}
 
-export function createAhead() {
+/** Everything of a street that the graphics chip holds. @param {import('./row.js').Loaded} loaded */
+export const shapesIn = ({ houses, parts, ground, dressed }) => [...houses.flat(), ...parts.flat(), ground, ...(dressed ? [dressed] : [])];
+
+/** @param {() => boolean} [rich] whether the ground of a street made now is to be dressed */
+export function createAhead(rich = () => false) {
   /** What each area had last; its look is called `village`, as in the first one. */
   const had = { village: { village: '', shape: 'row' }, town: { village: '', shape: 'row' }, city: { village: '', shape: 'row' } };
   const box = createBag(Object.keys(BOXES), Math.random);
@@ -70,7 +98,7 @@ export function createAhead() {
     if (made.has(area)) return;
     const name = pickLook(had[area], Math.random, LOOKS[area]);
     const [look, shape] = [LOOKS[area][name.village], STREETS[area][name.shape]];
-    const job = streetJob(look, shape, Array.from({ length: 6 }, box));
+    const job = streetJob(look, shape, Array.from({ length: 6 }, box), rich());
     const warm = createWarmUp(function* steps() {
       // Taken only when it runs: what `take` finds still waiting, it makes itself.
       while (job.jobs.length) yield () => job.jobs.shift()?.();

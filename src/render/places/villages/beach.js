@@ -54,4 +54,4 @@ const ground = (way) => merge([
   cyl({ c: [1.7, 0.07, 4.7], r: 0.26, top: 0.04, len: 0.2, sides: 9 }, soft('#e2bd7a')),
 ]);
 
-export const beach = villageOf({ walls, roofs, house, ground, sky: '#a9e2f8', base: banked('#c99c62', '#f1d89c') });
+export const beach = villageOf({ walls, roofs, house, ground, shore: true, sky: '#a9e2f8', base: banked('#c99c62', '#f1d89c') });

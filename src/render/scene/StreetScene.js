@@ -9,13 +9,14 @@ import { createPip } from '../pip/Pip.js';
 import { framesOf, POSTINGS } from '../pip/posting.js';
 import { LOOKS, PLACE_OF } from '../places/index.js';
 import { STREETS } from '../places/shapes.js';
-import { createAhead, shapesIn, streetJob } from './ahead.js';
+import { createAhead, groundOf, shapesIn, streetJob } from './ahead.js';
 import { createBag } from './bag.js';
 import { createGlide, fitCamera } from './fit.js';
 import { createGreet } from './greet.js';
 import { createHit } from './hit.js';
 import { createHomeLife } from './home-life.js';
 import { createLetter } from './letter.js';
+import { createLight } from './light.js';
 import { createRow, HOUSE_Z, PLACES, rowShapes, slitOf } from './row.js';
 import { createTaps, THOUGHT } from './tap-fx.js';
 import { createTrip, HOME, standAt } from './trip.js';
@@ -49,7 +50,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
   const { scene, camera, canvas } = engine;
   /** The area that was played last. */
   let now = first;
-  const ahead = createAhead();
+  const ahead = createAhead(() => engine.preset !== 'saver');
   const start = ahead.first(first);
   let look = LOOKS[first][start.village];
   let shape = STREETS[first].row;
@@ -71,6 +72,10 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
   pip.group.position.set(HOME.x, 0, HOME.z);
   pip.group.rotation.y = HOME.turn;
   rows[1].group.visible = false;
+  const light = createLight(engine, pip.group);
+  scene.add(light.shade);
+  light.follow();
+  engine.compile(light.shade);
   const taps = createTaps(scene, camera);
   engine.compile(taps.first);
   const life = createHomeLife();
@@ -78,6 +83,8 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
   const greet = createGreet(camera, canvas);
 
   let calm = false;
+  /** The quality that the ground, the light and the soft shades are set to. */
+  let drawn = '';
   let count = 0;
   /** 0 to 1 while a street comes in. */
   let slide = 1;
@@ -103,7 +110,17 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
     rows[1].group.visible = slide < 1;
   }
 
+  /** The quality was chosen, or the engine stepped down: what this game adds to a picture goes with it. */
+  function suit() {
+    if (drawn === engine.preset) return;
+    drawn = engine.preset;
+    light.show(drawn);
+    for (const row of rows) row.shade(drawn !== 'saver');
+    ground.geometry = groundOf(loaded, look, shape, drawn);
+  }
+
   function fit() {
+    suit();
     engine.resize();
     // A house on a bank stands higher, and a turned one reaches a little further to the side.
     const up = Math.max(...shapes.spots.map((spot) => spot.y));
@@ -126,7 +143,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
     left.push(loaded);
     loaded = next.loaded;
     Object.assign(shapes, rowShapes(loaded, shape));
-    ground.geometry = loaded.ground;
+    ground.geometry = groundOf(loaded, look, shape, engine.preset);
     engine.setBackground(look.sky);
     // It does not slide in beside the old one: its first street is there at once.
     count = 0;
@@ -295,6 +312,8 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
         if (mood <= 0) pip.setPose(null);
       }
       pip.update(dt);
+      suit();
+      light.follow();
       taps.update(dt);
       life.update(dt, calm);
       letter.place(pip, trip, give, empty);
@@ -312,7 +331,7 @@ export function createStreet(engine, { area: first = 'village' } = {}) {
       life.dispose();
       letter.dispose();
       pip.dispose();
-      scene.remove(ground, rows[0].group, rows[1].group, letter.mesh, pip.group);
+      scene.remove(ground, rows[0].group, rows[1].group, letter.mesh, pip.group, light.shade);
     },
   };
 }

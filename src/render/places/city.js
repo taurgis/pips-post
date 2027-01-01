@@ -123,6 +123,7 @@ const ground = (way = WAYS.straight) => merge([
  * @returns {import('./village.js').Place}
  */
 export const cityOf = ({ walls: paint, roofs: tiles, sky, ground: lay, bank = ['#c6ae8c', '#f4e7ca'] }) => ({
+  paved: true,
   walls: paint, roofs: tiles, house: houses(paint, tiles), ground: lay, sky, high: 3.4, wide: 3.55, base: banked(...bank),
 });
 

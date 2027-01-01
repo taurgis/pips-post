@@ -42,11 +42,13 @@ src/app/                game (one round after another), screens (which one is op
                         input (what a finger and a key do), button-sound, recovery and startup-error
                         (pips-engine's, with what differs here)
 src/render/scene/       StreetScene, row, ahead (the next streets), houses (what a house is drawn with), letter, plate, trip (Pip's walk), fit (the camera),
-                        bag (everything once before anything comes again), hit (what a finger is on), tap, tap-fx, bits (a picked house)
+                        bag (everything once before anything comes again), hit (what a finger is on), tap, tap-fx, bits (a picked house), light (the richer light)
 src/render/boxes/       the letter boxes, each on its own; kit.js holds what they are made with
 src/render/places/      what each area looks like: village, town and city, each with what stands far off; index.js says which area gets which.
                         villages/ has fifteen more villages, town-looks.js and city-looks.js two more each of the Town and the City;
-                        shapes.js has the shapes of the streets, pick.js chooses a look and a shape for a round
+                        shapes.js has the shapes of the streets, pick.js chooses a look and a shape for a round;
+                        dress.js paints the ground for High and Balanced, with tone.js (its colours), shade-map.js (what stands where),
+                        tiles.js, grass.js and shore.js
 src/render/engine/, src/render/pip/   a few lines that hand this game's own things to pips-engine; pip/posting.js has the ways Pip posts a letter
 src/ui/play/            sum card, three answers, pad, picture as SVG, end card
 src/ui/base/            colours, buttons, helpers; mostly pips-engine's
@@ -93,7 +95,7 @@ Saves and copies from before the engine's store were `{ game, version, data, sea
 - A round that is left half done is not kept. It is two minutes at most.
 
 ## 5. Where code comes from
-**pips-engine**, pinned to a full commit in `package.json`: version 0.48.0, `1dbc03d80c9b634253312cd716791ae3e267d307` (moved in T11, T10, R04, T28, for the page "How it is going", for the engine's mending of 0.46.1 and 0.47.0, and for the fox's knees and elbows). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
+**pips-engine**, pinned to a full commit in `package.json`: version 0.50.0, `3fd436888bc1c5f9f70a51f9c6d0e3a30682d712` (moved in T11, T10, R04, T28, for the page "How it is going", for the engine's mending of 0.46.1 and 0.47.0, for the fox's knees and elbows, and for the richer light). Leave it, unless a task says otherwise. `ui/base/gate.js` asks the engine for its harder grown-ups question (`hardChallenge`), because this game teaches the usual one. Its `docs/how-to.md` has a section for each part:
 
 | What | Section in the engine's how-to |
 | --- | --- |
@@ -130,6 +132,7 @@ The floor is Safari/iOS 15 on an iPad Air 2. This picture is small, so it stays 
 - Many villages (T27), all 128 streets on Battery saver at 1024x768: at most 30 calls and 34,800 triangles during the slide. The shapes of a village take about 0.4 s (at most 0.6 s) on a machine slowed six times; since T19 they are made ahead (`scene/ahead.js`). Only the street that is shown is kept, and the next one (17 to 19 shapes each); while the Choose screen is open one of each area. The download grew by about 21 kB compressed. Not measured on a real iPad.
 - The Town and the City take other looks and shapes too (2026-12-31): every look stays under the same budgets (`tests/e2e/budget.e2e.mjs`). The ground of every place lies in six bands (`land()`): as one slab it was drawn over paths and houses in a browser without a graphics chip.
 - Many letter boxes (T28): a letter box is one drawing with its house, and what moves of it is one more, as the flag was: at most 600 triangles together (`tests/render/boxes.test.js`). With the six heaviest boxes in every village: at most 30 calls and 35,900 triangles during the slide on Battery saver, so there is next to no room left there: a heavier house or box needs a lighter one elsewhere.
+- The richer light and the dressed ground (High and Balanced, 2027-01-01): at 1024x768 at most 51 calls and 49,000 triangles during the slide. A material that wears the light draws about 7% slower also with it off, so `scene/light.js` puts it on only when a quality asks for it: a game that starts on Battery saver is drawn as before. The ground is painted with its highest triangles first, so that nothing under them is painted at all: without that a picture took about a fifth longer to draw, with it no longer than before (software drawing; not measured on a real iPad). It is made in steps between pictures, none longer than a house.
 - The six houses of an area share their shapes. The next street is made ahead, the ground and then a house at a time: that of the area that is played behind the start screen and from the end of a round while Pip cheers, that of the next step too when it lies in another area, and one of each area while the Choose screen is open, so that going to another area does not hitch. What is not ready when a round starts is made then; the others are dropped. A number plate is a small canvas that is drawn again only when its number changes; no plate and no shape is made between the first sum and the end card.
 - Measured for T19 (`docs/progress/T19.md`): long steps and programs, on a slowed machine, not on an iPad.
 - No step over 50 ms on the page; prepare behind the start screen. No shader program is made between the first answer and the end card.
