@@ -15,8 +15,8 @@ import { along, clamp, lerp, mix, paw, PAWS, spine, tail } from 'pips-engine/fox
 const UNIT = 2;
 /** The lowest the middle of a paw may be. */
 const PAW_FLOOR = 0.024;
-/** The letter in his mouth, seen from where his head turns. */
-export const MOUTH = [-0.03, 0.25];
+/** His mouth, seen from where his head turns: what the ways below aim at a slit. */
+const MOUTH = [-0.03, 0.25];
 
 const { cos, PI, sin } = Math;
 const smooth = (k) => { const u = clamp(k); return u * u * (3 - 2 * u); };
@@ -60,8 +60,8 @@ function upright(y, tip, out = 0, slid = 0.06) {
   s.ny = lerp(0.485, s.hy - 0.08, 0.45);
   s.nz = lerp(0.05, s.hz - 0.08, 0.5);
   Object.assign(s, { knee: 0.3, elbow: 0.7, awake: 1 });
-  paw(s, 'fL', 0.1, 0.44, 0.235, -0.5, -0.6);
-  paw(s, 'fR', -0.1, 0.43, 0.235, -0.5, -0.6);
+  paw(s, 'fL', 0.115, 0.44, 0.235, -0.5, -0.6);
+  paw(s, 'fR', -0.115, 0.43, 0.235, -0.5, -0.6);
   paw(s, 'hL', 0.075, 0.024, -0.13 - slid);
   paw(s, 'hR', -0.075, 0.024, -0.07 - slid);
   tail(s, [[0, 0.0, -0.05], [0, -0.04, -0.1], [0, -0.1, -0.13], [0, -0.165, -0.16], [0, -0.2, -0.22], [0, -0.19, -0.29]]);
@@ -198,7 +198,7 @@ export function letterAt(way, k) {
   const u = clamp((k - start) / (end - start));
   return {
     to: way.fly ? u : smooth(u),
-    // In his mouth he turns it flat before he comes near, or a corner would go into the box.
+    // In his mouth he brings it level before he comes near, or a corner would go into the box.
     flat: way.fly ? u : from(k, start - 0.12, start),
     up: way.fly ? way.fly.high * 4 * u * (1 - u) * 0.6 : 0,
     spin: way.fly ? way.fly.turns * 2 * PI * u : 0,
