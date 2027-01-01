@@ -53,7 +53,9 @@ export function createHomeUi(root, { getState, onSound, onSfx, onPlay, onChoose,
   choose.append(stamps);
   const actions = el('div', { class: 'home-actions' }, [play, choose]);
 
-  const screen = el('main', { class: 'home home--start' }, [topRow(language, sound.node, settings), title, stage, actions]);
+  const top = topRow(language, sound.node, settings);
+  // Four buttons where the whole screen is offered: the bar of a new version then gets less room beside them.
+  const screen = el('main', { class: top.querySelector('.home-fullscreen') ? 'home home--start home--four' : 'home home--start' }, [top, title, stage, actions]);
   root.append(screen);
 
   let updateShown = false;
