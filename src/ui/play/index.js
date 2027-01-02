@@ -175,7 +175,9 @@ export function createPlayUi(root, { onAnswer, onKey, onHelp, onFurther, onAgain
     rowLabel.hidden = turns === 1;
     rowLabel.textContent = t('play.round', { turn, turns });
     name.classList.toggle('has-row', turns > 1);
-    name.setAttribute('aria-label', `${t('play.choose', { step: stepName(step) })}${turns > 1 ? `. ${rowLabel.textContent}` : ''}`);
+    // The name starts with all that is seen on the button, the round too.
+    const seen = turns > 1 ? `${stepName(step)}. ${rowLabel.textContent}` : stepName(step);
+    name.setAttribute('aria-label', t('play.choose', { step: seen }));
   }
 
   function texts() {
