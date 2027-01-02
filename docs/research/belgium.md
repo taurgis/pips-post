@@ -76,6 +76,27 @@ Nothing in the game comes a whole year too early or too late.
 - One kind first, then related sums, then mixed with what is known: Leerpunt, as an example from practice without a source.
 - [236 German children in the third year](https://www.frontiersin.org/articles/10.3389/fpsyg.2019.00086/full) chose a fitting way to subtract more often after practice in turns, also five weeks later. That was about ways of subtracting. **No study was found of the four operations mixed at 6 to 9 years.**
 
+## Beside a method: Rekenroute
+Added on 2027-01-02, for Flemish municipal primary schools. [Rekenroute](https://www.vanin.be/methodes/lager-onderwijs/wiskunde/rekenroute/) (VAN IN) is a method written for the new minimum goals. It says that it follows the curricula of the Catholic network and of OVSG, the network of the municipal schools. It was compared from its public method guide and the public sample workbooks B of the first and the second year. The findings are in our own words; nothing of the method is in the repository.
+
+**Nothing in the game contradicts what was seen.**
+
+| In the method | In the game |
+| --- | --- |
+| The table of 5 is 1 × 5, 2 × 5, 3 × 5: so many groups of five | the same |
+| `×` and `:`, "keer" and "maal", "gedeeld door", "maaltafel" and "deeltafel", "tientallen" and "eenheden", "brug" | the same |
+| Dividing asks how many groups fit, and is checked with the times table | the same, in the tip and the picture |
+| In the second year 2, then 10, then 5 | Town offers 2, 10, 5, 4, 3 |
+| Each division table follows its times table, first on its own, then mixed with it and with the tables before | dividing is only "by 2, 5 and 10" together, or all of them. Ten cannot be practised alone |
+| 0 × 5 and 0 : 5 belong to the tables | never asked |
+| To 100 first without a bridge, whole tens up to and from 100 too (80 + 20, 100 − 30) | those two kinds never come |
+| Numbers to 10 drawn as dots in pairs | frames of ten, five in a row: another model, no other answer |
+| Splitting numbers, doubles and halves | no step of their own |
+
+Not seen: how the first lessons teach subtracting over ten, so it is not known whether 12 − 7 is split as 12 − 2 − 5, as the tip does it, or as 10 − 7 + 2, which GO! allows too. The third year of the method was not out.
+
+OVSG's [vision](https://www.ovsg.be/volumes/general/Leerplannen-en-didactiek/Lager-onderwijs/260901-Visie-Wiskunde.pdf?v=1788248641) asks to teach the ways of calculating out loud and to let a child choose a fitting one. Its goals for each year are not public.
+
 ## French-speaking Belgium
 From a [provisional version of the reference](http://www.jeuxmath.be/wp-content/uploads/2021/02/Referentiel-Math.pdf); the final one ([refMATH](https://ifpc-fwb.be/v5/documents/tc/refMATH.pdf)) did not answer on the day.
 - First year: plus and minus to 20 only. By heart: sums that make 10.
@@ -96,5 +117,5 @@ Left out on purpose: written methods in columns. They begin in the third year, b
 
 ## Not found or not checked
 - The age columns of the GO! curriculum, the goals of Op.stap and OVSG for each year, and the third year of the French-speaking reference.
-- An overview of a method for the second year. What is said about it is concluded from how the third year begins.
+- Of Rekenroute, only what the section above names. The other methods for the second year were concluded from how their third year begins.
 - No teacher read this.
