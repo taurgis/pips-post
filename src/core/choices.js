@@ -22,6 +22,8 @@ function mistakes({ op, a, b, answer }) {
   // Filling up: one off, what it must become, or the two numbers added.
   if (op === 'fill') return [answer - 1, answer + 1, b, a + b];
   if (op === 'whole') return [answer - 1, answer + 1, answer - 2, answer + 2, a % b, b];
+  // With nought children give the other number: 0 × 5 = 5, 0 : 5 = 5.
+  if ((op === 'times' || op === 'divide') && a === 0) return [b, 1];
   if (op === 'plus') return [...near, ...ten, Math.abs(a - b)];
   if (op === 'minus') return [...near, ...(a > 20 ? [smallFromLarge(a, b)] : []), ...ten, ...(a <= 20 ? [a + b] : [])];
   if (op === 'times' && b >= 10) return [answer / 10, answer * 10, (a - 1) * b, (a + 1) * b];

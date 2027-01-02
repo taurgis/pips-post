@@ -24,8 +24,8 @@ export const SIGNS = {
 /** @param {string} id of a step or a mix in core/steps.js */
 export function stepName(id) {
   if (id.includes('+')) return t('sums.step.mixed');
-  const table = /^times-(\d+)$/.exec(id);
-  return table ? t('sums.step.times', { n: table[1] }) : t(`sums.step.${id}`);
+  const [, kind, n] = /^(times|divide)-(\d+)$/.exec(id) ?? [];
+  return kind ? t(`sums.step.${kind}`, { n }) : t(`sums.step.${id}`);
 }
 
 const signsNow = () => SIGNS[getLocale()] ?? SIGNS.en;

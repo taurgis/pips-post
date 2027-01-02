@@ -85,7 +85,7 @@ export function startRound(practice, { way, dice, kept = {} }) {
   const asked = [];
   const have = new Set();
   const add = (step, sum) => {
-    // Nothing left comes once a round at most.
+    // An answer of 0 (7 − 7, 0 × 5) comes once a round at most.
     if (!sum || have.has(keyOf(sum)) || (sum.answer === 0 && asked.some((other) => other.sum.answer === 0))) return;
     have.add(keyOf(sum));
     asked.push({ sum, step });

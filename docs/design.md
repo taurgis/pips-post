@@ -20,20 +20,20 @@ The `?` on the card shows the picture and tip without a mistake. It costs nothin
 
 The rules are in [`src/core/round.js`](../src/core/round.js), tested. **There is no clock anywhere.**
 
-## 2. The thirty-one steps
+## 2. The thirty-six steps
 
 | Area | On screen | Steps, in order |
 | --- | --- | --- |
 | Village | up to 20 | plus to 10, minus to 10, filling up to 10 (7 + ? = 10); plus and minus to 20 that stay within one ten (13 + 4, 17 − 4); plus and minus to 20 over ten (8 + 6, 13 − 7), filling up past ten (8 + ? = 14) |
-| Town | up to 100 | plus and minus to 100 without a bridge (43 + 20, 68 − 25), the same with one (47 + 28, 63 − 27), tables of 2, 10, 5, 4, 3, dividing by 2, 5 and 10 |
+| Town | up to 100 | plus and minus to 100 without a bridge (43 + 20, 68 − 25), the same with one (47 + 28, 63 − 27), tables of 2, 10, 5, 4, 3, each followed by dividing by it, then dividing by 2, 5 and 10 mixed |
 | City | up to 1000 | tables of 8, 6, 9, 7, all times tables, all division tables, dividing with a remainder, times 10 and 100, dividing by 10 and 100, plus and minus to 1000 without a bridge, the same with one (in whole tens) |
 
 "Bridge" is going past a ten (or, in whole tens, a hundred): the word of Flemish schools. Tables go to 10 rows. 8 comes before 6, 9 and 7: it is the double of 4, 6 of 3, 9 is one row less than 10, and 7 is what is left. Schools differ in that order.
 
 - Every step is open from the start. A child or parent picks what school is doing now. Nothing is locked.
 - Exactly which numbers appear is in [`steps.js`](../src/core/steps.js). "All times tables" and "all division tables" have every table from 2 to 10; in "all times tables" 6, 7, 8 and 9 come twice as often.
-- `3 × 5` means three rows of five, and the table of 5 is 1 × 5, 2 × 5, 3 × 5.
-- Within a step every sum comes about as often as any other. A round asks "nothing left" (7 − 7) once at most.
+- `3 × 5` means three rows of five, and the table of 5 is 1 × 5, 2 × 5, 3 × 5. As at school, a table starts at 0 × 5 and a division table at 0 : 5.
+- Within a step every sum comes about as often as any other. A round asks a sum with answer 0 (7 − 7, 0 × 5, 0 : 5) once at most.
 - The open place is mostly at the end. When filling up it is in the middle: `7 + ? = 10`. With a remainder one half asks what is left over, `17 : 5 = 3 rest ?`, the other how often it fits, `17 : 5 = ? rest 2`. There is always one open place, so one house number.
 - Not in it: written methods in columns, fractions, money, the clock, word problems. Do not add them without asking.
 
@@ -54,6 +54,7 @@ Why these steps and this order: [`research/arithmetic.md`](research/arithmetic.m
 | plus and minus to 20 | two frames of ten; what is taken away is only a dashed outline | over ten: "Make 10 first: 8 and 2 more. Then another 4." Within one ten: "Start at 13 and count on 4." |
 | filling up (7 + ? = 10) | the frames of ten: what is there full, what is still to come dashed | "Start at 7 and count on to 10. How many more is that?" · past ten: "First to 10: that is 2. How many more to 14? Count them together." |
 | plus and minus above that | jumps on a number line, first the tens, with a stop at the ten in between. The answer is a `?` | "28 is 20 and 8. The tens first, then the ones." · with only ones, by way of the ten: "Jump to 50 first: that is 3. Then another 3." · one jump: "Start at 43 and jump 20 on." |
+| 0 × 5 and 0 : 5 | one row of empty places, dashed | "Not one row of 5. How many is that?" · "There is nothing. How many rows of 5 can you make of that?" |
 | times | rows, with a little room after five | "4 rows of 6. Count in jumps of 6." |
 | times 10 and 100 | blocks of ten and hundred | "That is 6 tens." · 23 × 10: "Every ten becomes a hundred, every one becomes a ten." |
 | dividing | rows of the number you divide by: 20 : 5 is four rows of five, the picture of 4 × 5 | "? × 5 = 20. How many rows of 5 make 20?" |
@@ -132,7 +133,7 @@ The sixteen of the engine: Indonesian, German, English, Spanish, French, Italian
 ## 9. Sound and rewards
 - Sound as in the series: off until chosen, never needed. A letter that falls in a box, a small tune at the end, a soft low note after a mistake, never a buzzer. The sound button of the start screen asks "Sound on?" until somebody chose; playing a round without answering counts as no.
 - **Music:** a calm tune for the start screen and one for each area: Village, Town and City (`src/audio/tunes.js`, four beats in a bar, from AI-made tracks).
-- **A stamp for a step:** eight sums right at once, typed, and without the `?`. One stamp a step, thirty-one in all, on the Choose screen. A mix gives none: eight mixed sums say too little about one step. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
+- **A stamp for a step:** eight sums right at once, typed, and without the `?`. One stamp a step, thirty-six in all, on the Choose screen. A mix gives none: eight mixed sums say too little about one step. It never goes away, nobody loses it, and the empty places are not shown as missing. That is the only reward.
 
 ## 10. Open for the owner
 Build it as written, and show it with pictures when it is there.

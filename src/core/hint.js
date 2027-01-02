@@ -24,6 +24,8 @@ function jumping(sum) {
 export function hint(sum) {
   const { op, a, b, answer } = sum;
   const say = (key, vars = {}) => ({ key: `hint.${key}`, vars });
+  // 0 × 5 and 0 : 5: there is no row to count.
+  if ((op === 'times' || op === 'divide') && a === 0) return say(op === 'times' ? 'noRows' : 'noneIn', { b });
   if (op === 'times') {
     if (b === 100) return say('hundreds', { a });
     if (b === 10 && a <= 10) return a === 1 ? say('oneTen') : say('tens', { a });

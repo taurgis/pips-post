@@ -173,6 +173,27 @@ test('dividing starts from the times table: its tip and its picture', () => {
   assert.ok(rest.every((thing) => thing.y > Math.max(...rows.map((row) => row.y))), 'what is left stands under the rows');
 });
 
+test('the tables have nought: its sums, its three answers and its tip', () => {
+  const tables = STEPS.filter(({ id }) => /^(times|divide)-(\d+|all|2-5-10)$/.test(id));
+  assert.equal(tables.length, 17);
+  for (const step of tables) {
+    const roll = dice(43);
+    assert.ok(Array.from({ length: 300 }, () => step.sum(roll)).some((sum) => sum.a === 0 && sum.answer === 0), step.id);
+    for (let i = 0; i < 300; i++) {
+      assert.ok(startRound(step.id, { way: 'pick', dice: roll }).letters.filter(({ sum }) => sum.answer === 0).length <= 1, step.id);
+    }
+  }
+  const roll = dice(47);
+  setLocale('nl');
+  for (const key of ['times 0 5', 'times 0 10', 'divide 0 5', 'divide 0 10']) {
+    const sum = sumOf(key);
+    assert.deepEqual(choices(sum, roll, 100), [0, 1, sum.b], key);
+    assert.match(hint(sum).key, /^hint\.(noRows|noneIn)$/, key);
+  }
+  assert.equal(tipText(hint(sumOf('times 0 5'))), 'Geen enkele rij van 5. Hoeveel is dat samen?');
+  assert.equal(wholeSum(sumOf('divide 0 5'), 0), '0 : 5 = 0');
+});
+
 test('dividing by 10 and 100 has blocks, and mistakes of ten times too much or too little', () => {
   for (const [key, size] of [['divide 340 10', 'hundred'], ['divide 600 100', 'hundred']]) {
     const sum = sumOf(key);
@@ -244,6 +265,10 @@ test('the picture holds as many as the sum says', () =>
     } else if (sum.op === 'fill') {
       assert.equal(count('first'), sum.a);
       assert.equal(count('gone'), sum.answer);
+    } else if ((sum.op === 'times' || sum.op === 'divide') && sum.a === 0) {
+      // Nought has one row of empty places: nothing to count, and still a picture.
+      assert.equal(count('gone'), sum.b);
+      assert.equal(count(), sum.b);
     } else assert.equal(count(), { plus: sum.answer, times: sum.answer, divide: sum.a, rest: sum.a, whole: sum.a }[sum.op]);
     if (sum.op === 'rest') assert.equal(count('left'), sum.answer);
     if (sum.op === 'whole') assert.equal(count('left'), sum.left);

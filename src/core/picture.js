@@ -81,6 +81,8 @@ export function picture(sum) {
   if (op === 'plus' && answer <= 20) return frames(answer, (i) => (i < a ? 'first' : 'second'));
   if (op === 'minus' && a <= 20) return frames(a, (i) => (i < answer ? 'first' : 'gone'));
   if (op === 'plus' || op === 'minus') return { kind: 'line', from: a, to: answer, jumps: jumps(sum) };
+  // 0 × 5 and 0 : 5: one row of places, dashed, with nothing in them.
+  if ((op === 'times' || op === 'divide') && a === 0) return things(Array.from({ length: b }, (_, i) => ({ size: 'one', x: i + gap(i), y: 0, look: 'gone' })));
   if (op === 'times' && b === 100) return things(blocks('hundred', a, 5));
   if (op === 'times' && b === 10 && a <= 10) return things(blocks('ten', a, 5));
   if (op === 'times' && b === 10) {

@@ -11,7 +11,7 @@ The skill is installed from the engine with [forward-nexus](https://www.npmjs.co
 - A sum stands on the screen. The answer is a house number. Pip brings the letter there.
 - The child taps one of three answers, or types it.
 - After a mistake there is a picture to count and a tip. The sum comes back at the end of the round.
-- Eight letters make a round. Thirty-one steps, from 3 + 4 to 840 − 260 and 17 : 5.
+- Eight letters make a round. Thirty-six steps, from 3 + 4 to 840 − 260 and 17 : 5.
 
 ## Rules that are never negotiable
 1. No ads, tracking, accounts, purchases, or runtime requests to other servers. This game has no crash reports either.

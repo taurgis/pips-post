@@ -10,6 +10,7 @@ const EXAMPLES = {
   'plus-20-easy': 'plus 13 4', 'minus-20-easy': 'minus 17 4', 'plus-20': 'plus 8 6', 'minus-20': 'minus 13 7',
   'plus-100-easy': 'plus 42 35', 'minus-100-easy': 'minus 68 25', 'plus-100': 'plus 47 28', 'minus-100': 'minus 63 27',
   'times-2': 'times 3 2', 'times-10': 'times 3 10', 'times-5': 'times 3 5', 'times-4': 'times 3 4', 'times-3': 'times 6 3',
+  'divide-2': 'divide 8 2', 'divide-10': 'divide 30 10', 'divide-5': 'divide 15 5', 'divide-4': 'divide 12 4', 'divide-3': 'divide 18 3',
   'divide-2-5-10': 'divide 20 5',
   'times-8': 'times 4 8', 'times-6': 'times 7 6', 'times-9': 'times 5 9', 'times-7': 'times 6 7',
   'times-all': 'times 7 8', 'divide-all': 'divide 56 7', rest: 'rest 17 5',

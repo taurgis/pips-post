@@ -87,8 +87,8 @@ Added on 2027-01-02, for Flemish municipal primary schools. [Rekenroute](https:/
 | `×` and `:`, "keer" and "maal", "gedeeld door", "maaltafel" and "deeltafel", "tientallen" and "eenheden", "brug" | the same |
 | Dividing asks how many groups fit, and is checked with the times table | the same, in the tip and the picture |
 | In the second year 2, then 10, then 5 | Town offers 2, 10, 5, 4, 3 |
-| Each division table follows its times table, first on its own, then mixed with it and with the tables before | dividing is only "by 2, 5 and 10" together, or all of them. Ten cannot be practised alone |
-| 0 × 5 and 0 : 5 belong to the tables | never asked |
+| Each division table follows its times table, first on its own, then mixed with it and with the tables before | the same since 2027-01-02: dividing by 2, 10, 5, 4 and 3 are steps of their own, and steps can be mixed |
+| 0 × 5 and 0 : 5 belong to the tables | the same since 2027-01-02, once a round at most |
 | To 100 first without a bridge, whole tens up to and from 100 too (80 + 20, 100 − 30) | those two kinds never come |
 | Numbers to 10 drawn as dots in pairs | frames of ten, five in a row: another model, no other answer |
 | Splitting numbers, doubles and halves | no step of their own |

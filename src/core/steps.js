@@ -25,7 +25,9 @@ const rest = (a, b) => ({ op: 'rest', a, b, answer: a % b, whole: Math.floor(a /
 const whole = (a, b) => ({ op: 'whole', a, b, answer: Math.floor(a / b), left: a % b });
 const fill = (a, b) => ({ op: 'fill', a, b, answer: b - a });
 
-const table = (n) => (dice) => times(int(dice, 1, 10), n);
+/** A table and its division table start at nought, as at school: 0 × 5 and 0 : 5. */
+const table = (n) => (dice) => times(int(dice, 0, 10), n);
+const share = (dice, n) => divide(int(dice, 0, 10), n);
 
 /**
  * Every pair of an `a` from `from` to `to` and a `b` within `bounds(a)`. Drawn from all of them at once, each
@@ -164,13 +166,17 @@ export const STEPS = [
       return minus(a, dice() < 0.5 ? int(dice, 2, 9) : int(dice, 11, a - 1));
     }, backPastTen),
   },
-  ...[2, 10, 5, 4, 3].map((n) => /** @type {Step} */ ({ id: `times-${n}`, area: 'town', most: 100, sum: table(n) })),
+  // As at school: each table is followed by its division table.
+  ...[2, 10, 5, 4, 3].flatMap((n) => /** @type {Step[]} */ ([
+    { id: `times-${n}`, area: 'town', most: 100, sum: table(n) },
+    { id: `divide-${n}`, area: 'town', most: 100, sum: (dice) => share(dice, n) },
+  ])),
   {
     id: 'divide-2-5-10',
     area: 'town',
     most: 100,
     sum(dice) {
-      return divide(int(dice, 1, 10), pick(dice, [2, 5, 10]));
+      return share(dice, pick(dice, [2, 5, 10]));
     },
   },
 
@@ -190,7 +196,7 @@ export const STEPS = [
     area: 'city',
     most: 100,
     sum(dice) {
-      return divide(int(dice, 1, 10), int(dice, 2, 10));
+      return share(dice, int(dice, 2, 10));
     },
   },
   {

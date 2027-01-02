@@ -55,6 +55,8 @@ const TRUE = {
   allGrow: ({ a, b }, v, p) => b === 10 && a > 10 && a % 10 > 0 && blocks(p).join() === `${Math.floor(a / 10)},${a % 10}`,
   tensIn: ({ a, b, answer }, v, p) => b === 10 && v.a === a && blocks(p)[0] * 10 + blocks(p)[1] === answer,
   hundredsIn: ({ a, b, answer }, v, p) => b === 100 && v.a === a && blocks(p).join() === `${answer},0`,
+  noRows: ({ op, a, b, answer }, v, p) => op === 'times' && a === 0 && answer === 0 && v.b === b && p.things.length === b && count(p, 'gone') === b,
+  noneIn: ({ op, a, b, answer }, v, p) => op === 'divide' && a === 0 && answer === 0 && v.b === b && p.things.length === b && count(p, 'gone') === b,
   rowsIn: ({ a, b, answer }, v, p) => v.a === a && v.b === b && rows(p).length === answer && rows(p).every((n) => n === b),
   left: ({ op, a, b, answer, whole, left }, v, p) => {
     const [times, over] = op === 'rest' ? [whole, answer] : [answer, left];
